@@ -72,3 +72,25 @@ main:has(#envelope-host) > :is(.course-bar,.work,.minor){max-width:1020px;margin
 .word-pair .example-sound{height:1.55em;display:flex;align-items:center;justify-content:center}
 .example-sound svg{height:100%;width:auto;max-width:100%}
 @media(min-width:850px){.mail-seal:not(.many-letters)>svg{min-width:clamp(110px,10vw,152px)}}
+
+/* Pictures carry the meaning on the child's cards. */
+.tone-example{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 6px 9px;min-width:0}
+.example-art{position:relative;display:grid;place-items:center;width:100%;height:clamp(92px,21vh,210px);min-height:0;padding:0;border:0;border-radius:10px;background:transparent;cursor:zoom-in;overflow:hidden}
+.example-art:focus-visible{outline:3px solid #275942;outline-offset:1px}
+.example-art>.magnify-mark{position:absolute;width:23px;height:23px;bottom:4px;right:4px;padding:3px;color:#284a3d;background:#fffcf1e5;border-radius:50%}
+.tone-example .word-pair{display:flex;gap:9px;align-items:center;justify-content:center}
+.tone-example .word-pair strong{font-size:clamp(1.45rem,2.7vw,2.8rem)}
+.example-focus{display:grid;grid-template-rows:minmax(0,1fr) auto auto;justify-items:center;align-items:center;gap:4px;width:100%;height:100%}
+.focus-picture{height:100%;width:100%;min-height:0}.focus-picture svg{width:100%;height:100%}
+.focus-word{display:flex;align-items:center;justify-content:center;gap:.5em;font-size:clamp(1.75rem,3.5vw,3.3rem);line-height:1}
+.focus-word .example-sound{height:1.4em;display:flex}.example-focus small{color:#4d604f}
+.cover-motif{height:100px;width:100%;display:block}.cover-motif svg{height:100%;width:100%;display:block}
+.mail-seal.book-seal{display:flex;flex-direction:column;height:70%;max-width:70%;padding:5px 10px 7px;gap:4px;font-size:clamp(1.1rem,2.5vw,2rem)}
+.mail-seal.book-seal>svg{height:0;flex:1;min-height:0;width:100%;min-width:0}
+@media(max-width:680px){.tone-example{gap:1px;padding:3px}.example-art{height:clamp(48px,10vh,90px)}.example-art>.magnify-mark{width:18px;height:18px;right:1px;bottom:1px}.tone-example .word-pair{gap:6px}.tone-example small{font-size:.72rem;line-height:1.15}.example-grid{max-height:100%}.cover-motif{height:80px}}
+@media(max-height:550px){.example-art{height:clamp(46px,15vh,80px)}.tone-example small{line-height:1.1}}
+@media(max-width:680px) and (min-height:600px){
+ .mail-holder:has(.paper-content.examples){height:clamp(320px,60vh,470px)}
+ .example-art{height:clamp(76px,14vh,118px)}
+ .example-grid:has(.tone-example:nth-child(3):last-child)>.tone-example:last-child{grid-column:1/-1;width:calc((100% - 5px)/2);justify-self:center}
+}

@@ -72,14 +72,14 @@ function nav(){
 function stopAudio(){if(activeUtterance&&window.speechSynthesis)window.speechSynthesis.cancel();activeUtterance=null;}
 function setRoute(){
  stopAudio();if(dialog.open)dialog.close();
- const [view,param]=location.hash.slice(1).split("/");
+ const [view,param,card]=location.hash.slice(1).split("/");
  if(view==="weeks"){currentView="catalog";activeWeek=Math.min(16,Math.max(1,Math.trunc(Number(param))||weekOf(current)));showCatalog();}
  else if(view==="books"){currentView="books";showShelf();}
  else if(view==="guide"){currentView="guide";showGuide();}
- else{currentView="lesson";const candidate=Number(param);current=view==="lesson"&&Number.isInteger(candidate)&&candidate>=1&&candidate<=112?candidate:state.last;state.last=current;persist();tab=0;resultChoice=null;showLesson();}
+ else{currentView="lesson";const candidate=Number(param);current=view==="lesson"&&Number.isInteger(candidate)&&candidate>=1&&candidate<=112?candidate:state.last;state.last=current;persist();tab=0;resultChoice=null;showLesson(view==="lesson" ? card : undefined);}
  nav();window.scrollTo(0,0);
 }
-function showLesson(){
+function showLesson(startAt){
  const d=lesson(), count=Object.keys(state.records).length;
  main.innerHTML=`<div id="envelope-host"></div>
  <div class="course-bar"><span>${ico("clock")}约 12–15 分钟</span><span><span class="prog" aria-hidden="true"><i style="width:${100*count/112}%"></i></span>已记录 ${count} / 112 课</span></div>
@@ -93,7 +93,7 @@ function showLesson(){
    const total = Object.keys(state.records).length;
    if (bar) bar.innerHTML = `<span class="prog" aria-hidden="true"><i style="width:${100*total/112}%"></i></span>已记录 ${total} / 112 课`;
   }
- });
+ }, {startAt,bookArt:data.bookIllustrations[d.book]});
  renderStage();document.title=`第 ${current} 课 · ${d.title} | 拼音邮局`;
 }
 function stagePanel(d){
@@ -142,9 +142,8 @@ function showCatalog(){
  document.title="课程表 | 拼音邮局";
 }
 function showShelf(){
- const motifs=["🐈","⛵","✉","🐻","🫙","✉","🌕","🍃","✉","🫘","🍵","✉"];
  const colors=["#ead5ad","#c9dfce","#d5dfef","#f4d29d","#f1d0c3","#dcd9e9"];
- main.innerHTML=`<div class="section-head"><div><div class="eyebrow"><span class="small-line"></span>第 13–16 周</div><h1>小书架</h1><p class="lead">每本都能从头翻到尾。标着「初读」的小书，留到当天再打开。</p></div></div><div class="shelf">${books.map((b,i)=>`<button type="button" class="book" data-action="open-book" data-index="${i}"><span class="book-cover" style="--cover:${colors[i%colors.length]}"><span class="cover-motif" aria-hidden="true">${motifs[i]||"✉"}</span><strong class="book-title">${esc(b.name)}</strong></span><span class="book-meta">第 ${b.start} 课 · ${b.pages.length} 页${b.start%7===0?" · 初读":""}</span></button>`).join("")}</div>`;document.title="小书架 | 拼音邮局";
+ main.innerHTML=`<div class="section-head"><div><div class="eyebrow"><span class="small-line"></span>第 13–16 周</div><h1>小书架</h1><p class="lead">每本都能从头翻到尾。标着「初读」的小书，留到当天再打开。</p></div></div><div class="shelf">${books.map((b,i)=>`<button type="button" class="book" data-action="open-book" data-index="${i}"><span class="book-cover" style="--cover:${colors[i%colors.length]}"><span class="cover-motif">${window.coursePicture(data.bookIllustrations[b.name],b.name)}</span><strong class="book-title">${esc(b.name)}</strong></span><span class="book-meta">第 ${b.start} 课 · ${b.pages.length} 页${b.start%7===0?" · 初读":""}</span></button>`).join("")}</div>`;document.title="小书架 | 拼音邮局";
 }
 function openBook(book,start=0){readerBook=book;readerPage=start;paintBook();if(!dialog.open)dialog.showModal();}
 function paintBook(){stopAudio();const b=readerBook, p=b.pages[readerPage];

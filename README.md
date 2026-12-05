@@ -39,7 +39,8 @@ Mac 浏览器打开 `http://localhost:8000`。手机或平板连同一个 Wi-Fi�
 - `src/app.js`、`src/style.css`、`src/template.html` 分别负责互动、排版、页面骨架。
 - `src/envelope.js` 和 `src/envelope.css` 定义信封翻页、复习和收信动画。
 - `src/handwriting.js` 定义小写拼音、四线三格和笔顺动画。`src/scenes.js` 和 `src/mouth.js` 保存情境插画与口形图。
-- `data/phonics.json` 保存口诀和四声例字卡。
+- `data/phonics.json` 保存口诀和四声例字卡。每张例字卡的 `art` 对应一幅插画，例如 `set3/28` 表示第三组图集中从 0 起算的第 28 号图。
+- `assets/examples/` 保存例字和小书封面的 WebP 图集，由构建脚本嵌入网页。点击例字图片可以单独放大看。
 - `index.html` 是构建好的完整网页。课程数据、样式、脚本都在文件内，课堂不需要联网。
 
 修改后在项目根目录运行：

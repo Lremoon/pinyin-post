@@ -6,26 +6,26 @@
       {
         "py": "bā",
         "hz": "八",
-        "emoji": "🎱",
-        "caption": "数到八。"
+        "caption": "数到八。",
+        "art": "set1/0"
       },
       {
         "py": "bá",
         "hz": "拔",
-        "emoji": "🥕",
-        "caption": "小兔拔萝卜。"
+        "caption": "小兔拔萝卜。",
+        "art": "set1/1"
       },
       {
         "py": "bǎ",
         "hz": "把",
-        "emoji": "☂️",
-        "caption": "一把小雨伞。"
+        "caption": "一把小雨伞。",
+        "art": "set1/2"
       },
       {
         "py": "bà",
         "hz": "爸",
-        "emoji": "👨",
-        "caption": "爸爸回家了。"
+        "caption": "爸爸回家了。",
+        "art": "set1/3"
       }
     ]
   },
@@ -36,26 +36,26 @@
       {
         "py": "pī",
         "hz": "披",
-        "emoji": "🧥",
-        "caption": "披上雨衣。"
+        "caption": "披上雨衣。",
+        "art": "set1/4"
       },
       {
         "py": "pí",
         "hz": "皮",
-        "emoji": "🍌",
-        "caption": "剥香蕉皮。"
+        "caption": "剥香蕉皮。",
+        "art": "set1/5"
       },
       {
         "py": "pǐ",
         "hz": "匹",
-        "emoji": "🐴",
-        "caption": "一匹小马。"
+        "caption": "一匹小马。",
+        "art": "set1/6"
       },
       {
         "py": "pì",
         "hz": "屁",
-        "emoji": "💨",
-        "caption": "小狗放了个屁。"
+        "caption": "小狗放了个屁。",
+        "art": "set1/7"
       }
     ]
   },
@@ -66,26 +66,26 @@
       {
         "py": "mā",
         "hz": "妈",
-        "emoji": "👩",
-        "caption": "妈妈来了。"
+        "caption": "妈妈来了。",
+        "art": "set1/8"
       },
       {
         "py": "má",
         "hz": "麻",
-        "emoji": "🪢",
-        "caption": "粗粗的麻绳。"
+        "caption": "粗粗的麻绳。",
+        "art": "set1/9"
       },
       {
         "py": "mǎ",
         "hz": "马",
-        "emoji": "🐴",
-        "caption": "小马跑起来。"
+        "caption": "小马跑起来。",
+        "art": "set1/10"
       },
       {
         "py": "mà",
         "hz": "骂",
-        "emoji": "💬",
-        "caption": "生气也可以好好说，不骂人。"
+        "caption": "生气也可以好好说，不骂人。",
+        "art": "set1/11"
       }
     ]
   },
@@ -96,26 +96,26 @@
       {
         "py": "fū",
         "hz": "夫",
-        "emoji": "🧑‍🌾",
-        "caption": "农夫在地里干活。"
+        "caption": "农夫在地里干活。",
+        "art": "set1/12"
       },
       {
         "py": "fú",
         "hz": "扶",
-        "emoji": "🤝",
-        "caption": "扶着栏杆。"
+        "caption": "扶着栏杆。",
+        "art": "set1/13"
       },
       {
         "py": "fǔ",
         "hz": "斧",
-        "emoji": "🪓",
-        "caption": "一把小斧头。"
+        "caption": "一把小斧头。",
+        "art": "set1/14"
       },
       {
         "py": "fù",
         "hz": "付",
-        "emoji": "💰",
-        "caption": "买面包时付钱。"
+        "caption": "买面包时付钱。",
+        "art": "set1/15"
       }
     ]
   },
@@ -126,26 +126,26 @@
       {
         "py": "dū",
         "hz": "嘟",
-        "emoji": "📯",
-        "caption": "小喇叭嘟嘟响。"
+        "caption": "小喇叭嘟嘟响。",
+        "art": "set1/16"
       },
       {
         "py": "dú",
         "hz": "读",
-        "emoji": "📖",
-        "caption": "读一本故事书。"
+        "caption": "读一本故事书。",
+        "art": "set1/17"
       },
       {
         "py": "dǔ",
         "hz": "堵",
-        "emoji": "🚗",
-        "caption": "路口堵车了。"
+        "caption": "路口堵车了。",
+        "art": "set1/18"
       },
       {
         "py": "dù",
         "hz": "肚",
-        "emoji": "🥣",
-        "caption": "摸摸自己的肚子。"
+        "caption": "摸摸自己的肚子。",
+        "art": "set1/19"
       }
     ]
   },
@@ -156,26 +156,26 @@
       {
         "py": "tī",
         "hz": "踢",
-        "emoji": "⚽",
-        "caption": "抬脚踢球。"
+        "caption": "抬脚踢球。",
+        "art": "set1/20"
       },
       {
         "py": "tí",
         "hz": "提",
-        "emoji": "🧺",
-        "caption": "提起小篮子。"
+        "caption": "提起小篮子。",
+        "art": "set1/21"
       },
       {
         "py": "tǐ",
         "hz": "体",
-        "emoji": "🤸",
-        "caption": "动一动身体。"
+        "caption": "动一动身体。",
+        "art": "set1/22"
       },
       {
         "py": "tì",
         "hz": "剃",
-        "emoji": "💈",
-        "caption": "去理发店剃头。"
+        "caption": "去理发店剃头。",
+        "art": "set1/23"
       }
     ]
   },
@@ -186,20 +186,20 @@
       {
         "py": "ná",
         "hz": "拿",
-        "emoji": "✋",
-        "caption": "拿一个苹果。"
+        "caption": "拿一个苹果。",
+        "art": "set1/24"
       },
       {
         "py": "nǎ",
         "hz": "哪",
-        "emoji": "❓",
-        "caption": "小熊躲在哪里？"
+        "caption": "小熊躲在哪里？",
+        "art": "set1/25"
       },
       {
         "py": "nà",
         "hz": "那",
-        "emoji": "👉",
-        "caption": "那是小熊的家。"
+        "caption": "那是小熊的家。",
+        "art": "set1/26"
       }
     ]
   },
@@ -210,20 +210,20 @@
       {
         "py": "lí",
         "hz": "梨",
-        "emoji": "🍐",
-        "caption": "梨子熟了。"
+        "caption": "梨子熟了。",
+        "art": "set1/27"
       },
       {
         "py": "lǐ",
         "hz": "里",
-        "emoji": "📦",
-        "caption": "积木在盒子里。"
+        "caption": "积木在盒子里。",
+        "art": "set1/28"
       },
       {
         "py": "lì",
         "hz": "力",
-        "emoji": "💪",
-        "caption": "力气真大。"
+        "caption": "力气真大。",
+        "art": "set1/29"
       }
     ]
   },
@@ -234,20 +234,20 @@
       {
         "py": "gē",
         "hz": "哥",
-        "emoji": "👦",
-        "caption": "哥哥在拍球。"
+        "caption": "哥哥在拍球。",
+        "art": "set2/0"
       },
       {
         "py": "gé",
         "hz": "格",
-        "emoji": "🟦",
-        "caption": "在格子里画画。"
+        "caption": "在格子里画画。",
+        "art": "set2/1"
       },
       {
         "py": "gè",
         "hz": "个",
-        "emoji": "🍎",
-        "caption": "一个苹果。"
+        "caption": "一个苹果。",
+        "art": "set2/2"
       }
     ]
   },
@@ -258,26 +258,26 @@
       {
         "py": "kē",
         "hz": "颗",
-        "emoji": "🫘",
-        "caption": "一颗豆子。"
+        "caption": "一颗豆子。",
+        "art": "set2/3"
       },
       {
         "py": "ké",
         "hz": "壳",
-        "emoji": "🥚",
-        "caption": "剥开鸡蛋壳。"
+        "caption": "剥开鸡蛋壳。",
+        "art": "set2/4"
       },
       {
         "py": "kě",
         "hz": "渴",
-        "emoji": "🥤",
-        "caption": "口渴了要喝水。"
+        "caption": "口渴了要喝水。",
+        "art": "set2/5"
       },
       {
         "py": "kè",
         "hz": "客",
-        "emoji": "🚪",
-        "caption": "客人来敲门。"
+        "caption": "客人来敲门。",
+        "art": "set2/6"
       }
     ]
   },
@@ -288,26 +288,26 @@
       {
         "py": "hū",
         "hz": "呼",
-        "emoji": "🌬️",
-        "caption": "北风呼呼吹。"
+        "caption": "北风呼呼吹。",
+        "art": "set2/7"
       },
       {
         "py": "hú",
         "hz": "壶",
-        "emoji": "🫖",
-        "caption": "桌上有一把水壶。"
+        "caption": "桌上有一把水壶。",
+        "art": "set2/8"
       },
       {
         "py": "hǔ",
         "hz": "虎",
-        "emoji": "🐯",
-        "caption": "大老虎来了。"
+        "caption": "大老虎来了。",
+        "art": "set2/9"
       },
       {
         "py": "hù",
         "hz": "户",
-        "emoji": "🌳",
-        "caption": "到户外跑一跑。"
+        "caption": "到户外跑一跑。",
+        "art": "set2/10"
       }
     ]
   },
@@ -318,26 +318,26 @@
       {
         "py": "jī",
         "hz": "鸡",
-        "emoji": "🐥",
-        "caption": "小鸡啄米。"
+        "caption": "小鸡啄米。",
+        "art": "set2/11"
       },
       {
         "py": "jí",
         "hz": "急",
-        "emoji": "⏳",
-        "caption": "慢慢排队，别着急。"
+        "caption": "慢慢排队，别着急。",
+        "art": "set2/12"
       },
       {
         "py": "jǐ",
         "hz": "挤",
-        "emoji": "🪥",
-        "caption": "挤一点牙膏。"
+        "caption": "挤一点牙膏。",
+        "art": "set2/13"
       },
       {
         "py": "jì",
         "hz": "记",
-        "emoji": "📒",
-        "caption": "记下生日。"
+        "caption": "记下生日。",
+        "art": "set2/14"
       }
     ]
   },
@@ -348,26 +348,26 @@
       {
         "py": "qī",
         "hz": "七",
-        "emoji": "7️⃣",
-        "caption": "数到七。"
+        "caption": "数到七。",
+        "art": "set2/15"
       },
       {
         "py": "qí",
         "hz": "骑",
-        "emoji": "🚲",
-        "caption": "骑自行车。"
+        "caption": "骑自行车。",
+        "art": "set2/16"
       },
       {
         "py": "qǐ",
         "hz": "起",
-        "emoji": "🛏️",
-        "caption": "早上起床。"
+        "caption": "早上起床。",
+        "art": "set2/17"
       },
       {
         "py": "qì",
         "hz": "气",
-        "emoji": "🎈",
-        "caption": "给气球打气。"
+        "caption": "给气球打气。",
+        "art": "set2/18"
       }
     ]
   },
@@ -378,26 +378,26 @@
       {
         "py": "xī",
         "hz": "西",
-        "emoji": "🍉",
-        "caption": "西瓜切开了。"
+        "caption": "西瓜切开了。",
+        "art": "set2/19"
       },
       {
         "py": "xí",
         "hz": "习",
-        "emoji": "🖍️",
-        "caption": "练习画圆。"
+        "caption": "练习画圆。",
+        "art": "set2/20"
       },
       {
         "py": "xǐ",
         "hz": "洗",
-        "emoji": "🧼",
-        "caption": "吃饭前洗手。"
+        "caption": "吃饭前洗手。",
+        "art": "set2/21"
       },
       {
         "py": "xì",
         "hz": "戏",
-        "emoji": "🎭",
-        "caption": "一起来演戏。"
+        "caption": "一起来演戏。",
+        "art": "set2/22"
       }
     ]
   },
@@ -408,26 +408,26 @@
       {
         "py": "zhū",
         "hz": "猪",
-        "emoji": "🐷",
-        "caption": "小猪在洗澡。"
+        "caption": "小猪在洗澡。",
+        "art": "set2/23"
       },
       {
         "py": "zhú",
         "hz": "竹",
-        "emoji": "🎋",
-        "caption": "熊猫吃竹子。"
+        "caption": "熊猫吃竹子。",
+        "art": "set2/24"
       },
       {
         "py": "zhǔ",
         "hz": "煮",
-        "emoji": "🍲",
-        "caption": "锅里煮着汤。"
+        "caption": "锅里煮着汤。",
+        "art": "set2/25"
       },
       {
         "py": "zhù",
         "hz": "住",
-        "emoji": "🏠",
-        "caption": "小兔住在这里。"
+        "caption": "小兔住在这里。",
+        "art": "set2/26"
       }
     ]
   },
@@ -438,26 +438,26 @@
       {
         "py": "chī",
         "hz": "吃",
-        "emoji": "🥣",
-        "caption": "吃一碗饭。"
+        "caption": "吃一碗饭。",
+        "art": "set2/27"
       },
       {
         "py": "chí",
         "hz": "池",
-        "emoji": "🏊",
-        "caption": "水池里有水。"
+        "caption": "水池里有水。",
+        "art": "set2/28"
       },
       {
         "py": "chǐ",
         "hz": "尺",
-        "emoji": "📏",
-        "caption": "用尺子量一量。"
+        "caption": "用尺子量一量。",
+        "art": "set2/29"
       },
       {
         "py": "chì",
         "hz": "翅",
-        "emoji": "🪽",
-        "caption": "鸟儿拍拍翅膀。"
+        "caption": "鸟儿拍拍翅膀。",
+        "art": "set2/30"
       }
     ]
   },
@@ -468,26 +468,26 @@
       {
         "py": "shū",
         "hz": "书",
-        "emoji": "📘",
-        "caption": "翻开故事书。"
+        "caption": "翻开故事书。",
+        "art": "set3/0"
       },
       {
         "py": "shú",
         "hz": "熟",
-        "emoji": "🍑",
-        "caption": "桃子成熟了。"
+        "caption": "桃子成熟了。",
+        "art": "set3/1"
       },
       {
         "py": "shǔ",
         "hz": "鼠",
-        "emoji": "🐭",
-        "caption": "小老鼠钻洞。"
+        "caption": "小老鼠钻洞。",
+        "art": "set3/2"
       },
       {
         "py": "shù",
         "hz": "树",
-        "emoji": "🌳",
-        "caption": "小树长高了。"
+        "caption": "小树长高了。",
+        "art": "set3/3"
       }
     ]
   },
@@ -498,20 +498,20 @@
       {
         "py": "rén",
         "hz": "人",
-        "emoji": "🧍",
-        "caption": "门口有一个人。"
+        "caption": "门口有一个人。",
+        "art": "set3/4"
       },
       {
         "py": "rěn",
         "hz": "忍",
-        "emoji": "🤭",
-        "caption": "忍住笑。"
+        "caption": "忍住笑。",
+        "art": "set3/5"
       },
       {
         "py": "rèn",
         "hz": "认",
-        "emoji": "🔎",
-        "caption": "认出小熊的脚印。"
+        "caption": "认出小熊的脚印。",
+        "art": "set3/6"
       }
     ]
   },
@@ -522,20 +522,20 @@
       {
         "py": "zū",
         "hz": "租",
-        "emoji": "🚲",
-        "caption": "租一辆车。"
+        "caption": "租一辆车。",
+        "art": "set3/7"
       },
       {
         "py": "zú",
         "hz": "足",
-        "emoji": "⚽",
-        "caption": "来踢足球。"
+        "caption": "来踢足球。",
+        "art": "set3/8"
       },
       {
         "py": "zǔ",
         "hz": "组",
-        "emoji": "👫",
-        "caption": "两个小组一起玩。"
+        "caption": "两个小组一起玩。",
+        "art": "set3/9"
       }
     ]
   },
@@ -546,26 +546,26 @@
       {
         "py": "cāi",
         "hz": "猜",
-        "emoji": "🎁",
-        "caption": "猜猜礼物是什么。"
+        "caption": "猜猜礼物是什么。",
+        "art": "set3/10"
       },
       {
         "py": "cái",
         "hz": "才",
-        "emoji": "🕒",
-        "caption": "小熊刚才来了。"
+        "caption": "小熊刚才来了。",
+        "art": "set3/11"
       },
       {
         "py": "cǎi",
         "hz": "采",
-        "emoji": "🍄",
-        "caption": "采一朵蘑菇。"
+        "caption": "采一朵蘑菇。",
+        "art": "set3/12"
       },
       {
         "py": "cài",
         "hz": "菜",
-        "emoji": "🥬",
-        "caption": "菜园里有青菜。"
+        "caption": "菜园里有青菜。",
+        "art": "set3/13"
       }
     ]
   },
@@ -576,20 +576,20 @@
       {
         "py": "sān",
         "hz": "三",
-        "emoji": "3️⃣",
-        "caption": "数到三。"
+        "caption": "数到三。",
+        "art": "set3/14"
       },
       {
         "py": "sǎn",
         "hz": "伞",
-        "emoji": "☂️",
-        "caption": "撑开一把伞。"
+        "caption": "撑开一把伞。",
+        "art": "set3/15"
       },
       {
         "py": "sàn",
         "hz": "散",
-        "emoji": "🚶",
-        "caption": "去公园散步。"
+        "caption": "去公园散步。",
+        "art": "set3/16"
       }
     ]
   },
@@ -600,26 +600,26 @@
       {
         "py": "yī",
         "hz": "衣",
-        "emoji": "👕",
-        "caption": "衣服挂起来。"
+        "caption": "衣服挂起来。",
+        "art": "set3/17"
       },
       {
         "py": "yí",
         "hz": "姨",
-        "emoji": "👩",
-        "caption": "阿姨来做客。"
+        "caption": "阿姨来做客。",
+        "art": "set3/18"
       },
       {
         "py": "yǐ",
         "hz": "椅",
-        "emoji": "🪑",
-        "caption": "坐在小椅子上。"
+        "caption": "坐在小椅子上。",
+        "art": "set3/19"
       },
       {
         "py": "yì",
         "hz": "翼",
-        "emoji": "🪽",
-        "caption": "小鸟张开双翼。"
+        "caption": "小鸟张开双翼。",
+        "art": "set3/20"
       }
     ]
   },
@@ -630,26 +630,26 @@
       {
         "py": "wū",
         "hz": "屋",
-        "emoji": "🏠",
-        "caption": "一座小木屋。"
+        "caption": "一座小木屋。",
+        "art": "set3/21"
       },
       {
         "py": "wú",
         "hz": "无",
-        "emoji": "🌬️",
-        "caption": "今天无风，树叶静静的。"
+        "caption": "今天无风，树叶静静的。",
+        "art": "set3/22"
       },
       {
         "py": "wǔ",
         "hz": "五",
-        "emoji": "🖐️",
-        "caption": "伸出五根手指。"
+        "caption": "伸出五根手指。",
+        "art": "set3/23"
       },
       {
         "py": "wù",
         "hz": "雾",
-        "emoji": "🌫️",
-        "caption": "山上起雾了。"
+        "caption": "山上起雾了。",
+        "art": "set3/24"
       }
     ]
   },
@@ -660,26 +660,26 @@
       {
         "py": "ā",
         "hz": "啊",
-        "emoji": "🌼",
-        "caption": "啊，花儿真美呀！"
+        "caption": "啊，花儿真美呀！",
+        "art": "tone-a1"
       },
       {
         "py": "á",
         "hz": "啊",
-        "emoji": "👂",
-        "caption": "啊？你说谁来啦？"
+        "caption": "啊？你说谁来啦？",
+        "art": "tone-a2"
       },
       {
         "py": "ǎ",
         "hz": "啊",
-        "emoji": "🧩",
-        "caption": "啊？这块怎么多出来了？"
+        "caption": "啊？这块怎么多出来了？",
+        "art": "tone-a3"
       },
       {
         "py": "à",
         "hz": "啊",
-        "emoji": "💡",
-        "caption": "啊，我想起来了！"
+        "caption": "啊，我想起来了！",
+        "art": "tone-a4"
       }
     ],
     "note": "四张都写“啊”。一声平平地赞叹，二声向上追问，三声低下再抬起表示疑惑，四声落下表示明白了。阿姨的“阿”也读 ā。"
@@ -691,20 +691,20 @@
       {
         "py": "ō",
         "hz": "噢",
-        "emoji": "💡",
-        "caption": "噢，我想到了！"
+        "caption": "噢，我想到了！",
+        "art": "set3/25"
       },
       {
         "py": "ó",
         "hz": "哦",
-        "emoji": "🤔",
-        "caption": "哦？还有一份礼物？"
+        "caption": "哦？还有一份礼物？",
+        "art": "set3/26"
       },
       {
         "py": "ò",
         "hz": "哦",
-        "emoji": "🙂",
-        "caption": "哦，我懂了。"
+        "caption": "哦，我懂了。",
+        "art": "set3/27"
       }
     ],
     "note": "这里的 o 是一个单元音，发声时嘴唇保持圆形。ǒ 可跟大人练第三声。"
@@ -716,20 +716,20 @@
       {
         "py": "é",
         "hz": "鹅",
-        "emoji": "🪿",
-        "caption": "白鹅游过来。"
+        "caption": "白鹅游过来。",
+        "art": "set3/28"
       },
       {
         "py": "ě",
         "hz": "恶",
-        "emoji": "🤢",
-        "caption": "闻到怪味，觉得恶心。"
+        "caption": "闻到怪味，觉得恶心。",
+        "art": "set3/29"
       },
       {
         "py": "è",
         "hz": "饿",
-        "emoji": "🍚",
-        "caption": "肚子饿了。"
+        "caption": "肚子饿了。",
+        "art": "set3/30"
       }
     ],
     "note": "ē 可以练一声的声音。ě 用常用词“恶心”来听。"
@@ -741,26 +741,26 @@
       {
         "py": "yī",
         "hz": "衣",
-        "emoji": "👕",
-        "caption": "衣服挂起来。"
+        "caption": "衣服挂起来。",
+        "art": "set3/17"
       },
       {
         "py": "yí",
         "hz": "姨",
-        "emoji": "👩",
-        "caption": "阿姨来做客。"
+        "caption": "阿姨来做客。",
+        "art": "set3/18"
       },
       {
         "py": "yǐ",
         "hz": "椅",
-        "emoji": "🪑",
-        "caption": "坐在小椅子上。"
+        "caption": "坐在小椅子上。",
+        "art": "set3/19"
       },
       {
         "py": "yì",
         "hz": "翼",
-        "emoji": "🪽",
-        "caption": "小鸟张开双翼。"
+        "caption": "小鸟张开双翼。",
+        "art": "set3/20"
       }
     ],
     "note": "i 自己给字注音时，音节写成 yi。例字上的声调可以和大卡对着找。"
@@ -772,26 +772,26 @@
       {
         "py": "wū",
         "hz": "屋",
-        "emoji": "🏠",
-        "caption": "一座小木屋。"
+        "caption": "一座小木屋。",
+        "art": "set3/21"
       },
       {
         "py": "wú",
         "hz": "无",
-        "emoji": "🌬️",
-        "caption": "今天无风，树叶静静的。"
+        "caption": "今天无风，树叶静静的。",
+        "art": "set3/22"
       },
       {
         "py": "wǔ",
         "hz": "五",
-        "emoji": "🖐️",
-        "caption": "伸出五根手指。"
+        "caption": "伸出五根手指。",
+        "art": "set3/23"
       },
       {
         "py": "wù",
         "hz": "雾",
-        "emoji": "🌫️",
-        "caption": "山上起雾了。"
+        "caption": "山上起雾了。",
+        "art": "set3/24"
       }
     ],
     "note": "u 自己给字注音时，音节写成 wu。例字上的声调可以和大卡对着找。"
@@ -803,26 +803,26 @@
       {
         "py": "yū",
         "hz": "淤",
-        "emoji": "🟤",
-        "caption": "雨靴踩进了淤泥。"
+        "caption": "雨靴踩进了淤泥。",
+        "art": "set4/0"
       },
       {
         "py": "yú",
         "hz": "鱼",
-        "emoji": "🐟",
-        "caption": "小鱼摆尾巴。"
+        "caption": "小鱼摆尾巴。",
+        "art": "set4/1"
       },
       {
         "py": "yǔ",
         "hz": "雨",
-        "emoji": "🌧️",
-        "caption": "下雨啦！"
+        "caption": "下雨啦！",
+        "art": "set4/2"
       },
       {
         "py": "yù",
         "hz": "玉",
-        "emoji": "🟢",
-        "caption": "一块绿色的玉。"
+        "caption": "一块绿色的玉。",
+        "art": "set4/3"
       }
     ],
     "note": "ü 自己给字注音时，音节写成 yu。例字上的声调可以和大卡对着找。"
@@ -834,26 +834,26 @@
       {
         "py": "āi",
         "hz": "挨",
-        "emoji": "👫",
-        "caption": "大家挨着坐。"
+        "caption": "大家挨着坐。",
+        "art": "set4/4"
       },
       {
         "py": "ái",
         "hz": "挨",
-        "emoji": "🍚",
-        "caption": "按时吃饭，不挨饿。"
+        "caption": "按时吃饭，不挨饿。",
+        "art": "set4/5"
       },
       {
         "py": "ǎi",
         "hz": "矮",
-        "emoji": "🪑",
-        "caption": "一把矮凳子。"
+        "caption": "一把矮凳子。",
+        "art": "set4/6"
       },
       {
         "py": "ài",
         "hz": "爱",
-        "emoji": "❤️",
-        "caption": "我爱我的家。"
+        "caption": "我爱我的家。",
+        "art": "set4/7"
       }
     ]
   },
@@ -864,20 +864,20 @@
       {
         "py": "bēi",
         "hz": "杯",
-        "emoji": "🥛",
-        "caption": "拿一个水杯。"
+        "caption": "拿一个水杯。",
+        "art": "set4/8"
       },
       {
         "py": "běi",
         "hz": "北",
-        "emoji": "🧭",
-        "caption": "指针指着北方。"
+        "caption": "指针指着北方。",
+        "art": "set4/9"
       },
       {
         "py": "bèi",
         "hz": "贝",
-        "emoji": "🐚",
-        "caption": "沙滩上有小贝壳。"
+        "caption": "沙滩上有小贝壳。",
+        "art": "set4/10"
       }
     ]
   },
@@ -888,26 +888,26 @@
       {
         "py": "huī",
         "hz": "灰",
-        "emoji": "🐰",
-        "caption": "一只灰兔。"
+        "caption": "一只灰兔。",
+        "art": "set4/11"
       },
       {
         "py": "huí",
         "hz": "回",
-        "emoji": "🏠",
-        "caption": "放学回家。"
+        "caption": "放学回家。",
+        "art": "set4/12"
       },
       {
         "py": "huǐ",
         "hz": "悔",
-        "emoji": "💭",
-        "caption": "说了气话，有些后悔。"
+        "caption": "说了气话，有些后悔。",
+        "art": "set4/13"
       },
       {
         "py": "huì",
         "hz": "会",
-        "emoji": "🏊",
-        "caption": "我会游泳。"
+        "caption": "我会游泳。",
+        "art": "set4/14"
       }
     ]
   },
@@ -918,26 +918,26 @@
       {
         "py": "bāo",
         "hz": "包",
-        "emoji": "🎒",
-        "caption": "背起书包。"
+        "caption": "背起书包。",
+        "art": "set4/15"
       },
       {
         "py": "báo",
         "hz": "薄",
-        "emoji": "📄",
-        "caption": "一张薄纸。"
+        "caption": "一张薄纸。",
+        "art": "set4/16"
       },
       {
         "py": "bǎo",
         "hz": "宝",
-        "emoji": "💎",
-        "caption": "箱子里有宝石。"
+        "caption": "箱子里有宝石。",
+        "art": "set4/17"
       },
       {
         "py": "bào",
         "hz": "抱",
-        "emoji": "🧸",
-        "caption": "抱抱小熊。"
+        "caption": "抱抱小熊。",
+        "art": "set4/18"
       }
     ]
   },
@@ -948,26 +948,26 @@
       {
         "py": "zhōu",
         "hz": "粥",
-        "emoji": "🥣",
-        "caption": "一碗热粥。"
+        "caption": "一碗热粥。",
+        "art": "set4/19"
       },
       {
         "py": "zhóu",
         "hz": "轴",
-        "emoji": "🛞",
-        "caption": "车轮绕着车轴转。"
+        "caption": "车轮绕着车轴转。",
+        "art": "set4/20"
       },
       {
         "py": "zhǒu",
         "hz": "肘",
-        "emoji": "💪",
-        "caption": "弯一弯手肘。"
+        "caption": "弯一弯手肘。",
+        "art": "set4/21"
       },
       {
         "py": "zhòu",
         "hz": "皱",
-        "emoji": "📄",
-        "caption": "纸被揉皱了。"
+        "caption": "纸被揉皱了。",
+        "art": "set4/22"
       }
     ]
   },
@@ -978,26 +978,26 @@
       {
         "py": "liū",
         "hz": "溜",
-        "emoji": "🛝",
-        "caption": "从滑梯上溜下来。"
+        "caption": "从滑梯上溜下来。",
+        "art": "set4/23"
       },
       {
         "py": "liú",
         "hz": "流",
-        "emoji": "🌊",
-        "caption": "河水向前流。"
+        "caption": "河水向前流。",
+        "art": "set4/24"
       },
       {
         "py": "liǔ",
         "hz": "柳",
-        "emoji": "🌳",
-        "caption": "柳树发芽了。"
+        "caption": "柳树发芽了。",
+        "art": "set4/25"
       },
       {
         "py": "liù",
         "hz": "六",
-        "emoji": "6️⃣",
-        "caption": "数到六。"
+        "caption": "数到六。",
+        "art": "set4/26"
       }
     ]
   },
@@ -1008,26 +1008,26 @@
       {
         "py": "jiē",
         "hz": "接",
-        "emoji": "🥎",
-        "caption": "伸手接球。"
+        "caption": "伸手接球。",
+        "art": "set4/27"
       },
       {
         "py": "jié",
         "hz": "节",
-        "emoji": "🏮",
-        "caption": "今天过节。"
+        "caption": "今天过节。",
+        "art": "set4/28"
       },
       {
         "py": "jiě",
         "hz": "姐",
-        "emoji": "👧",
-        "caption": "姐姐来讲故事。"
+        "caption": "姐姐来讲故事。",
+        "art": "set4/29"
       },
       {
         "py": "jiè",
         "hz": "借",
-        "emoji": "📚",
-        "caption": "从图书馆借书。"
+        "caption": "从图书馆借书。",
+        "art": "set4/30"
       }
     ]
   },
@@ -1038,26 +1038,26 @@
       {
         "py": "xuē",
         "hz": "靴",
-        "emoji": "🥾",
-        "caption": "穿上雨靴。"
+        "caption": "穿上雨靴。",
+        "art": "set4/31"
       },
       {
         "py": "xué",
         "hz": "学",
-        "emoji": "✏️",
-        "caption": "学写自己的名字。"
+        "caption": "学写自己的名字。",
+        "art": "set4/32"
       },
       {
         "py": "xuě",
         "hz": "雪",
-        "emoji": "❄️",
-        "caption": "雪花飘下来。"
+        "caption": "雪花飘下来。",
+        "art": "set4/33"
       },
       {
         "py": "xuè",
         "hz": "血",
-        "emoji": "🩸",
-        "caption": "血液在身体里流动。"
+        "caption": "血液在身体里流动。",
+        "art": "set4/34"
       }
     ],
     "note": "üe 跟 x 拼成 xue，字母 ü 的两点省去。"
@@ -1069,20 +1069,20 @@
       {
         "py": "ér",
         "hz": "儿",
-        "emoji": "🧒",
-        "caption": "儿童节到了。"
+        "caption": "儿童节到了。",
+        "art": "set4/35"
       },
       {
         "py": "ěr",
         "hz": "耳",
-        "emoji": "👂",
-        "caption": "用耳朵听一听。"
+        "caption": "用耳朵听一听。",
+        "art": "set4/36"
       },
       {
         "py": "èr",
         "hz": "二",
-        "emoji": "2️⃣",
-        "caption": "数到二。"
+        "caption": "数到二。",
+        "art": "set4/37"
       }
     ]
   },
@@ -1093,26 +1093,26 @@
       {
         "py": "fān",
         "hz": "翻",
-        "emoji": "📖",
-        "caption": "轻轻翻书。"
+        "caption": "轻轻翻书。",
+        "art": "set5/0"
       },
       {
         "py": "fán",
         "hz": "烦",
-        "emoji": "😣",
-        "caption": "好吵，有点烦。"
+        "caption": "好吵，有点烦。",
+        "art": "set5/1"
       },
       {
         "py": "fǎn",
         "hz": "反",
-        "emoji": "🔄",
-        "caption": "上衣穿反了。"
+        "caption": "上衣穿反了。",
+        "art": "set5/2"
       },
       {
         "py": "fàn",
         "hz": "饭",
-        "emoji": "🍚",
-        "caption": "一碗米饭。"
+        "caption": "一碗米饭。",
+        "art": "set5/3"
       }
     ]
   },
@@ -1123,26 +1123,26 @@
       {
         "py": "shēn",
         "hz": "深",
-        "emoji": "🌊",
-        "caption": "水池里头水很深。"
+        "caption": "水池里头水很深。",
+        "art": "set5/4"
       },
       {
         "py": "shén",
         "hz": "神",
-        "emoji": "🧚",
-        "caption": "故事里的小神仙。"
+        "caption": "故事里的小神仙。",
+        "art": "set5/5"
       },
       {
         "py": "shěn",
         "hz": "婶",
-        "emoji": "👩",
-        "caption": "叔叔和婶婶来做客。"
+        "caption": "叔叔和婶婶来做客。",
+        "art": "set5/6"
       },
       {
         "py": "shèn",
         "hz": "渗",
-        "emoji": "💧",
-        "caption": "水渗进泥土里。"
+        "caption": "水渗进泥土里。",
+        "art": "set5/7"
       }
     ]
   },
@@ -1153,20 +1153,20 @@
       {
         "py": "jīn",
         "hz": "金",
-        "emoji": "🐟",
-        "caption": "一条小金鱼。"
+        "caption": "一条小金鱼。",
+        "art": "set5/8"
       },
       {
         "py": "jǐn",
         "hz": "紧",
-        "emoji": "🪢",
-        "caption": "拉紧鞋带。"
+        "caption": "拉紧鞋带。",
+        "art": "set5/9"
       },
       {
         "py": "jìn",
         "hz": "近",
-        "emoji": "🏠",
-        "caption": "公园离家很近。"
+        "caption": "公园离家很近。",
+        "art": "set5/10"
       }
     ]
   },
@@ -1177,14 +1177,14 @@
       {
         "py": "dūn",
         "hz": "蹲",
-        "emoji": "🧎",
-        "caption": "蹲下来看看小花。"
+        "caption": "蹲下来看看小花。",
+        "art": "set5/11"
       },
       {
         "py": "dùn",
         "hz": "盾",
-        "emoji": "🛡️",
-        "caption": "纸板做的盾牌。"
+        "caption": "纸板做的盾牌。",
+        "art": "set5/12"
       }
     ]
   },
@@ -1195,26 +1195,26 @@
       {
         "py": "yūn",
         "hz": "晕",
-        "emoji": "😵‍💫",
-        "caption": "故事里的小羊晕倒了。"
+        "caption": "故事里的小羊晕倒了。",
+        "art": "set5/13"
       },
       {
         "py": "yún",
         "hz": "云",
-        "emoji": "☁️",
-        "caption": "来了一朵白云。"
+        "caption": "来了一朵白云。",
+        "art": "set5/14"
       },
       {
         "py": "yǔn",
         "hz": "允",
-        "emoji": "👌",
-        "caption": "妈妈允许我再玩一会儿。"
+        "caption": "妈妈允许我再玩一会儿。",
+        "art": "set5/15"
       },
       {
         "py": "yùn",
         "hz": "运",
-        "emoji": "🚚",
-        "caption": "小货车运西瓜。"
+        "caption": "小货车运西瓜。",
+        "art": "set5/16"
       }
     ],
     "note": "ün 自己给字注音写成 yun，ü 的两点省去。"
@@ -1226,26 +1226,26 @@
       {
         "py": "tāng",
         "hz": "汤",
-        "emoji": "🍲",
-        "caption": "喝一口汤。"
+        "caption": "喝一口汤。",
+        "art": "set5/17"
       },
       {
         "py": "táng",
         "hz": "糖",
-        "emoji": "🍬",
-        "caption": "一颗水果糖。"
+        "caption": "一颗水果糖。",
+        "art": "set5/18"
       },
       {
         "py": "tǎng",
         "hz": "躺",
-        "emoji": "🛏️",
-        "caption": "躺下来听故事。"
+        "caption": "躺下来听故事。",
+        "art": "set5/19"
       },
       {
         "py": "tàng",
         "hz": "烫",
-        "emoji": "♨️",
-        "caption": "热水很烫。"
+        "caption": "热水很烫。",
+        "art": "set5/20"
       }
     ]
   },
@@ -1256,20 +1256,20 @@
       {
         "py": "dēng",
         "hz": "灯",
-        "emoji": "💡",
-        "caption": "开灯啦。"
+        "caption": "开灯啦。",
+        "art": "set5/21"
       },
       {
         "py": "děng",
         "hz": "等",
-        "emoji": "🚌",
-        "caption": "在车站等车。"
+        "caption": "在车站等车。",
+        "art": "set5/22"
       },
       {
         "py": "dèng",
         "hz": "凳",
-        "emoji": "🪑",
-        "caption": "搬来一张小凳子。"
+        "caption": "搬来一张小凳子。",
+        "art": "set5/23"
       }
     ]
   },
@@ -1280,26 +1280,26 @@
       {
         "py": "qīng",
         "hz": "青",
-        "emoji": "🐸",
-        "caption": "一只青蛙。"
+        "caption": "一只青蛙。",
+        "art": "set5/24"
       },
       {
         "py": "qíng",
         "hz": "晴",
-        "emoji": "☀️",
-        "caption": "太阳出来，天晴了。"
+        "caption": "太阳出来，天晴了。",
+        "art": "set5/25"
       },
       {
         "py": "qǐng",
         "hz": "请",
-        "emoji": "🙏",
-        "caption": "请你帮个忙。"
+        "caption": "请你帮个忙。",
+        "art": "set5/26"
       },
       {
         "py": "qìng",
         "hz": "庆",
-        "emoji": "🎉",
-        "caption": "一起庆祝生日。"
+        "caption": "一起庆祝生日。",
+        "art": "set5/27"
       }
     ]
   },
@@ -1310,20 +1310,20 @@
       {
         "py": "dōng",
         "hz": "冬",
-        "emoji": "⛄",
-        "caption": "冬天到了。"
+        "caption": "冬天到了。",
+        "art": "set5/28"
       },
       {
         "py": "dǒng",
         "hz": "懂",
-        "emoji": "💡",
-        "caption": "我听懂了。"
+        "caption": "我听懂了。",
+        "art": "set5/29"
       },
       {
         "py": "dòng",
         "hz": "洞",
-        "emoji": "🕳️",
-        "caption": "小兔躲进山洞。"
+        "caption": "小兔躲进山洞。",
+        "art": "set5/30"
       }
     ]
   },
@@ -1334,26 +1334,26 @@
       {
         "py": "zhī",
         "hz": "枝",
-        "emoji": "🌿",
-        "caption": "小鸟停在树枝上。"
+        "caption": "小鸟停在树枝上。",
+        "art": "set5/31"
       },
       {
         "py": "zhí",
         "hz": "直",
-        "emoji": "📏",
-        "caption": "画一条直线。"
+        "caption": "画一条直线。",
+        "art": "set5/32"
       },
       {
         "py": "zhǐ",
         "hz": "纸",
-        "emoji": "📄",
-        "caption": "拿一张白纸。"
+        "caption": "拿一张白纸。",
+        "art": "set5/33"
       },
       {
         "py": "zhì",
         "hz": "制",
-        "emoji": "✂️",
-        "caption": "制作一张贺卡。"
+        "caption": "制作一张贺卡。",
+        "art": "set5/34"
       }
     ]
   },
@@ -1364,26 +1364,26 @@
       {
         "py": "chī",
         "hz": "吃",
-        "emoji": "🥣",
-        "caption": "吃一碗饭。"
+        "caption": "吃一碗饭。",
+        "art": "set2/27"
       },
       {
         "py": "chí",
         "hz": "池",
-        "emoji": "🏊",
-        "caption": "水池里有水。"
+        "caption": "水池里有水。",
+        "art": "set2/28"
       },
       {
         "py": "chǐ",
         "hz": "尺",
-        "emoji": "📏",
-        "caption": "用尺子量一量。"
+        "caption": "用尺子量一量。",
+        "art": "set2/29"
       },
       {
         "py": "chì",
         "hz": "翅",
-        "emoji": "🪽",
-        "caption": "鸟儿拍拍翅膀。"
+        "caption": "鸟儿拍拍翅膀。",
+        "art": "set2/30"
       }
     ]
   },
@@ -1394,26 +1394,26 @@
       {
         "py": "shī",
         "hz": "狮",
-        "emoji": "🦁",
-        "caption": "狮子打个哈欠。"
+        "caption": "狮子打个哈欠。",
+        "art": "set6/0"
       },
       {
         "py": "shí",
         "hz": "石",
-        "emoji": "🪨",
-        "caption": "一块小石头。"
+        "caption": "一块小石头。",
+        "art": "set6/1"
       },
       {
         "py": "shǐ",
         "hz": "始",
-        "emoji": "🏁",
-        "caption": "游戏开始了。"
+        "caption": "游戏开始了。",
+        "art": "set6/2"
       },
       {
         "py": "shì",
         "hz": "市",
-        "emoji": "🏙️",
-        "caption": "城市里有高楼。"
+        "caption": "城市里有高楼。",
+        "art": "set6/3"
       }
     ]
   },
@@ -1424,8 +1424,8 @@
       {
         "py": "rì",
         "hz": "日",
-        "emoji": "☀️",
-        "caption": "日出时，太阳升起来。"
+        "caption": "日出时，太阳升起来。",
+        "art": "set6/4"
       }
     ]
   },
@@ -1436,20 +1436,20 @@
       {
         "py": "zī",
         "hz": "姿",
-        "emoji": "🧘",
-        "caption": "保持舒服的坐姿。"
+        "caption": "保持舒服的坐姿。",
+        "art": "set6/5"
       },
       {
         "py": "zǐ",
         "hz": "紫",
-        "emoji": "🍇",
-        "caption": "紫色的葡萄。"
+        "caption": "紫色的葡萄。",
+        "art": "set6/6"
       },
       {
         "py": "zì",
         "hz": "字",
-        "emoji": "✏️",
-        "caption": "写一个字。"
+        "caption": "写一个字。",
+        "art": "set6/7"
       }
     ]
   },
@@ -1460,20 +1460,20 @@
       {
         "py": "cí",
         "hz": "词",
-        "emoji": "📖",
-        "caption": "用小猫这个词说句话。"
+        "caption": "用小猫这个词说句话。",
+        "art": "set6/8"
       },
       {
         "py": "cǐ",
         "hz": "此",
-        "emoji": "🛑",
-        "caption": "今天的游戏到此为止。"
+        "caption": "今天的游戏到此为止。",
+        "art": "set6/9"
       },
       {
         "py": "cì",
         "hz": "刺",
-        "emoji": "🦔",
-        "caption": "刺猬身上有刺。"
+        "caption": "刺猬身上有刺。",
+        "art": "set6/10"
       }
     ]
   },
@@ -1484,20 +1484,20 @@
       {
         "py": "sī",
         "hz": "丝",
-        "emoji": "🧵",
-        "caption": "蚕宝宝吐丝。"
+        "caption": "蚕宝宝吐丝。",
+        "art": "set6/11"
       },
       {
         "py": "sǐ",
         "hz": "死",
-        "emoji": "🌱",
-        "caption": "枯死的小草变干了。"
+        "caption": "枯死的小草变干了。",
+        "art": "set6/12"
       },
       {
         "py": "sì",
         "hz": "四",
-        "emoji": "4️⃣",
-        "caption": "数到四。"
+        "caption": "数到四。",
+        "art": "set6/13"
       }
     ]
   },
@@ -1508,26 +1508,26 @@
       {
         "py": "yī",
         "hz": "衣",
-        "emoji": "👕",
-        "caption": "衣服挂起来。"
+        "caption": "衣服挂起来。",
+        "art": "set3/17"
       },
       {
         "py": "yí",
         "hz": "姨",
-        "emoji": "👩",
-        "caption": "阿姨来做客。"
+        "caption": "阿姨来做客。",
+        "art": "set3/18"
       },
       {
         "py": "yǐ",
         "hz": "椅",
-        "emoji": "🪑",
-        "caption": "坐在小椅子上。"
+        "caption": "坐在小椅子上。",
+        "art": "set3/19"
       },
       {
         "py": "yì",
         "hz": "翼",
-        "emoji": "🪽",
-        "caption": "小鸟张开双翼。"
+        "caption": "小鸟张开双翼。",
+        "art": "set3/20"
       }
     ]
   },
@@ -1538,26 +1538,26 @@
       {
         "py": "wū",
         "hz": "屋",
-        "emoji": "🏠",
-        "caption": "一座小木屋。"
+        "caption": "一座小木屋。",
+        "art": "set3/21"
       },
       {
         "py": "wú",
         "hz": "无",
-        "emoji": "🌬️",
-        "caption": "今天无风，树叶静静的。"
+        "caption": "今天无风，树叶静静的。",
+        "art": "set3/22"
       },
       {
         "py": "wǔ",
         "hz": "五",
-        "emoji": "🖐️",
-        "caption": "伸出五根手指。"
+        "caption": "伸出五根手指。",
+        "art": "set3/23"
       },
       {
         "py": "wù",
         "hz": "雾",
-        "emoji": "🌫️",
-        "caption": "山上起雾了。"
+        "caption": "山上起雾了。",
+        "art": "set3/24"
       }
     ]
   },
@@ -1568,26 +1568,26 @@
       {
         "py": "yū",
         "hz": "淤",
-        "emoji": "🟤",
-        "caption": "雨靴踩进了淤泥。"
+        "caption": "雨靴踩进了淤泥。",
+        "art": "set4/0"
       },
       {
         "py": "yú",
         "hz": "鱼",
-        "emoji": "🐟",
-        "caption": "小鱼摆尾巴。"
+        "caption": "小鱼摆尾巴。",
+        "art": "set4/1"
       },
       {
         "py": "yǔ",
         "hz": "雨",
-        "emoji": "🌧️",
-        "caption": "下雨啦！"
+        "caption": "下雨啦！",
+        "art": "set4/2"
       },
       {
         "py": "yù",
         "hz": "玉",
-        "emoji": "🟢",
-        "caption": "一块绿色的玉。"
+        "caption": "一块绿色的玉。",
+        "art": "set4/3"
       }
     ]
   },
@@ -1598,26 +1598,26 @@
       {
         "py": "yē",
         "hz": "噎",
-        "emoji": "🥛",
-        "caption": "慢点吃，当心噎着。"
+        "caption": "慢点吃，当心噎着。",
+        "art": "set6/14"
       },
       {
         "py": "yé",
         "hz": "爷",
-        "emoji": "👴",
-        "caption": "爷爷种花。"
+        "caption": "爷爷种花。",
+        "art": "set6/15"
       },
       {
         "py": "yě",
         "hz": "野",
-        "emoji": "🌼",
-        "caption": "路边长着野花。"
+        "caption": "路边长着野花。",
+        "art": "set6/16"
       },
       {
         "py": "yè",
         "hz": "叶",
-        "emoji": "🍃",
-        "caption": "绿叶在风里摇。"
+        "caption": "绿叶在风里摇。",
+        "art": "set6/17"
       }
     ]
   },
@@ -1628,14 +1628,14 @@
       {
         "py": "yuē",
         "hz": "约",
-        "emoji": "🤝",
-        "caption": "约好一起去公园。"
+        "caption": "约好一起去公园。",
+        "art": "set6/18"
       },
       {
         "py": "yuè",
         "hz": "月",
-        "emoji": "🌙",
-        "caption": "月亮弯弯。"
+        "caption": "月亮弯弯。",
+        "art": "set6/19"
       }
     ]
   },
@@ -1646,26 +1646,26 @@
       {
         "py": "yuān",
         "hz": "鸳",
-        "emoji": "🦆",
-        "caption": "两只鸳鸯在水里游。"
+        "caption": "两只鸳鸯在水里游。",
+        "art": "set6/20"
       },
       {
         "py": "yuán",
         "hz": "圆",
-        "emoji": "⭕",
-        "caption": "画一个圆。"
+        "caption": "画一个圆。",
+        "art": "set6/21"
       },
       {
         "py": "yuǎn",
         "hz": "远",
-        "emoji": "🔭",
-        "caption": "望着远处的山。"
+        "caption": "望着远处的山。",
+        "art": "set6/22"
       },
       {
         "py": "yuàn",
         "hz": "院",
-        "emoji": "🏡",
-        "caption": "到院子里踢球。"
+        "caption": "到院子里踢球。",
+        "art": "set6/23"
       }
     ]
   },
@@ -1676,26 +1676,26 @@
       {
         "py": "yīn",
         "hz": "音",
-        "emoji": "🎵",
-        "caption": "听一段音乐。"
+        "caption": "听一段音乐。",
+        "art": "set6/24"
       },
       {
         "py": "yín",
         "hz": "银",
-        "emoji": "🪙",
-        "caption": "一枚银色的硬币。"
+        "caption": "一枚银色的硬币。",
+        "art": "set6/25"
       },
       {
         "py": "yǐn",
         "hz": "饮",
-        "emoji": "🥛",
-        "caption": "杯子里有饮用水。"
+        "caption": "杯子里有饮用水。",
+        "art": "set6/26"
       },
       {
         "py": "yìn",
         "hz": "印",
-        "emoji": "🔴",
-        "caption": "印一枚小邮戳。"
+        "caption": "印一枚小邮戳。",
+        "art": "set6/27"
       }
     ]
   },
@@ -1706,26 +1706,26 @@
       {
         "py": "yūn",
         "hz": "晕",
-        "emoji": "😵‍💫",
-        "caption": "故事里的小羊晕倒了。"
+        "caption": "故事里的小羊晕倒了。",
+        "art": "set5/13"
       },
       {
         "py": "yún",
         "hz": "云",
-        "emoji": "☁️",
-        "caption": "来了一朵白云。"
+        "caption": "来了一朵白云。",
+        "art": "set5/14"
       },
       {
         "py": "yǔn",
         "hz": "允",
-        "emoji": "👌",
-        "caption": "妈妈允许我再玩一会儿。"
+        "caption": "妈妈允许我再玩一会儿。",
+        "art": "set5/15"
       },
       {
         "py": "yùn",
         "hz": "运",
-        "emoji": "🚚",
-        "caption": "小货车运西瓜。"
+        "caption": "小货车运西瓜。",
+        "art": "set5/16"
       }
     ]
   },
@@ -1736,26 +1736,26 @@
       {
         "py": "yīng",
         "hz": "鹰",
-        "emoji": "🦅",
-        "caption": "老鹰张开翅膀。"
+        "caption": "老鹰张开翅膀。",
+        "art": "set6/28"
       },
       {
         "py": "yíng",
         "hz": "赢",
-        "emoji": "🏅",
-        "caption": "我们赢了比赛。"
+        "caption": "我们赢了比赛。",
+        "art": "set6/29"
       },
       {
         "py": "yǐng",
         "hz": "影",
-        "emoji": "👤",
-        "caption": "影子跟着我。"
+        "caption": "影子跟着我。",
+        "art": "set6/30"
       },
       {
         "py": "yìng",
         "hz": "硬",
-        "emoji": "🪨",
-        "caption": "石头很硬。"
+        "caption": "石头很硬。",
+        "art": "set6/31"
       }
     ]
   }

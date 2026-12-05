@@ -23,7 +23,7 @@ function coverGlyph(value) {
   if (!art) return safe(value);
   return /^[aeoumnrvwxs]+$/.test(value) ? art.replace(/viewBox="0 10 ([\d.]+) 108"/, 'viewBox="0 34 $1 64"') : art;
 }
-window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete) {
+window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete, options = {}) {
   const reading = Boolean(lesson.book);
   const review = Boolean(lesson.envelopeReview?.length);
   const application = Boolean(lesson.envelopeSound);
@@ -31,6 +31,7 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete) {
   const writingKeys = review ? [...new Set([...keys,lesson.trace])] : keys;
   const pages = [[lesson.read,lesson.meaning],...(lesson.extraPages || [])];
   let page = 0, selected = 0, writingKey = lesson.trace, closed = false, closing = false, round = 0;
+  let enlarged = null;
   const gameOrder = [1,2,0];
   let activeSteps = [];
   function deck() {
@@ -47,8 +48,8 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete) {
     const key = keys[selected], normalized = bare(key);
     const entry = phonics[key] || phonics[normalized] || {};
     if (kind === "cover") {
-      const ink = reading ? safe(lesson.book) : keys.length > 1 ? groupArt() : coverGlyph(key);
-      return `${drawing}${stamp}<span class="mail-seal ${keys.length>1?"many-letters":""}">${ink}</span><span class="open-tag">${closed ? "再打开一次" : "打开信封"}</span>`;
+      const ink = reading ? `${options.bookArt ? window.coursePicture(options.bookArt,lesson.book) : ""}<span>${safe(lesson.book)}</span>` : keys.length > 1 ? groupArt() : coverGlyph(key);
+      return `${drawing}${stamp}<span class="mail-seal ${reading?"book-seal":keys.length>1?"many-letters":""}">${ink}</span><span class="open-tag">${closed ? "再打开一次" : "打开信封"}</span>`;
     }
     if (kind === "group") return `<div class="group-row" aria-label="今天的复习卡">${keys.map((k,i)=>`<button class="group-card" data-mail="hear" data-index="${i}" aria-pressed="${i===selected}">${coverGlyph(k)}</button>`).join("")}</div><div class="group-mouth">${window.mouthDiagram(normalized,{child:true})}</div>`;
     if (kind === "match") {
@@ -74,8 +75,13 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete) {
     }
     if (kind === "examples") {
       const examples = entry.examples || [];
+      if (enlarged !== null) {
+        const item=examples[enlarged];
+        return `<div class="example-focus"><div class="focus-picture">${window.coursePicture(item.art,item.caption)}</div>
+        <div class="focus-word"><span class="example-sound">${coverGlyph(item.py)}</span><strong>${safe(item.hz)}</strong></div><small>${safe(item.caption)}</small></div>`;
+      }
       return `<div class="example-grid" style="--cards:${Math.max(1,examples.length)}">${examples.map((item,i) =>
-        `<div class="tone-example"><div class="example-art">${normalized === "a" ? window.aTonePicture(i) : safe(item.emoji)}</div>
+        `<div class="tone-example"><button class="example-art" data-mail="enlarge" data-index="${i}" aria-label="放大看：${safe(item.caption)}">${window.coursePicture(item.art,item.caption)}<svg class="magnify-mark" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6m-11-14v6m-3-3h6"/></svg></button>
         <div class="word-pair"><span lang="zh-Latn-pinyin" class="example-sound">${coverGlyph(item.py)}</span><strong>${safe(item.hz)}</strong></div><small>${safe(item.caption)}</small></div>`).join("")}</div>`;
     }
     if (kind === "reading") {
@@ -97,13 +103,24 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete) {
           <div class="paper-corner">${labels[kind]}</div><div class="paper-content ${kind}">${face(kind)}</div></article>` :
           `<button class="big-envelope" data-mail="next" aria-label="${closed?"再次打开信封":"打开信封"}">${face("cover")}</button>`}</div>
         <div class="mail-footer" aria-live="polite">${closed?`<strong>✓　今天学完了</strong>${lesson.day<112?`<a class="mail-control" href="#lesson/${lesson.day+1}">下一课</a>`:""}`:
+        enlarged !== null ? `${control("overview","返回图卡")}${control("next-picture","看下一幅　›","main-control")}` :
         page ? `${control("prev","‹　上一步")}<span>${page} / ${activeSteps.length-1}　${labels[kind]}</span>${control("next",page===activeSteps.length-1 && (review || selected===keys.length-1)?"收起信封":"下一张　›","main-control")}` :
         ""}</div>
       </div></section>`;
     host.querySelector('[data-mail="full"]').textContent = document.fullscreenElement || host.classList.contains("screen-mode") ? "⛶　退出全屏":"⛶　全屏";
+    if(enlarged!==null && phonics[keys[selected]].examples.length===1)host.querySelector('[data-mail="next-picture"]').hidden=true;
+  }
+  function turnPicture(offset) {
+    const count=phonics[keys[selected]].examples.length;
+    enlarged=(enlarged+offset+count)%count;render();
+  }
+  function backToCards() {
+    const index=enlarged;enlarged=null;render();
+    host.querySelector(`[data-mail="enlarge"][data-index="${index}"]`)?.focus({preventScroll:true});
   }
   function next() {
     if (closing) return;
+    if (enlarged!==null) {backToCards();return;}
     if (page < activeSteps.length-1) {
       page++;closed=false;render();
     } else if (!review && selected+1<keys.length) {
@@ -123,6 +140,9 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete) {
     const b=e.target.closest("[data-mail]");if(!b || closing || e.target.closest("a,summary,video"))return;
     if(b.matches("article") && ["group","match"].includes(activeSteps[page]))return;
     switch(b.dataset.mail) {
+    case "enlarge": enlarged=Number(b.dataset.index);render();host.querySelector('[data-mail="overview"]').focus({preventScroll:true});break;
+    case "overview": backToCards();break;
+    case "next-picture": turnPicture(1);host.querySelector('[data-mail="next-picture"]').focus({preventScroll:true});break;
     case "next": next();host.focus({preventScroll:true});break;
     case "prev": if(page>0){page--;render();}break;
     case "replay": {
@@ -146,6 +166,7 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete) {
       break;
     case "hear": selected=Number(b.dataset.index);render();break;
     case "select":
+      enlarged=null;
       if(review) writingKey=writingKeys[Number(b.dataset.index)];
       else selected=Number(b.dataset.index);
       render();break;
@@ -160,6 +181,12 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete) {
     }
   };
   host.onkeydown=e=>{
+    if(enlarged!==null && ["Escape","ArrowRight","ArrowLeft"].includes(e.key)){
+      e.preventDefault();
+      if(e.key==="Escape")backToCards();
+      else {turnPicture(e.key==="ArrowRight"?1:-1);host.focus({preventScroll:true});}
+      return;
+    }
     if(e.key==="Escape" && host.classList.contains("screen-mode")){host.classList.remove("screen-mode");render();return;}
     if(e.key==="ArrowRight" || e.key==="ArrowLeft"){
       e.preventDefault();if(closing)return;
@@ -170,6 +197,7 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete) {
   };
   host.onfullscreenchange=()=>{const b=host.querySelector('[data-mail="full"]');if(b)b.textContent=document.fullscreenElement?"⛶　退出全屏":"⛶　全屏";};
   host.tabIndex=-1;
+  if (options.startAt==="examples" && deck().includes("examples"))page=deck().indexOf("examples");
   render();
 };
 })();

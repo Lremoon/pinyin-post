@@ -1,5 +1,6 @@
 """Build the offline course with the Python 3 standard library."""
 from pathlib import Path
+import base64
 import json
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,8 +35,30 @@ def course_data():
 def main():
     data = course_data()
     template = (ROOT / "src/template.html").read_text(encoding="utf-8")
-    for token, name in (("/*__STYLE__*/", "style.css"), ("/*__HAND__*/", "handwriting.js"), ("/*__SCENES__*/", "scenes.js"), ("/*__MOUTH__*/", "mouth.js"), ("/*__LETTER__*/", "envelope.js"), ("/*__DESK__*/", "envelope.css"), ("/*__APP__*/", "app.js")):
+    for token, name in (("/*__STYLE__*/", "style.css"), ("/*__HAND__*/", "handwriting.js"), ("/*__SCENES__*/", "scenes.js"), ("/*__PICTURES__*/", "pictures.js"), ("/*__MOUTH__*/", "mouth.js"), ("/*__LETTER__*/", "envelope.js"), ("/*__DESK__*/", "envelope.css"), ("/*__APP__*/", "app.js")):
         template = template.replace(token, (ROOT / "src" / name).read_text(encoding="utf-8"))
+    book_titles = {day["book"] for day in data["days"] if day.get("book")}
+    if book_titles != set(data["bookIllustrations"]):
+        raise ValueError("Each reader needs a cover picture")
+    sheets = {"books": {int(value.removeprefix("books/")) for value in data["bookIllustrations"].values()}}
+    for key, entry in data["phonics"].items():
+        for index, example in enumerate(entry["examples"]):
+            reference = example["art"]
+            if key == "a" and reference == f"tone-a{index + 1}":
+                continue
+            sheet, tile = reference.split("/")
+            sheets.setdefault(sheet, set()).add(int(tile))
+    embedded = []
+    for sheet, tiles in sorted(sheets.items()):
+        if tiles != set(range(max(tiles) + 1)):
+            raise ValueError(f"Check picture indices in {sheet}")
+        raw = (ROOT / "assets/examples" / f"{sheet}.webp").read_bytes()
+        if raw[:4] != b"RIFF" or raw[8:12] != b"WEBP":
+            raise ValueError(f"Invalid WebP sheet: {sheet}")
+        rows = (len(tiles) + 3) // 4
+        encoded = base64.b64encode(raw).decode("ascii")
+        embedded.append(f'<script type="application/octet-stream" id="art-{sheet}" data-rows="{rows}">{encoded}</script>')
+    template = template.replace("__EMBEDDED_PICTURES__", "".join(embedded))
     encoded = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     template = template.replace("__DATA__", encoded)
     target = ROOT / "index.html"
