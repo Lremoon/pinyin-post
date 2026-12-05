@@ -32,6 +32,15 @@ main:has(#envelope-host) > :is(.course-bar,.work,.minor){max-width:1020px;margin
 .chant{font-size:clamp(1.3rem,3.1vw,3.05rem);font-weight:750;text-align:center;line-height:1.2;padding:4px 0}
 .mouth-slot{height:100%;display:block;text-align:center}.mouth-slot > svg{height:100%;max-width:100%}
 .writing-film{flex:1}.writing-film svg,.tone-grid svg{width:100%;max-height:100%;height:auto}
+.writing-controls{display:flex;justify-content:center;gap:8px;flex:none}
+.writing-controls [aria-disabled=true]{cursor:default;opacity:.55}
+.writing-film .pyp-stroke:not(.pyp-written){visibility:hidden}
+@media(prefers-reduced-motion:no-preference){
+ .writing-film path.pyp-writing{stroke-dasharray:1 2;animation:pyp-ink-write 2s linear both}
+ .writing-film circle.pyp-writing{animation:pyp-dot-write 2s linear both}
+}
+@keyframes pyp-ink-write{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes pyp-dot-write{from{r:0px}to{r:2.45px}}
 .tone-labels{display:grid;grid-template-columns:repeat(4,1fr);width:100%;color:#5c715d;text-align:center;font-size:clamp(.95rem,1.5vw,1.3rem)}
 .tone-grid{max-height:82%}
 .example-grid{display:grid;grid-template-columns:repeat(var(--cards),minmax(0,1fr));gap:clamp(5px,1vw,15px);width:100%;align-items:stretch}

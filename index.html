@@ -115,6 +115,15 @@ main:has(#envelope-host) > :is(.course-bar,.work,.minor){max-width:1020px;margin
 .chant{font-size:clamp(1.3rem,3.1vw,3.05rem);font-weight:750;text-align:center;line-height:1.2;padding:4px 0}
 .mouth-slot{height:100%;display:block;text-align:center}.mouth-slot > svg{height:100%;max-width:100%}
 .writing-film{flex:1}.writing-film svg,.tone-grid svg{width:100%;max-height:100%;height:auto}
+.writing-controls{display:flex;justify-content:center;gap:8px;flex:none}
+.writing-controls [aria-disabled=true]{cursor:default;opacity:.55}
+.writing-film .pyp-stroke:not(.pyp-written){visibility:hidden}
+@media(prefers-reduced-motion:no-preference){
+ .writing-film path.pyp-writing{stroke-dasharray:1 2;animation:pyp-ink-write 2s linear both}
+ .writing-film circle.pyp-writing{animation:pyp-dot-write 2s linear both}
+}
+@keyframes pyp-ink-write{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes pyp-dot-write{from{r:0px}to{r:2.45px}}
 .tone-labels{display:grid;grid-template-columns:repeat(4,1fr);width:100%;color:#5c715d;text-align:center;font-size:clamp(.95rem,1.5vw,1.3rem)}
 .tone-grid{max-height:82%}
 .example-grid{display:grid;grid-template-columns:repeat(var(--cards),minmax(0,1fr));gap:clamp(5px,1vw,15px);width:100%;align-items:stretch}
@@ -363,48 +372,24 @@ main:has(#envelope-host) > :is(.course-bar,.work,.minor){max-width:1020px;margin
     return { strokes, label, width: cursor - gap };
   }
 
-  // The unanimated artwork is the default for print, older renderers, and
-  // reduced-motion preferences. CSS animations restart when the SVG is reinserted.
-  const animationStyle = `<style>
-    .pyp-step { visibility:hidden }
-    .pyp-caption { font: 9px system-ui,sans-serif; text-anchor:middle }
-    @media screen and (prefers-reduced-motion: no-preference) {
-      .pyp-playing .pyp-ink, .pyp-playing .pyp-dot { visibility:hidden; animation-duration:2s; animation-delay:var(--pyp-start); animation-fill-mode:forwards; animation-timing-function:linear }
-      .pyp-playing .pyp-ink { stroke-dasharray:1 2; stroke-dashoffset:1; animation-name:pyp-ink-write }
-      .pyp-playing .pyp-dot { animation-name:pyp-dot-write }
-      .pyp-playing .pyp-step { animation:pyp-step-show 2s step-start var(--pyp-start) }
-      .pyp-playing .pyp-finished { visibility:hidden; animation:pyp-step-show .01s step-start var(--pyp-start) forwards }
-    }
-    @keyframes pyp-ink-write { from { visibility:visible; stroke-dashoffset:1 } to { visibility:visible; stroke-dashoffset:0 } }
-    @keyframes pyp-dot-write { from { visibility:visible; r:0px } to { visibility:visible; r:2.45px } }
-    @keyframes pyp-step-show { from,to { visibility:visible } }
-  </style>`;
   const inkColors = ["#a63536", "#245d91", "#197152", "#9a5916", "#734897", "#006c77", "#a54522", "#943967"];
   function inkColor(index) {
     if (index < inkColors.length) return inkColors[index];
     return `hsl(${(index * 137.508 % 360).toFixed(2)}, 59%, 33%)`;
   }
   const strokeGroup = 'fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"';
-  function makeStrokeAnimation(input, { animate = true, compact = false } = {}) {
+  function makeStrokeAnimation(input) {
     const run = writingSequence(input);
     if (!run) return "";
     const width = Math.max(154, run.width + 36);
     const start = (width - run.width) / 2;
     const count = run.strokes.length;
-    const caption = (name, color, index, text) =>
-      `<text class="pyp-caption ${name}" x="${width / 2}" y="140" fill="${color}" style="--pyp-start:${index * 2}s">${text}</text>`;
-    const paths = [];
-    const captions = [];
-    run.strokes.forEach((stroke, index) => {
-      const color = inkColor(index);
-      const klass = stroke.dot ? 'class="pyp-dot"' : 'class="pyp-ink" pathLength="1"';
-      paths.push(drawStroke(stroke, `${klass} color="${color}" style="--pyp-start:${index * 2}s"`));
-      const step = compact ? `第 ${index + 1} 笔` : `第 ${index + 1} / ${count} 笔 · ${stroke.label}`;
-      captions.push(caption("pyp-step", color, index, step));
+    const paths = run.strokes.map((stroke, index) => {
+      const shape = stroke.dot ? "" : 'pathLength="1"';
+      return drawStroke(stroke, `class="pyp-stroke" ${shape} color="${inkColor(index)}"`);
     });
-    captions.push(caption("pyp-finished", "#405c52", count, `共 ${count} 笔`));
     const summary = run.strokes.map((stroke, i) => `第${i + 1}笔${stroke.label}`).join("，");
-    return `<svg xmlns="http://www.w3.org/2000/svg" class="${animate ? "pyp-playing" : "pyp-still"}" viewBox="0 0 ${width} 150" width="100%" role="img" aria-label="${run.label} 的四线格笔顺，共${count}笔。${summary}。" data-stroke-count="${count}">${animationStyle}${gridLines(width)}<g transform="translate(${start} 0)" ${strokeGroup} stroke-width="3.5">${paths.join("")}</g><g aria-hidden="true">${captions.join("")}</g></svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} 131" width="100%" role="img" aria-label="${run.label} 的四线格笔顺，共${count}笔。${summary}。">${gridLines(width)}<g transform="translate(${start} 0)" ${strokeGroup} stroke-width="3.5">${paths.join("")}</g></svg>`;
   }
   function makeToneGrid(input) {
     const run = writingSequence(input);
@@ -979,7 +964,8 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete, o
       return `<div class="mouth-slot">${window.mouthDiagram(normalized,{child:true})}</div>${media ? control("video","▷　看真人示范","on-paper") : ""}`;
     }
     if (kind === "stroke") {
-      return `<div class="writing-film">${window.makeStrokeAnimation(traceText(),{compact:true})}</div>${control("replay","↻　重播笔顺","on-paper")}`;
+      const film = window.makeStrokeAnimation(traceText());
+      return `<div class="writing-film">${film}</div>${film ? `<div class="writing-controls">${control("write-stroke","▷　下一笔","main-control")}${control("replay","↻　从头再写")}</div>` : ""}`;
     }
     if (kind === "tones") {
       const vowelGrid = ["a","o","e","i","u","ü"].includes(normalized);
@@ -1012,7 +998,7 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete, o
       <div class="desk-tools"><a class="mail-control" href="#weeks/${Math.ceil(lesson.day/7)}">课程表</a>${control("full","⛶　全屏")}</div></div>
       <div class="mail-center">
         ${choices.length>1 && page>0 && (!review || kind==="stroke") ? `<div class="review-keys" aria-label="选择拼音卡">${choices.map((k,i)=>`<button data-mail="select" data-index="${i}" aria-pressed="${review?k===writingKey:i===selected}">${safe(k)}</button>`).join("")}</div>` : ""}
-        <div class="mail-holder">${page ? `<article class="letter-page" data-mail="next" aria-label="${labels[kind]}">
+        <div class="mail-holder">${page ? `<article class="letter-page" data-mail="${kind === "stroke" ? "write-stroke" : "next"}" aria-label="${labels[kind]}">
           <div class="paper-corner">${labels[kind]}</div><div class="paper-content ${kind}">${face(kind)}</div></article>` :
           `<button class="big-envelope" data-mail="next" aria-label="${closed?"再次打开信封":"打开信封"}">${face("cover")}</button>`}</div>
         <div class="mail-footer" aria-live="polite">${closed?`<strong>✓　今天学完了</strong>${lesson.day<112?`<a class="mail-control" href="#lesson/${lesson.day+1}">下一课</a>`:""}`:
@@ -1058,9 +1044,26 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete, o
     case "next-picture": turnPicture(1);host.querySelector('[data-mail="next-picture"]').focus({preventScroll:true});break;
     case "next": next();host.focus({preventScroll:true});break;
     case "prev": if(page>0){page--;render();}break;
+    case "write-stroke": {
+      const button = host.querySelector('button[data-mail="write-stroke"]');
+      if (!button || button.hasAttribute("aria-disabled")) break;
+      const stroke = host.querySelector(".pyp-stroke:not(.pyp-written)");
+      button.setAttribute("aria-disabled","true");
+      stroke.classList.add("pyp-written","pyp-writing");
+      const animation = stroke.getAnimations?.()[0];
+      if (animation) await animation.finished.catch(() => {});
+      if (!stroke.isConnected) break;
+      stroke.classList.remove("pyp-writing");
+      if (host.querySelector(".pyp-stroke:not(.pyp-written)")) button.removeAttribute("aria-disabled");
+      break;
+    }
     case "replay": {
       const film=host.querySelector(".writing-film");
-      film.innerHTML=window.makeStrokeAnimation(traceText(),{compact:true});break;
+      film.innerHTML=window.makeStrokeAnimation(traceText());
+      const button = host.querySelector('button[data-mail="write-stroke"]');
+      button.removeAttribute("aria-disabled");
+      button.focus({preventScroll:true});
+      break;
     }
     case "video": {
       const media=window.mouthMedia?.(bare(keys[selected]));

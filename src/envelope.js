@@ -66,7 +66,8 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete, o
       return `<div class="mouth-slot">${window.mouthDiagram(normalized,{child:true})}</div>${media ? control("video","▷　看真人示范","on-paper") : ""}`;
     }
     if (kind === "stroke") {
-      return `<div class="writing-film">${window.makeStrokeAnimation(traceText(),{compact:true})}</div>${control("replay","↻　重播笔顺","on-paper")}`;
+      const film = window.makeStrokeAnimation(traceText());
+      return `<div class="writing-film">${film}</div>${film ? `<div class="writing-controls">${control("write-stroke","▷　下一笔","main-control")}${control("replay","↻　从头再写")}</div>` : ""}`;
     }
     if (kind === "tones") {
       const vowelGrid = ["a","o","e","i","u","ü"].includes(normalized);
@@ -99,7 +100,7 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete, o
       <div class="desk-tools"><a class="mail-control" href="#weeks/${Math.ceil(lesson.day/7)}">课程表</a>${control("full","⛶　全屏")}</div></div>
       <div class="mail-center">
         ${choices.length>1 && page>0 && (!review || kind==="stroke") ? `<div class="review-keys" aria-label="选择拼音卡">${choices.map((k,i)=>`<button data-mail="select" data-index="${i}" aria-pressed="${review?k===writingKey:i===selected}">${safe(k)}</button>`).join("")}</div>` : ""}
-        <div class="mail-holder">${page ? `<article class="letter-page" data-mail="next" aria-label="${labels[kind]}">
+        <div class="mail-holder">${page ? `<article class="letter-page" data-mail="${kind === "stroke" ? "write-stroke" : "next"}" aria-label="${labels[kind]}">
           <div class="paper-corner">${labels[kind]}</div><div class="paper-content ${kind}">${face(kind)}</div></article>` :
           `<button class="big-envelope" data-mail="next" aria-label="${closed?"再次打开信封":"打开信封"}">${face("cover")}</button>`}</div>
         <div class="mail-footer" aria-live="polite">${closed?`<strong>✓　今天学完了</strong>${lesson.day<112?`<a class="mail-control" href="#lesson/${lesson.day+1}">下一课</a>`:""}`:
@@ -145,9 +146,26 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete, o
     case "next-picture": turnPicture(1);host.querySelector('[data-mail="next-picture"]').focus({preventScroll:true});break;
     case "next": next();host.focus({preventScroll:true});break;
     case "prev": if(page>0){page--;render();}break;
+    case "write-stroke": {
+      const button = host.querySelector('button[data-mail="write-stroke"]');
+      if (!button || button.hasAttribute("aria-disabled")) break;
+      const stroke = host.querySelector(".pyp-stroke:not(.pyp-written)");
+      button.setAttribute("aria-disabled","true");
+      stroke.classList.add("pyp-written","pyp-writing");
+      const animation = stroke.getAnimations?.()[0];
+      if (animation) await animation.finished.catch(() => {});
+      if (!stroke.isConnected) break;
+      stroke.classList.remove("pyp-writing");
+      if (host.querySelector(".pyp-stroke:not(.pyp-written)")) button.removeAttribute("aria-disabled");
+      break;
+    }
     case "replay": {
       const film=host.querySelector(".writing-film");
-      film.innerHTML=window.makeStrokeAnimation(traceText(),{compact:true});break;
+      film.innerHTML=window.makeStrokeAnimation(traceText());
+      const button = host.querySelector('button[data-mail="write-stroke"]');
+      button.removeAttribute("aria-disabled");
+      button.focus({preventScroll:true});
+      break;
     }
     case "video": {
       const media=window.mouthMedia?.(bare(keys[selected]));

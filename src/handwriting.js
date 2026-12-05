@@ -173,48 +173,24 @@
     return { strokes, label, width: cursor - gap };
   }
 
-  // The unanimated artwork is the default for print, older renderers, and
-  // reduced-motion preferences. CSS animations restart when the SVG is reinserted.
-  const animationStyle = `<style>
-    .pyp-step { visibility:hidden }
-    .pyp-caption { font: 9px system-ui,sans-serif; text-anchor:middle }
-    @media screen and (prefers-reduced-motion: no-preference) {
-      .pyp-playing .pyp-ink, .pyp-playing .pyp-dot { visibility:hidden; animation-duration:2s; animation-delay:var(--pyp-start); animation-fill-mode:forwards; animation-timing-function:linear }
-      .pyp-playing .pyp-ink { stroke-dasharray:1 2; stroke-dashoffset:1; animation-name:pyp-ink-write }
-      .pyp-playing .pyp-dot { animation-name:pyp-dot-write }
-      .pyp-playing .pyp-step { animation:pyp-step-show 2s step-start var(--pyp-start) }
-      .pyp-playing .pyp-finished { visibility:hidden; animation:pyp-step-show .01s step-start var(--pyp-start) forwards }
-    }
-    @keyframes pyp-ink-write { from { visibility:visible; stroke-dashoffset:1 } to { visibility:visible; stroke-dashoffset:0 } }
-    @keyframes pyp-dot-write { from { visibility:visible; r:0px } to { visibility:visible; r:2.45px } }
-    @keyframes pyp-step-show { from,to { visibility:visible } }
-  </style>`;
   const inkColors = ["#a63536", "#245d91", "#197152", "#9a5916", "#734897", "#006c77", "#a54522", "#943967"];
   function inkColor(index) {
     if (index < inkColors.length) return inkColors[index];
     return `hsl(${(index * 137.508 % 360).toFixed(2)}, 59%, 33%)`;
   }
   const strokeGroup = 'fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"';
-  function makeStrokeAnimation(input, { animate = true, compact = false } = {}) {
+  function makeStrokeAnimation(input) {
     const run = writingSequence(input);
     if (!run) return "";
     const width = Math.max(154, run.width + 36);
     const start = (width - run.width) / 2;
     const count = run.strokes.length;
-    const caption = (name, color, index, text) =>
-      `<text class="pyp-caption ${name}" x="${width / 2}" y="140" fill="${color}" style="--pyp-start:${index * 2}s">${text}</text>`;
-    const paths = [];
-    const captions = [];
-    run.strokes.forEach((stroke, index) => {
-      const color = inkColor(index);
-      const klass = stroke.dot ? 'class="pyp-dot"' : 'class="pyp-ink" pathLength="1"';
-      paths.push(drawStroke(stroke, `${klass} color="${color}" style="--pyp-start:${index * 2}s"`));
-      const step = compact ? `第 ${index + 1} 笔` : `第 ${index + 1} / ${count} 笔 · ${stroke.label}`;
-      captions.push(caption("pyp-step", color, index, step));
+    const paths = run.strokes.map((stroke, index) => {
+      const shape = stroke.dot ? "" : 'pathLength="1"';
+      return drawStroke(stroke, `class="pyp-stroke" ${shape} color="${inkColor(index)}"`);
     });
-    captions.push(caption("pyp-finished", "#405c52", count, `共 ${count} 笔`));
     const summary = run.strokes.map((stroke, i) => `第${i + 1}笔${stroke.label}`).join("，");
-    return `<svg xmlns="http://www.w3.org/2000/svg" class="${animate ? "pyp-playing" : "pyp-still"}" viewBox="0 0 ${width} 150" width="100%" role="img" aria-label="${run.label} 的四线格笔顺，共${count}笔。${summary}。" data-stroke-count="${count}">${animationStyle}${gridLines(width)}<g transform="translate(${start} 0)" ${strokeGroup} stroke-width="3.5">${paths.join("")}</g><g aria-hidden="true">${captions.join("")}</g></svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} 131" width="100%" role="img" aria-label="${run.label} 的四线格笔顺，共${count}笔。${summary}。">${gridLines(width)}<g transform="translate(${start} 0)" ${strokeGroup} stroke-width="3.5">${paths.join("")}</g></svg>`;
   }
   function makeToneGrid(input) {
     const run = writingSequence(input);
