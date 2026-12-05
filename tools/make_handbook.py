@@ -104,8 +104,15 @@ def font_data(path, bold, chars):
     return buf.getvalue()
 
 
+def practice_models(row):
+    review = row.get('envelopeReview', [])
+    if len(review) in (2, 3) and row['trace'] in review:
+        return review
+    return [row['trace']]
+
+
 def actual_grids(days):
-    traces = list(dict.fromkeys(row['trace'] for row in days))
+    traces = list(dict.fromkeys(model for row in days for model in practice_models(row)))
     code = """const fs = require('node:fs'); global.window = {};
 require(process.argv[1]); const a = JSON.parse(fs.readFileSync(0,'utf8'));
 process.stdout.write(JSON.stringify(a.map(x => window.makeCopybook(x))));"""
@@ -297,6 +304,8 @@ def build_lesson(fonts,row,grids,scale):
     y=p.heading(y+pad,'一起玩',14*scale)
     for label,key in [('复习','review'),('新学','teach'),('游戏','game')]:
         y=p.pair(y,label,row[key],indent=43,size=size,line=line,gap=2*scale)
+    if row.get('printChant'):
+        y=p.pair(y,'口令',row['printChant'],indent=43,size=size,line=line,gap=2*scale)
     y+=pad
     readings=[(row['read'],row['meaning']),*row.get('extraPages',[])]
     story=row.get('book')
@@ -327,14 +336,18 @@ def build_lesson(fonts,row,grids,scale):
     y=p.pair(y,'选一选',row['pick']+'　'+picks,indent=43,size=size,line=line,gap=2*scale)
     y=p.heading(y+pad,'写一写',14*scale)
     y=p.paragraph(L,y,row['write'],size=size,line=line)
-    gh=68*scale
-    shape=grids[row['trace']][0].rect
-    gw=gh*shape.width/shape.height
-    p.ops.append(('grid',fitz.Rect(L,y+2,L+gw,y+2+gh),row['trace']))
+    models = practice_models(row)
+    aspects = [grids[model][0].rect.width / grids[model][0].rect.height for model in models]
+    gh = min(68 * scale, WIDTH / sum(aspects))
+    grid_end = L
+    for model, aspect in zip(models, aspects):
+        right_edge = grid_end + gh * aspect
+        p.ops.append(('grid', fitz.Rect(grid_end, y+2, right_edge, y+2+gh), model))
+        grid_end = right_edge
     # Continue the guides through the remaining width for another handwritten attempt.
     for k in (10,47,84,121):
         yy=y+2+k/131*gh
-        p.rule(L+gw-0.5,yy,R,yy,HAIR,.54 if k==84 else .37)
+        p.rule(grid_end-0.5,yy,R,yy,HAIR,.54 if k==84 else .37)
     y+=gh+3
     y=p.heading(y+pad,'家长提示',14*scale)
     correct=row['correct']
@@ -363,6 +376,12 @@ def main():
     parser.add_argument('--bold',type=Path)
     args=parser.parse_args()
     days=load_days(ROOT/'data')
+    phonics = json.loads((ROOT / 'data' / 'phonics.json').read_text(encoding='utf-8'))
+    for row in days:
+        if row.get('envelopeMode') == 'application' or row.get('book'):
+            continue
+        targets = row.get('envelopeReview') or [row.get('envelopeKey')]
+        row['printChant'] = '　'.join(phonics[key]['chant'] for key in targets if key in phonics)
     data={k:font_data(font_path(args.bold if k else args.regular,k),k,collect_text(days)) for k in (False,True)}
     fonts={k:fitz.Font(fontbuffer=blob) for k,blob in data.items()}
     grid_docs={key:grid_document(svg) for key,svg in actual_grids(days).items()}

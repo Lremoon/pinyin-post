@@ -56,7 +56,7 @@
     "\u030c": "三声，从左上斜到低处，再折向右上。",
     "\u0300": "四声，从左上斜向右下。"
   };
-  const standaloneTone = text => bareTones[text] || (tones[text] ? text : "");
+  const standaloneTone = text => Object.hasOwn(bareTones, text) ? bareTones[text] : (Object.hasOwn(tones, text) ? text : "");
   function splitLetters(text) {
     const groups = [];
     for (const char of text.toLowerCase().replaceAll("ɑ", "a").replaceAll("ɡ", "g").normalize("NFD")) {
@@ -66,17 +66,32 @@
     }
     return groups;
   }
-  const dot = (x, y) => `<circle cx="${x}" cy="${y}" r="2.45" fill="currentColor" stroke="none"/>`;
-  const toneMark = (key, x, y, scale = 1) =>
-    `<path transform="translate(${x} ${y}) scale(${scale})" d="${tones[key]}"/>`;
-  function drawLetter(letter, x) {
+  const strokeNames = {
+    a: ["左半圆", "竖右弯"], o: ["绕写圆圈"], e: ["横接左半圆"],
+    i: ["短竖"], u: ["竖右弯", "短竖"], b: ["长竖", "右半圆"], p: ["长竖", "右半圆"],
+    m: ["短竖", "第一道拱", "第二道拱"], f: ["左弯竖", "短横"], d: ["左半圆", "长竖"],
+    t: ["竖右弯", "短横"], n: ["短竖", "右弯竖"], l: ["长竖"], g: ["左半圆", "竖左弯"],
+    k: ["长竖", "左斜接右斜"], h: ["长竖", "右弯竖"], j: ["竖左弯"], q: ["左半圆", "长竖"],
+    x: ["右斜", "左斜"], z: ["横接斜折横"], c: ["左半圆"], s: ["连写两弯"],
+    r: ["短竖", "右上弯"], y: ["右斜", "左斜"], w: ["第一个折角", "第二个折角"]
+  };
+  function toneStroke(key, x, y, scale = 1) {
+    return { d: tones[key], x, y, scale, label: toneMovements[key].slice(0, 2) + "调号", isTone: true };
+  }
+  function letterStrokes(letter, x) {
     const [width, strokes] = letters[letter.base];
-    const paths = strokes.map(path => `<path d="${path}"/>`);
-    if (letter.base === "j") paths.push(dot(16, 33));
-    if (letter.base === "i" && !letter.tone) paths.push(dot(7, 33));
-    if (letter.diaeresis) paths.push(dot(10, 36), dot(25, 36));
-    if (letter.tone) paths.push(toneMark(letter.tone, width / 2, letter.diaeresis ? 21 : 32));
-    return `<g transform="translate(${x} 0)">${paths.join("")}</g>`;
+    const parts = strokes.map((d, i) => ({ d, x, y: 0, label: strokeNames[letter.base][i] }));
+    if (letter.base === "j") parts.push({ x: x + 16, y: 33, dot: true, label: "点" });
+    if (letter.base === "i" && !letter.tone) parts.push({ x: x + 7, y: 33, dot: true, label: "点" });
+    if (letter.diaeresis) {
+      parts.push({ x: x + 10, y: 36, dot: true, label: "左点" }, { x: x + 25, y: 36, dot: true, label: "右点" });
+    }
+    if (letter.tone) parts.push(toneStroke(letter.tone, x + width / 2, letter.diaeresis ? 21 : 32));
+    return parts;
+  }
+  function drawStroke(stroke, attributes = "") {
+    if (stroke.dot) return `<circle transform="translate(${stroke.x} ${stroke.y})" cx="0" cy="0" r="2.45" fill="currentColor" stroke="none" ${attributes}/>`;
+    return `<path transform="translate(${stroke.x} ${stroke.y}) scale(${stroke.scale || 1})" d="${stroke.d}" ${attributes}/>`;
   }
   const gap = 7;
   function layoutText(input) {
@@ -90,23 +105,30 @@
     const label = isolated ? toneMovements[isolated].slice(0, 2) : normalized;
     return { text, isolated, groups, runWidth, label };
   }
-  function drawRun({ isolated, groups, runWidth }, start) {
-    if (isolated) return toneMark(isolated, start + runWidth / 2, 63, 2.2);
+  function runStrokes({ isolated, groups, runWidth }, start) {
+    if (isolated) return [toneStroke(isolated, start + runWidth / 2, 63, 2.2)];
     let cursor = start;
-    return groups.map(letter => {
-      const svg = drawLetter(letter, cursor);
+    const parts = groups.flatMap(letter => {
+      const components = letterStrokes(letter, cursor);
       cursor += letters[letter.base][0] + gap;
-      return svg;
-    }).join("");
+      return components;
+    });
+    // Finish writing the initial and final before adding the syllable's tone.
+    return [...parts.filter(part => !part.isTone), ...parts.filter(part => part.isTone)];
+  }
+  function drawRun(layout, start) {
+    return runStrokes(layout, start).map(stroke => drawStroke(stroke)).join("");
+  }
+  function gridLines(width) {
+    return [10, 47, 84, 121].map(y =>
+      `<line x1="1" y1="${y}" x2="${width - 1}" y2="${y}" stroke="${y === 84 ? "#91a9a0" : "#bdcdc6"}" stroke-width="${y === 84 ? 1.2 : 1}"/>`).join("");
   }
   function makeCopybook(input) {
     const layout = layoutText(input);
     const { runWidth, label } = layout;
     const width = Math.max(238, 2 * (runWidth + 28));
-    const guides = [10, 47, 84, 121].map(y =>
-      `<line x1="1" y1="${y}" x2="${width - 1}" y2="${y}" stroke="${y === 84 ? "#91a9a0" : "#bdcdc6"}" stroke-width="${y === 84 ? 1.2 : 1}"/>`);
     const glyphs = drawRun(layout, width / 4 - runWidth / 2);
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} 131" width="100%" role="img" aria-label="${label} 四线格描写，右侧留给自己写"><g>${guides.join("")}</g><g color="#9db3a9" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8">${glyphs}</g></svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} 131" width="100%" role="img" aria-label="${label} 四线格描写，右侧留给自己写"><g>${gridLines(width)}</g><g color="#9db3a9" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8">${glyphs}</g></svg>`;
   }
   function makeLetterArt(input) {
     const layout = layoutText(input);
@@ -117,6 +139,108 @@
     const width = layout.runWidth + 8;
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 10 ${width} 108" width="${(width / 72).toFixed(2)}em" height="1.5em" role="img" aria-label="${layout.label}"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.8">${drawRun(layout, 4)}</g></svg>`;
   }
+
+  // A string models one spelling. For a word with known syllable boundaries,
+  // pass e.g. ["píng", "guǒ"] to finish the tone after each syllable. The
+  // written word stays joined. Spaces and separating apostrophes are retained.
+  function writingSequence(input) {
+    const pieces = Array.isArray(input) ? input : String(input ?? "").trim().split(/(\s+|['’])/u);
+    const strokes = [];
+    let label = "";
+    let cursor = 0;
+    for (const piece of pieces) {
+      if (!piece) continue;
+      if (typeof piece !== "string") return null;
+      if (/^\s+$/.test(piece)) {
+        cursor += 14;
+        label += " ";
+        continue;
+      }
+      if (piece === "'" || piece === "’") {
+        strokes.push({ d: "M7 27 L4 33", x: cursor, y: 0, label: "隔音符号" });
+        cursor += 12;
+        label += "’";
+        continue;
+      }
+      const layout = layoutText(piece);
+      const canonical = piece.toLowerCase().replaceAll("ɑ", "a").replaceAll("ɡ", "g").normalize("NFC");
+      if (!layout.isolated && canonical !== layout.label) return null;
+      strokes.push(...runStrokes(layout, cursor));
+      cursor += layout.runWidth + gap;
+      label += layout.label;
+    }
+    if (!strokes.length) return null;
+    return { strokes, label, width: cursor - gap };
+  }
+
+  // The unanimated artwork is the default for print, older renderers, and
+  // reduced-motion preferences. CSS animations restart when the SVG is reinserted.
+  const animationStyle = `<style>
+    .pyp-step { visibility:hidden }
+    .pyp-caption { font: 9px system-ui,sans-serif; text-anchor:middle }
+    @media screen and (prefers-reduced-motion: no-preference) {
+      .pyp-playing .pyp-ink, .pyp-playing .pyp-dot { visibility:hidden; animation-duration:2s; animation-delay:var(--pyp-start); animation-fill-mode:forwards; animation-timing-function:linear }
+      .pyp-playing .pyp-ink { stroke-dasharray:1 2; stroke-dashoffset:1; animation-name:pyp-ink-write }
+      .pyp-playing .pyp-dot { animation-name:pyp-dot-write }
+      .pyp-playing .pyp-step { animation:pyp-step-show 2s step-start var(--pyp-start) }
+      .pyp-playing .pyp-finished { visibility:hidden; animation:pyp-step-show .01s step-start var(--pyp-start) forwards }
+    }
+    @keyframes pyp-ink-write { from { visibility:visible; stroke-dashoffset:1 } to { visibility:visible; stroke-dashoffset:0 } }
+    @keyframes pyp-dot-write { from { visibility:visible; r:0px } to { visibility:visible; r:2.45px } }
+    @keyframes pyp-step-show { from,to { visibility:visible } }
+  </style>`;
+  const inkColors = ["#a63536", "#245d91", "#197152", "#9a5916", "#734897", "#006c77", "#a54522", "#943967"];
+  function inkColor(index) {
+    if (index < inkColors.length) return inkColors[index];
+    return `hsl(${(index * 137.508 % 360).toFixed(2)}, 59%, 33%)`;
+  }
+  const strokeGroup = 'fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"';
+  function makeStrokeAnimation(input, { animate = true, compact = false } = {}) {
+    const run = writingSequence(input);
+    if (!run) return "";
+    const width = Math.max(154, run.width + 36);
+    const start = (width - run.width) / 2;
+    const count = run.strokes.length;
+    const caption = (name, color, index, text) =>
+      `<text class="pyp-caption ${name}" x="${width / 2}" y="140" fill="${color}" style="--pyp-start:${index * 2}s">${text}</text>`;
+    const paths = [];
+    const captions = [];
+    run.strokes.forEach((stroke, index) => {
+      const color = inkColor(index);
+      const klass = stroke.dot ? 'class="pyp-dot"' : 'class="pyp-ink" pathLength="1"';
+      paths.push(drawStroke(stroke, `${klass} color="${color}" style="--pyp-start:${index * 2}s"`));
+      const step = compact ? `第 ${index + 1} 笔` : `第 ${index + 1} / ${count} 笔 · ${stroke.label}`;
+      captions.push(caption("pyp-step", color, index, step));
+    });
+    captions.push(caption("pyp-finished", "#405c52", count, `共 ${count} 笔`));
+    const summary = run.strokes.map((stroke, i) => `第${i + 1}笔${stroke.label}`).join("，");
+    return `<svg xmlns="http://www.w3.org/2000/svg" class="${animate ? "pyp-playing" : "pyp-still"}" viewBox="0 0 ${width} 150" width="100%" role="img" aria-label="${run.label} 的四线格笔顺，共${count}笔。${summary}。" data-stroke-count="${count}">${animationStyle}${gridLines(width)}<g transform="translate(${start} 0)" ${strokeGroup} stroke-width="3.5">${paths.join("")}</g><g aria-hidden="true">${captions.join("")}</g></svg>`;
+  }
+  function makeToneGrid(input) {
+    const run = writingSequence(input);
+    if (!run) return "";
+    const width = Math.max(70, run.width + 22);
+    const glyphs = run.strokes.map(stroke => drawStroke(stroke)).join("");
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} 131" width="100%" role="img" aria-label="${run.label} 四线三格范字">${gridLines(width)}<g transform="translate(${(width - run.width) / 2} 0)" color="#2a574c" ${strokeGroup} stroke-width="3.5">${glyphs}</g></svg>`;
+  }
+  function makeFourToneGrid(forms) {
+    if (!Array.isArray(forms) || forms.length !== 4) return "";
+    const layouts = forms.map(writingSequence);
+    if (layouts.some(run => !run)) return "";
+    const cellWidth = Math.max(70, ...layouts.map(run => run.width + 20));
+    const columns = cellWidth > 120 ? 2 : 4;
+    const gutter = 8;
+    const width = columns * cellWidth + (columns - 1) * gutter;
+    const height = 150 * (4 / columns);
+    const names = ["一声", "二声", "三声", "四声"];
+    const cells = layouts.map((run, i) => {
+      const x = (i % columns) * (cellWidth + gutter);
+      const y = Math.floor(i / columns) * 150;
+      const glyphs = run.strokes.map(stroke => drawStroke(stroke)).join("");
+      return `<g transform="translate(${x} ${y})">${gridLines(cellWidth)}<g transform="translate(${(cellWidth - run.width) / 2} 0)" color="#2a574c" ${strokeGroup} stroke-width="3.5">${glyphs}</g><text x="${cellWidth / 2}" y="137" fill="#405c52" text-anchor="middle" font-size="10">${names[i]}</text></g>`;
+    });
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="100%" role="img" aria-label="${layouts.map((run, i) => names[i] + run.label).join("，")}">${cells.join("")}</svg>`;
+  }
   function strokeHint(input) {
     const text = String(input ?? "").trim();
     const isolated = standaloneTone(text);
@@ -125,7 +249,7 @@
     if (groups.length === 0) return "";
     if (groups.length > 1) {
       const marked = groups.find(letter => letter.tone);
-      const accent = marked ? `调号写在 ${marked.diaeresis ? "ü" : marked.base} 上方。` : "";
+      const accent = marked ? `写完音节，再把调号写在 ${marked.diaeresis ? "ü" : marked.base} 上方。` : "";
       return `从左向右写，每个字母占好自己的格子。${accent}`;
     }
     const [{ base, diaeresis, tone }] = groups;
@@ -137,5 +261,8 @@
   }
   window.makeCopybook = makeCopybook;
   window.makeLetterArt = makeLetterArt;
+  window.makeStrokeAnimation = makeStrokeAnimation;
+  window.makeToneGrid = makeToneGrid;
+  window.makeFourToneGrid = makeFourToneGrid;
   window.strokeHint = strokeHint;
 })();

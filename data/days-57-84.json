@@ -1,7 +1,7 @@
 [
   {
     "day": 57,
-    "title": "白兔来敲门",
+    "title": "复韵母 ai",
     "focus": "ai",
     "goal": "能把 b 和 ái 连成 bái，读出一种小动物。",
     "review": "大人交替出示 a、i，让孩子做两个口形；再拼一个带调的老朋友 zhǐ。",
@@ -22,11 +22,12 @@
     "correct": 1,
     "check": "把 bái 和 tù 换个位置，孩子还能分别读吗？",
     "help": "先遮住声母，只让嘴从 a 滑向 i；读顺后再露出 b。",
-    "spoken": "白兔"
+    "spoken": "白兔",
+    "envelopeKey": "ai"
   },
   {
     "day": 58,
-    "title": "杯子藏哪儿",
+    "title": "复韵母 ei",
     "focus": "ei",
     "goal": "能听出 bēi 的韵母，读出生活中的物品名。",
     "review": "从 báitù 里找 ai，读 bái；用手指出第一声的平线。",
@@ -47,11 +48,12 @@
     "correct": 2,
     "check": "把 ei、ai 摆在一起，能从 bēi 里找出相同的两个字母吗？",
     "help": "先读熟悉的“杯子”，大人把 bēi 拖长一点，再和孩子一起读卡。",
-    "spoken": "杯子"
+    "spoken": "杯子",
+    "envelopeKey": "ei"
   },
   {
     "day": 59,
-    "title": "给小熊送水",
+    "title": "复韵母 ui",
     "focus": "ui",
     "goal": "能读 shuǐ，知道 ui 的调号写在 i 上。",
     "review": "拿杯子读 bēizi，再给大人读一次 sh 和 shī。",
@@ -72,11 +74,12 @@
     "correct": 0,
     "check": "只给 zuǐ，让孩子找调号，再把“嘴”拼出来。",
     "help": "大人先稳稳念“水”；孩子跟一次，再用指尖从 u 滑到 i。",
-    "spoken": "水杯"
+    "spoken": "水杯",
+    "envelopeKey": "ui"
   },
   {
     "day": 60,
-    "title": "毛笔画太阳",
+    "title": "复韵母 ao",
     "focus": "ao",
     "goal": "能从张嘴到收圆发出 ao，并读出 máobǐ。",
     "review": "把 bái、bēi、shuǐ 写在三张纸上，听大人念一张，找出来。",
@@ -97,11 +100,12 @@
     "correct": 1,
     "check": "换成“大门口说早”的 zǎo，孩子能自己拼一遍吗？",
     "help": "先让嘴做一次张开、收圆的慢动作，再加上声音连起来。",
-    "spoken": "毛笔"
+    "spoken": "毛笔",
+    "envelopeKey": "ao"
   },
   {
     "day": 61,
-    "title": "小狗带路",
+    "title": "复韵母 ou",
     "focus": "ou",
     "goal": "能辨认 ou，并把同一个韵母换上不同声母来读。",
     "review": "做昨天的张嘴收圆动作，读 máo；再翻出旧卡 gǔ，找开头的 g。",
@@ -122,11 +126,12 @@
     "correct": 2,
     "check": "换成 kǒu，孩子能找出和 gǒu 一样的尾巴，再拼读吗？",
     "help": "先用一只手围一个小圆表示 ou，再慢慢把声母接到前面。",
-    "spoken": "狗走。"
+    "spoken": "狗走。",
+    "envelopeKey": "ou"
   },
   {
     "day": 62,
-    "title": "小牛喝水",
+    "title": "复韵母 iu",
     "focus": "iu",
     "goal": "能读 niú，发现 iu 和 ui 的调号都在后一个字母上。",
     "review": "读 shuǐ，手指调号的位置；从 gǒu 里指给大人看 ou。",
@@ -147,22 +152,23 @@
     "correct": 0,
     "check": "新给 liù，请孩子找戴帽子的字母，再读给你听。",
     "help": "把 iu、ui 两卡并排，用手遮住第一个字母，只看最后一个和它的帽子。",
-    "spoken": "牛喝水。"
+    "spoken": "牛喝水。",
+    "envelopeKey": "iu"
   },
   {
     "day": 63,
-    "title": "帮鸭子取邮件",
+    "title": "复韵母复习与标调",
     "focus": "ui · iu",
-    "goal": "能在新的两条取件指令里分清 ui 和 iu。",
-    "review": "把本周 ai、ei、ao、ou 写在小纸条上，孩子任选两张，各为它找一个读过的词。",
+    "goal": "能在 niú、shuǐ 中分清 iu、ui，找到调号，再试着拼读 tuǐ、liù。",
+    "review": "先读本周容易混淆的 ui、iu。再铺开 ai、ei、ao、ou，孩子任选两张，各为它找一个读过的词。",
     "teach": "“今天鸭子要两件东西。摸摸自己的腿，说 tuǐ；比出六，说 liù。眼睛先找最后一个字母，再把整张卡读出声。”",
     "game": "藏好写着 tuǐ、liù 的纸。你说“找到六，就把六送来”，孩子选卡并比动作；换角色，让孩子出一道题。",
     "write": "孩子从 uǐ、iù 中挑一个写一次，用手指轻点戴帽子的字母。",
     "trace": "iù",
-    "read": "Bái gǒu hē shuǐ.",
-    "meaning": "白狗喝水。",
-    "question": "上一课来喝水的是谁？今天又换成谁了？",
-    "answer": "上次是牛，这次是白狗。只说“狗”也可以。",
+    "read": "Niú hē shuǐ. Bái gǒu hē shuǐ.",
+    "meaning": "牛喝水。白狗喝水。",
+    "question": "谁先喝水，后来谁也来喝水？再找找，“牛”和“水”里的 i 分别写在哪儿？",
+    "answer": "先是牛，后来是白狗。niú 的 i 在 u 前，shuǐ 的 i 在 u 后。",
     "choices": [
       "liù",
       "tuǐ",
@@ -172,11 +178,20 @@
     "correct": 1,
     "check": "收起熟卡，出示 chuī、qiú。各拼一次，再用动作演出吹气或拍球。",
     "help": "若卡在 iu 或 ui，只留下那个韵母，用牛或水的熟词接一遍；另一个留到明天。",
-    "spoken": "白狗喝水。"
+    "spoken": "牛喝水。白狗喝水。",
+    "envelopeKey": "ui",
+    "envelopeReview": [
+      "ui",
+      "iu",
+      "ai",
+      "ei",
+      "ao",
+      "ou"
+    ]
   },
   {
     "day": 64,
-    "title": "蝴蝶落在哪儿",
+    "title": "复韵母 ie",
     "focus": "ie",
     "goal": "能在 dié 里读出连在一起的 ie。",
     "review": "用手指画一条滑梯，滑一次读 ai，滑一次读 iu，提醒自己每次只发一声。",
@@ -197,11 +212,12 @@
     "correct": 2,
     "check": "换一张 tiē，请孩子拼一拼，再做贴贴纸的动作。",
     "help": "大人先完整念“蝶”。把 dié 拖慢一些，末尾保持微微张嘴，让孩子看着口形跟。",
-    "spoken": "蝴蝶"
+    "spoken": "蝴蝶",
+    "envelopeKey": "ie"
   },
   {
     "day": 65,
-    "title": "接住一片雪",
+    "title": "复韵母 üe",
     "focus": "üe",
     "goal": "能把 x 和 üe 拼成 xuě，并指出雪里的 u 表示 ü。",
     "review": "先读 yǔ、qù，找出藏起两点的 ü；对镜做昨天 ie 的起始口形。",
@@ -222,11 +238,12 @@
     "correct": 0,
     "check": "再试着拼 xué，指出哪个字母替 ü 藏了两点。",
     "help": "让孩子先做“鱼”的圆嘴，再模仿大人读“雪”；说顺后才看卡片。",
-    "spoken": "雪花"
+    "spoken": "雪花",
+    "envelopeKey": "üe"
   },
   {
     "day": 66,
-    "title": "夜里的月亮",
+    "title": "整体认读音节 ye、yue",
     "focus": "ye · yue",
     "goal": "能整读 yè、yuè，凭口形和字形分清两张卡。",
     "review": "把 dié 和 xuě 放在一起，看一看、读一读，两个韵母分别从什么嘴形开始？",
@@ -247,11 +264,16 @@
     "correct": 1,
     "check": "单独拿出 yè、yuè，不配动作，请孩子各读一遍。",
     "help": "先只看有没有 u，再比两个音的起始嘴形；先练有 u 的那张。",
-    "spoken": "爷爷指月。"
+    "spoken": "爷爷指月。",
+    "envelopeKey": "ye",
+    "envelopeTargets": [
+      "ye",
+      "yue"
+    ]
   },
   {
     "day": 67,
-    "title": "耳朵的悄悄话",
+    "title": "特殊韵母 er",
     "focus": "er",
     "goal": "能整读特殊韵母 er，听出“耳朵”和“二”的声调不同。",
     "review": "先听大人念 yè、yuè，用手分别做遮眼、围圆的动作。再读一个熟悉的三声音节。",
@@ -272,11 +294,12 @@
     "correct": 2,
     "check": "把 ěr 和 èr 调换位置，孩子能读卡做不同动作吗？",
     "help": "先读熟词“耳朵”。只保留第一个音，再用上下移动的手势帮助区别“耳、二”。",
-    "spoken": "耳朵"
+    "spoken": "耳朵",
+    "envelopeKey": "er"
   },
   {
     "day": 68,
-    "title": "听，是谁叫了",
+    "title": "三拼音节 niǎo、jiào",
     "focus": "i · ao",
     "goal": "能把 n、i、ǎo 连成 niǎo，只给整个音节拍一下手。",
     "review": "先拼 máo，再读 niú，找一找哪个音节的开头是 n。",
@@ -297,11 +320,14 @@
     "correct": 0,
     "check": "换成 xiǎo，把三个部分指一遍，再一口气读全。",
     "help": "家长先把 iǎo 示范成一段滑音，孩子接 n；能合起来后再看三个字母。",
-    "spoken": "鸟叫。"
+    "spoken": "鸟叫。",
+    "envelopeKey": "niǎo",
+    "envelopeSound": "ao",
+    "envelopeMode": "application"
   },
   {
     "day": 69,
-    "title": "快开花啦",
+    "title": "三拼音节 kuài",
     "focus": "u · ai",
     "goal": "能在 kuài 里找到中间的 u，并把三个部分连成一个音节。",
     "review": "指读昨天的 niǎo，跟大人说谁来当“小桥”；给旧卡 ai 配一个带调音。",
@@ -322,14 +348,17 @@
     "correct": 2,
     "check": "把 huái 当新卡，只用手势提示，听听孩子能否拼成一声。",
     "help": "先轻轻读 uài，用手打一个小圆，再把短短的 k 接上去。",
-    "spoken": "花快开了。"
+    "spoken": "花快开了。",
+    "envelopeKey": "kuài",
+    "envelopeSound": "ai",
+    "envelopeMode": "application"
   },
   {
     "day": 70,
-    "title": "谁追蝴蝶",
+    "title": "拼读短句 小狗追蝴蝶",
     "focus": "xiǎo · zhuī",
     "goal": "能把学过的音节连成一句话，指出谁在做什么。",
-    "review": "摆出 yè、yuè、ěr 三张卡，孩子选一张读、做动作，大人猜。",
+    "review": "拿出 ie、üe、er，孩子任选两张配上熟词。再从 yè、yuè、ěr 三张卡里挑一张读，做一个相应的动作。",
     "teach": "“今天来当导演。先慢读 xiǎo gǒu，再读 zhuī、húdié。手指从左往右走，谁做什么，整句再连一次。”",
     "game": "两只手分别演小狗和蝴蝶。孩子读完整句话就开演；大人故意让蝴蝶追狗，请孩子用手里的句子纠正。",
     "write": "给小狗写一个 xiǎo，i 的点留着，ǎ 的小折放在 a 上。",
@@ -347,11 +376,14 @@
     "correct": 1,
     "check": "把词卡换成“húdié fēi”，孩子能自己读、演出新动作吗？",
     "help": "先盖住后半句，把小狗找出来；再露出“追”和“蝴蝶”，连成一幕。",
-    "spoken": "小狗追蝴蝶。"
+    "spoken": "小狗追蝴蝶。",
+    "envelopeKey": "xiǎo",
+    "envelopeSound": "ao",
+    "envelopeMode": "application"
   },
   {
     "day": 71,
-    "title": "给信封选蓝笔",
+    "title": "前鼻韵母 an",
     "focus": "an",
     "goal": "能发出舌尖收住的 an，拼读 lán。",
     "review": "从 ai 和 ao 里挑一张，读给大人听；再读 bǐ，假装拿起一支笔。",
@@ -372,11 +404,12 @@
     "correct": 0,
     "check": "换成 sǎn，试拼后做撑伞动作。听听尾音有没有多加一声。",
     "help": "先延长 a，再把舌尖轻靠上齿背收住。大人把两步渐渐连快。",
-    "spoken": "蓝笔"
+    "spoken": "蓝笔",
+    "envelopeKey": "an"
   },
   {
     "day": 72,
-    "title": "门什么时候开",
+    "title": "前鼻韵母 en",
     "focus": "en",
     "goal": "能以舌尖收尾读 en，听出 mén 和 mán 的区别。",
     "review": "先把 lán 和 sǎn 最后相同的字母指给大人，再复习 kāi。",
@@ -397,11 +430,12 @@
     "correct": 2,
     "check": "给一个新音节 pén，请孩子拼读，用双手比个盆的样子。",
     "help": "大人放慢念“门”，用镜子看看嘴一开始开多大，再换成“瞒”比较。",
-    "spoken": "门开了。"
+    "spoken": "门开了。",
+    "envelopeKey": "en"
   },
   {
     "day": 73,
-    "title": "听音乐找开关",
+    "title": "前鼻韵母 in 与整体认读音节 yin",
     "focus": "in · yin",
     "goal": "能从 xīn 认出 in，并能把 yīn 当作一个音节直接读。",
     "review": "把 mén、lán 放在桌上，请孩子把两个音节共同的尾字母圈在空中。",
@@ -422,11 +456,16 @@
     "correct": 1,
     "check": "从 yīn、xīn 中挑出能直接整读的那一个，再读给家长听。",
     "help": "先用熟悉的“音乐”带出 yīn；再遮住 yuè，让孩子自己读留下的一半。",
-    "spoken": "音乐"
+    "spoken": "音乐",
+    "envelopeKey": "in",
+    "envelopeTargets": [
+      "in",
+      "yin"
+    ]
   },
   {
     "day": 74,
-    "title": "会滚的轮子",
+    "title": "前鼻韵母 un",
     "focus": "un",
     "goal": "能拼出 lún，知道它由圆嘴起音、舌尖收尾。",
     "review": "读 mén，想一想 en 怎样收尾；再复习 chē，双手做开车动作。",
@@ -447,11 +486,12 @@
     "correct": 0,
     "check": "出示 gǔn，让孩子拼读，再指挥圆盖滚一下。",
     "help": "把 lún 和 lín 慢慢念一遍，让孩子观察开头拢圆还是扁平；先模仿再看卡。",
-    "spoken": "车轮"
+    "spoken": "车轮",
+    "envelopeKey": "un"
   },
   {
     "day": 75,
-    "title": "白云换帽子",
+    "title": "前鼻韵母 ün 与整体认读音节 yun",
     "focus": "ün · yun",
     "goal": "能整读 yún，在拼音里认出藏起两点的 ün。",
     "review": "大人给 yú 和 lún 两张卡，孩子先读，再分别演示 ü 的圆嘴和 n 的收尾。",
@@ -472,11 +512,16 @@
     "correct": 2,
     "check": "换一张 yùn，请孩子直接读。大人举一个“运东西”的口头例子核对。",
     "help": "先读 yú，再把舌尖轻轻收成 n。读顺后把两个动作连到 yún 里。",
-    "spoken": "白云来了。"
+    "spoken": "白云来了。",
+    "envelopeKey": "ün",
+    "envelopeTargets": [
+      "ün",
+      "yun"
+    ]
   },
   {
     "day": 76,
-    "title": "圆月寄来一封信",
+    "title": "整体认读音节 yuan",
     "focus": "yuan",
     "goal": "能把 yuan 看作一个整体，读 yuán，分清它与 yún。",
     "review": "先读 yún，再读上周的 yuè，指出它们开头的 yu。",
@@ -497,14 +542,15 @@
     "correct": 0,
     "check": "去掉圆盖，给 yuǎn，请孩子整读；用手势表示远方。",
     "help": "把 yuán 的 a 用一颗小纸圆标出来，先跟大人念“圆”，再自己看整张卡。",
-    "spoken": "圆月"
+    "spoken": "圆月",
+    "envelopeKey": "yuan"
   },
   {
     "day": 77,
-    "title": "山上的天气员",
+    "title": "前鼻韵母复习",
     "focus": "shān · yún",
     "goal": "能在新的一行里读出两个对象，并说出它们的位置高低。",
-    "review": "抽读 mén、lún、yīn、yún 中的两张；孩子说说自己借了哪个字母的帮忙。",
+    "review": "把 an、en、in、un、ün 摆开，家长先念 lán、mén、xīn、lún、yún，孩子任选三个找出相应韵母。读 yún 时提醒孩子，写成 u 的位置读 ü。",
     "teach": "“今天读两幅画。手指先走过 Shān gāo，逗号处歇口气，再走过 yún dī。用你的声音告诉我山和云各在哪里。”",
     "game": "用一只手做山尖、一团纸做云。听孩子读，把山尖举高、云放低；偷偷摆反，让小天气员再读一次来纠正。",
     "write": "写一次 ān，横平的小帽给 a。把它和山的 sh 拼在口头，不用多抄。",
@@ -522,11 +568,19 @@
     "correct": 1,
     "check": "给未读过的词卡 lán mén，看看孩子能否读出“蓝门”，再给书门挑蓝色。",
     "help": "大人遮住逗号后面的词，让孩子只拼山和高。再分开读云和低，最后接成一句。",
-    "spoken": "山高，云低。"
+    "spoken": "山高，云低。",
+    "envelopeKey": "an",
+    "envelopeReview": [
+      "an",
+      "en",
+      "in",
+      "un",
+      "ün"
+    ]
   },
   {
     "day": 78,
-    "title": "糖纸沙沙响",
+    "title": "后鼻韵母 ang",
     "focus": "ang",
     "goal": "能用舌根收出 ang，把 táng 拼成一声。",
     "review": "复习 an 和 lán。读完停住，感受舌尖最后停在哪儿。",
@@ -547,11 +601,12 @@
     "correct": 1,
     "check": "换成一个新音节 láng，请孩子拼一遍，用大手演一只狼。",
     "help": "先让嘴停在 a，舌尖轻靠下齿附近，把舌根往上收；大人再带读一遍“糖”。",
-    "spoken": "爸爸拿糖。"
+    "spoken": "爸爸拿糖。",
+    "envelopeKey": "ang"
   },
   {
     "day": 79,
-    "title": "天黑开灯",
+    "title": "后鼻韵母 eng",
     "focus": "eng",
     "goal": "能把 d 和 ēng 合成 dēng，找到 eng 共同的尾音。",
     "review": "把昨天的 ang 和旧卡 en 放在一起，找 ng，在空中画出 g 的尾巴。",
@@ -572,11 +627,12 @@
     "correct": 0,
     "check": "换出 fēng，孩子能用同一个 ēng 拼出“风”吗？",
     "help": "先听熟词“开灯”，取出“灯”。盖住 d，读好 eng 后再把 d 接回来。",
-    "spoken": "开灯。"
+    "spoken": "开灯。",
+    "envelopeKey": "eng"
   },
   {
     "day": 80,
-    "title": "影子也会跳",
+    "title": "后鼻韵母 ing 与整体认读音节 ying",
     "focus": "ing · ying",
     "goal": "能分清 in、ing，并直接读整体认读音节 yǐng。",
     "review": "读 xīn 和 dēng，比一比，哪个最后有 ng，哪个只有 n。",
@@ -597,11 +653,16 @@
     "correct": 2,
     "check": "把 yīn 和 yīng 并排，请孩子各读一遍；大人背对卡片，猜他说的是哪张。",
     "help": "先看尾巴有没有 g，再读。若末尾混在一起，先各听一次舌尖收尾、舌根收尾的示范。",
-    "spoken": "影子来了。"
+    "spoken": "影子来了。",
+    "envelopeKey": "ing",
+    "envelopeTargets": [
+      "ing",
+      "ying"
+    ]
   },
   {
     "day": 81,
-    "title": "红灯停一停",
+    "title": "后鼻韵母 ong",
     "focus": "ong",
     "goal": "能读 hóng，并在新音节里辨出 ong。",
     "review": "先读 táng、dēng，用手指并拢 n 和 g，表示两个字母读一个尾音。",
@@ -622,11 +683,12 @@
     "correct": 1,
     "check": "给一张新卡 dòng，孩子能读卡做一个“动”的动作吗？",
     "help": "轻轻拢圆嘴后模仿“红”，再跟“行 háng”轮流读一次，感受起始嘴形不同。",
-    "spoken": "红灯"
+    "spoken": "红灯",
+    "envelopeKey": "ong"
   },
   {
     "day": 82,
-    "title": "蓝笔找同伴",
+    "title": "an 和 ang 辨读",
     "focus": "an · ang",
     "goal": "能听出同一声调的 lán、láng，并按读到的词选物。",
     "review": "把蓝笔放左边，昨天的红色纸灯放右边，各读一次 lán、hóng。",
@@ -647,11 +709,16 @@
     "correct": 2,
     "check": "换成同声调的 shān、shāng，家长随机念，两张各指对一次即可。",
     "help": "分两步：先只看字尾帮卡片分家，再让大人指着实物分别念蓝、狼，然后重试。",
-    "spoken": "狼拿蓝笔。"
+    "spoken": "狼拿蓝笔。",
+    "envelopeKey": "an",
+    "envelopeReview": [
+      "an",
+      "ang"
+    ]
   },
   {
     "day": 83,
-    "title": "两枚失踪的邮戳",
+    "title": "in 和 ing 辨读",
     "focus": "in · ing",
     "goal": "能从同声调的 jīn、jīng 中听出不同，迁移到另一组鼻尾音。",
     "review": "读昨天的 lán、láng，用手指在桌面模拟舌尖和舌根不同的收尾。",
@@ -659,10 +726,10 @@
     "game": "给两张纸各画个邮戳，分别写 jīn、jīng。孩子闭眼听家长选一个念，睁眼帮信封盖戳。再拿 zhēn、zhēng 试盖一次。",
     "write": "写一次 ing，圈出结尾的 ng。再用手遮一下 g，看看剩下哪个熟韵母。",
     "trace": "ing",
-    "read": "Jīnyú dòng le.",
-    "meaning": "金鱼动了。",
-    "question": "谁动了？读读它的名字，哪个音节以 n 收尾？",
-    "answer": "金鱼动了，Jīn 以 n 收尾。",
+    "read": "Jīnyú dòng le. Jīnyú tíng le.",
+    "meaning": "金鱼动了。金鱼停了。",
+    "question": "金鱼先做了什么，后来呢？读读 jīn、tíng，哪一个以 ng 收尾？",
+    "answer": "金鱼先动，后来停下了。tíng 以 ng 收尾。",
     "choices": [
       "jīn",
       "jīng",
@@ -672,14 +739,19 @@
     "correct": 0,
     "check": "给两张新卡 lín 和 líng，孩子一边看卡一边读，大人闭眼听，两人的答案一致吗？",
     "help": "保留一种对比，先只练 in、ing。大人把尾音稍拉长；孩子说不准时，指对字卡也算进步。",
-    "spoken": "金鱼动了。"
+    "spoken": "金鱼动了。金鱼停了。",
+    "envelopeKey": "in",
+    "envelopeReview": [
+      "in",
+      "ing"
+    ]
   },
   {
     "day": 84,
-    "title": "关灯前的小剧场",
+    "title": "鼻韵母与短句复习",
     "focus": "kāi dēng",
     "goal": "能尝试读一段新的两句话，说出先后发生的事。",
-    "review": "抽读 shān、dēng、yǐng、hóng 四张，只挑两张说出末尾是 n 还是 ng。",
+    "review": "先让孩子指认 ang、eng、ing、ong，每个找出末尾的 ng。再抽两张带调音节 shān、dēng、yǐng、hóng，说说末尾是 n 还是 ng。",
     "teach": "“今天你来开场。手指遇到空格就换一个词，遇到句号歇一口气。先自己读，读到能演的地方，再喊我一起上台。”",
     "game": "用一张纸当灯光，一只手当兔子。孩子每读完一句，家长就演一次。演完偷偷把两幕交换次序，请小导演摆回去。",
     "write": "给小剧场写一盏 dēng。先写字母，再为 e 加上平平的声调。",
@@ -697,6 +769,9 @@
     "correct": 1,
     "check": "最后单独出示新句 Fēng lái le. Dēng dòng le. 让孩子先读，再用手或用话说哪两件事先后发生。",
     "help": "一行只露出一个词，大人可提示首音。读完一个短句再问发生了什么；另一句留待稍后。",
-    "spoken": "妈妈开灯。兔子的影子动了。"
+    "spoken": "妈妈开灯。兔子的影子动了。",
+    "envelopeKey": "dēng",
+    "envelopeSound": "eng",
+    "envelopeMode": "application"
   }
 ]

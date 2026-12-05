@@ -4,7 +4,7 @@ const data=JSON.parse(document.getElementById("content-data").textContent);
 const lessons=data.days, weeks=data.weeks;
 const main=document.getElementById("main"), dialog=document.getElementById("reader");
 const storageKey="pinyin-post.progress.v1";
-const recordNames={solo:"自己会了",together:"一起做了",again:"下次再玩"};
+const recordNames={viewed:"已看完",solo:"自己会了",together:"一起做了",again:"下次再玩"};
 const stages=["复习","学新的","玩一玩","写一写","读一读"];
 const stageIcons=["back","leaf","play","pencil","book"];
 const icons={
@@ -45,7 +45,7 @@ function cleanState(input){
  }
  return {last:Number.isInteger(last)&&last>0&&last<=112?last:1,records};
 }
-let state=loadState(), current=state.last, tab=0, activeWeek=1, currentView="lesson", flip=false, resultChoice=null;
+let state=loadState(), current=state.last, tab=0, activeWeek=1, currentView="lesson", resultChoice=null;
 let readerBook=null, readerPage=0, activeUtterance=null;
 const strokes=new Map();
 const books=[];
@@ -60,7 +60,7 @@ const lesson=()=>lessons[current-1];
 const pageData=d=>[[d.read,d.meaning],...(d.extraPages||[])];
 const currentBook=d=>books.find(b=>b.name===d.book);
 const weekOf=d=>Math.ceil(d/7);
-const delayReviewDay=()=>Object.keys(state.records).map(Number).filter(n=>n<current&&state.records[n]!=="solo").sort((a,b)=>b-a)[0];
+const delayReviewDay=()=>Object.keys(state.records).map(Number).filter(n=>n<current&&["together","again"].includes(state.records[n])).sort((a,b)=>b-a)[0];
 const statusText=id=>recordNames[state.records[id]]||"";
 const usesColdRead=d=>d.day>=85&&d.day%7===0;
 const stageOrder=d=>usesColdRead(d)?[0,4,1,2,3]:[0,1,2,3,4];
@@ -76,29 +76,30 @@ function setRoute(){
  if(view==="weeks"){currentView="catalog";activeWeek=Math.min(16,Math.max(1,Math.trunc(Number(param))||weekOf(current)));showCatalog();}
  else if(view==="books"){currentView="books";showShelf();}
  else if(view==="guide"){currentView="guide";showGuide();}
- else{currentView="lesson";const candidate=Number(param);current=view==="lesson"&&Number.isInteger(candidate)&&candidate>=1&&candidate<=112?candidate:state.last;state.last=current;persist();tab=0;resultChoice=null;flip=false;showLesson();}
+ else{currentView="lesson";const candidate=Number(param);current=view==="lesson"&&Number.isInteger(candidate)&&candidate>=1&&candidate<=112?candidate:state.last;state.last=current;persist();tab=0;resultChoice=null;showLesson();}
  nav();window.scrollTo(0,0);
 }
-function cardContents(){
- const d=lesson();
- const back=usesColdRead(d)?"先读新的一页，再用自己的话讲给家人听。":window.strokeHint(d.trace);
- const size=d.focus.length>12?"long":d.focus.length>4?"medium":"";
- let art=window.makeLetterArt(d.focus);
- return `<span class="card-corner" aria-hidden="true">拼 音 信 件</span><span class="stamp" aria-hidden="true">${ico("flower")}</span>${flip?`<span class="card-back">${esc(back)}</span>`:`<span class="focus-letter ${size}">${art||esc(d.focus)}</span>`}<span class="flip-hint">${ico("move")}${flip?"翻回拼音":usesColdRead(d)?"翻面看提示":"翻面看写法"}</span>`;
-}
 function showLesson(){
- const d=lesson(),wk=weekOf(current),count=Object.keys(state.records).length;
- const primary=usesColdRead(d)?"打开陌生读页":"开始这节课";
- main.innerHTML=`<section class="hero"><div class="hero-copy"><div class="meta"><span class="small-line"></span>第 ${num(wk)} 周 · 第 ${num(current)} 课</div><h1>${esc(d.title)}</h1><p>${esc(usesColdRead(d)?"今天由孩子先翻开新的一页，读完再聊。":d.goal)}</p><div class="actions">${button(ico("envelope")+primary,usesColdRead(d)?"cold-start":"start","btn primary")}<a class="btn subtle" href="#weeks/${wk}">换一节课</a></div></div><div class="post-stage"><button type="button" class="postcard" data-action="flip" aria-label="翻转今天的拼音卡">${cardContents()}</button></div></section>
+ const d=lesson(), count=Object.keys(state.records).length;
+ main.innerHTML=`<div id="envelope-host"></div>
  <div class="course-bar"><span>${ico("clock")}约 12–15 分钟</span><span><span class="prog" aria-hidden="true"><i style="width:${100*count/112}%"></i></span>已记录 ${count} / 112 课</span></div>
- <section class="work" id="work" aria-label="今日教案"><div class="work-head"><h2>今天怎么玩</h2>${button(ico("print")+"打印本课","print")}</div><div class="tabs" aria-label="教学环节">${stageOrder(d).map(i=>button(ico(stageIcons[i])+stages[i],"tab","tab",`data-tab="${i}" aria-pressed="${i===tab}"`)).join("")}</div><div id="activity"></div></section>
+ <section class="work" id="work" aria-label="今日教案"><div class="work-head"><h2>家长陪课教案</h2>${button(ico("print")+"打印本课","print")}</div><div class="tabs" aria-label="教学环节">${stageOrder(d).map(i=>button(ico(stageIcons[i])+stages[i],"tab","tab",`data-tab="${i}" aria-pressed="${i===tab}"`)).join("")}</div><div id="activity"></div></section>
  ${storageOK?"":'<p class="minor divider">这个浏览器没有保存进度的权限，可在家长手册导出本次记录。</p>'}`;
+ window.mountEnvelope(document.getElementById("envelope-host"), d, data.phonics, () => {
+  if (!state.records[current]) {
+   state.records[current] = "viewed";
+   persist();
+   const bar = main.querySelector(".course-bar > span:last-child");
+   const total = Object.keys(state.records).length;
+   if (bar) bar.innerHTML = `<span class="prog" aria-hidden="true"><i style="width:${100*total/112}%"></i></span>已记录 ${total} / 112 课`;
+  }
+ });
  renderStage();document.title=`第 ${current} 课 · ${d.title} | 拼音邮局`;
 }
 function stagePanel(d){
  if(tab===0){const old=delayReviewDay();
   return `<article class="task"><h3>${d.day===1?"先玩个口形游戏":"从熟悉的音开始"}</h3><p>${esc(d.review)}</p>${old?`<details><summary>加一张上次还想玩的卡</summary><p><strong>${esc(lessons[old-1].focus)}</strong> · 第 ${old} 课。${esc(lessons[old-1].help)}</p></details>`:""}</article>`;}
- if(tab===1)return `<article class="task"><h3>${d.day>=85?"今天的阅读办法":"大人示范，孩子试一试"}</h3><p>${esc(d.teach)}</p><details><summary>遇到困难怎么帮</summary><p>${esc(d.help)}</p></details></article>`;
+ if(tab===1){const entry=data.phonics[d.envelopeSound || d.envelopeKey];return `<article class="task"><h3>${d.day>=85?"今天的阅读办法":"大人示范，孩子试一试"}</h3><p>${esc(d.teach)}</p>${entry?.note?`<p>${esc(entry.note)}</p>`:""}<details><summary>遇到困难怎么帮</summary><p>${esc(d.help)}</p></details></article>`;}
  if(tab===2)return `<article class="task"><h3>一起做游戏</h3><p>${esc(d.game)}</p><div class="quiz"><h3>选一张卡</h3><p>${esc(d.pick)}</p><div class="choices">${d.choices.map((c,i)=>button(esc(c),"choose","option",`data-index="${i}"`)).join("")}</div><div id="feedback" class="feedback" role="status"></div></div></article>`;
  if(tab===3)return `<article class="task"><h3>描一描，自己写一个</h3><p>${esc(d.write)}</p><div class="board">${window.makeCopybook(d.trace)}<canvas id="ink" aria-label="手指或鼠标描写区，也可以在纸上写"></canvas></div><div class="row-split"><span class="minor">左侧描，右侧自己写；也可以用纸笔。</span>${button("擦掉重写","erase")}</div><details><summary>看看书写提示</summary><p>${esc(window.strokeHint(d.trace))}</p></details></article>`;
  if(d.extraPages)return `<article class="task"><h3>独读这封四页小书</h3><p>先让孩子自己翻页，最后请孩子讲讲整件事。</p><div class="actions">${button(ico("book")+"翻开小书","read-current-book","btn primary")}</div><details><summary>读完再聊</summary><p>${esc(d.question)}</p><details><summary>家长参考</summary><p>${esc(d.answer)}</p></details></details></article>`;
@@ -113,7 +114,7 @@ function renderStage(){
  if(tab===2&&resultChoice!==null)showQuizReply();
 }
 function logLesson(d){
- return `<div class="log"><h3>今天收信前</h3><p>${esc(d.check)}</p><details><summary>如果需要帮忙</summary><p>${esc(d.help)}</p></details><p class="section-label minor">家长记一笔，下次可以再玩。</p><div class="choices">${Object.entries(recordNames).map(([key,name])=>button(esc(name),"log",`log-choice${state.records[current]===key?" chosen":""}`,`data-value="${key}" aria-pressed="${state.records[current]===key}"`)).join("")}</div><div id="log-response" role="status" class="minor">${state.records[current]?`已记录 · ${esc(statusText(current))}`:""}</div><div class="actions">${current<112?`<a class="btn" href="#lesson/${current+1}">打开第 ${current+1} 课</a>`:'<a class="btn" href="#books">去小书架再读一本</a>'}<a class="smallbtn" href="#weeks/${weekOf(current)}">回课程表</a></div></div>`;
+ return `<div class="log"><h3>今天收信前</h3><p>${esc(d.check)}</p><details><summary>如果需要帮忙</summary><p>${esc(d.help)}</p></details><p class="section-label minor">家长记一笔，下次可以再玩。</p><div class="choices">${Object.entries(recordNames).filter(([key])=>key!=="viewed").map(([key,name])=>button(esc(name),"log",`log-choice${state.records[current]===key?" chosen":""}`,`data-value="${key}" aria-pressed="${state.records[current]===key}"`)).join("")}</div><div id="log-response" role="status" class="minor">${state.records[current]?`已记录 · ${esc(statusText(current))}`:""}</div><div class="actions">${current<112?`<a class="btn" href="#lesson/${current+1}">打开第 ${current+1} 课</a>`:'<a class="btn" href="#books">去小书架再读一本</a>'}<a class="smallbtn" href="#weeks/${weekOf(current)}">回课程表</a></div></div>`;
 }
 function showQuizReply(){
  const d=lesson(), correct=resultChoice===d.correct;
@@ -162,13 +163,13 @@ function speak(text,id){
 function showGuide(){
  main.innerHTML=`<div class="section-head"><div><div class="eyebrow"><span class="small-line"></span>给陪孩子读书的大人</div><h1>家长手册</h1><p class="lead">先听孩子怎么说，再看他能否把纸上的声音连成有意思的话。</p></div></div>
  <section class="pagepanel"><div class="guide-grid">
- <article><h3>第一天怎么开始</h3><p>拿一个玩偶、一张纸和一支好握的笔。坐在孩子能看见你嘴巴的位置，打开第 1 课。第 1 天从说名字和做口形开始，此后每天都从学过的音或词开始。</p></article>
+ <article><h3>第一天怎么开始</h3><p>点第 1 课右上角「全屏」，请孩子点屏幕中央的大信封。先看图跟读“张大嘴巴 a a a”，再一起照镜子。看完两笔示范，可以用手指空写一次。第一天的四声只需听和模仿，第 5、6 课再练辨别。</p></article>
  <article><h3>一天只做一小节</h3><p>复习约 2 分钟，新内容约 3 分钟，游戏约 3 分钟，写画约 2 分钟，指读约 3 分钟。疲倦时可上午玩口形、晚上读写；想多玩就重复喜欢的一步。可把写画换成手指在空中或面粉盘里写。</p></article>
  <article><h3>孩子卡住时</h3><p>比如把 bā 拼成 pā，先把手掌放嘴前，比较轻轻发音和送气，再只换回一个音。明天从同一张卡开始。若反复需要示范，可把同一课分两天玩，后面的课顺延。</p></article>
  <article><h3>什么时候算能读书</h3><p>翻一页没听过的拼音书，先盖住汉字，等孩子拼。读完请他指出是谁、做了什么，或演出来。把“自己会了 / 一起做了 / 下次再玩”记在课末；隔天换一页再看。16 周是安排进度，孩子的表现决定下一步。</p></article></div>
  <details open><summary>四个阶段怎么观察</summary><div class="lessonlist">${[[28,"从认音到短指令","请孩子照拼音给两个家人分笔和布。"],[56,"从音节到词组","读出数量和动物，再摆出相应数量。"],[84,"从词组到连句","读两句陌生拼音，说清先后发生什么。"],[112,"从课程到自己的书","读一本新的四页小书，再试家里一本注音书的陌生页。"]].map(([n,t,c])=>`<a class="lessonrow" href="#lesson/${n}"><span class="daynum">${n}</span><span><strong>${t}</strong><small>${c}</small></span></a>`).join("")}</div></details>
  <details><summary>给大人的拼读与发音备忘</summary><p>示范声母时读得轻、短，连上带调韵母时一口气滑过去。单独练第三声可以走一个低谷再上来；说词和句子时用日常普通话，例如 nǐ hǎo 两个三声相连，前一个实际读得像二声。轻声短轻、没有调号。</p><p>小学教学常用 23 个声母（含 y、w）、24 个韵母（含特殊韵母 er）与 16 个整体认读音节。后者分别是 zhi、chi、shi、ri、zi、ci、si、yi、wu、yu、ye、yue、yuan、yin、yun、ying。遇到它们可以整个认读。</p><p>看书遇到陌生拼法时，一次只挑一个词。例：niú 和 yǒu 都能听到 iou 的韵，guī 和 wěi 都能听到 uei 的韵，lún 和 wén 都能听到 uen 的韵。拿 xiǎo xióng（小熊）示范较长音节，先说孩子熟悉的词，再给他看 xióng 的写法。Xī’ān（西安）的小撇号提示从 ā 开始读下一个音节。</p><p>读本逐渐使用大写句首、词间空格和标点。比如 Māma 里的 M 就是熟悉的 m。读完一个词，再把整句连起来。连续正文里的“一、不”通常写原调；自然说话时照平时的音读。汉字和声音提示都可以在尝试后打开。</p></details>
- <details><summary>发音参考与课程依据</summary><p>孩子听家长面对面示范。部分词句也可以调用设备的普通话语音；设备语音缺失时由家长读。单个字母的发音可由家长提前在发音表中查找。</p><ol class="sources">${data.sources.map(([t,tag,ex,url])=>`<li><strong>${esc(tag)}</strong> · ${esc(ex)} <a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a></li>`).join("")}</ol></details>
+ <details><summary>口诀、插图和口形图来自哪里</summary><p>“张大嘴巴 a a a”见于华语教学出版社样页和上水宣道小学一年级工作纸。课堂采用一年级常见的女孩唱歌、公鸡啼鸣、白鹅游水情境，插图为本课程重新绘制。<a href="https://github.com/Lremoon/pinyin-post/blob/main/docs/teaching-sources.md" target="_blank" rel="noopener noreferrer">查看口诀原文、不同版本及四声例字的出处</a></p><p>课堂正面图和口腔侧面图依照下列教材绘制。第一项真人示范教材可点选发音。</p><ol class="sources">${[...(window.mouthSources||[])].sort((a,b)=>Number(b.url.includes("osaka-u"))-Number(a.url.includes("osaka-u"))).map(s=>`<li>${esc(s.use)} <a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a></li>`).join("")}</ol></details><details><summary>发音参考与课程依据</summary><p>孩子听家长面对面示范。部分词句也可以调用设备的普通话语音；设备语音缺失时由家长读。单个字母的发音可由家长提前在发音表中查找。</p><ol class="sources">${data.sources.map(([t,tag,ex,url])=>`<li><strong>${esc(tag)}</strong> · ${esc(ex)} <a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a></li>`).join("")}</ol></details>
  <details><summary>在电脑上接着学</summary><p>课程记录在当前浏览器。换电脑或从下载文件改到 Mac 网址时，先导出记录，再到新设备导入。导入会合并记录，同一课采用导入的结果。</p><div class="actions">${button(ico("download")+"导出记录","export")}<label class="smallbtn" for="import-file" tabindex="0" role="button">导入记录</label><input class="sr" type="file" id="import-file" accept=".json,application/json"></div><p class="feedback" role="status" id="transfer-state"></p></details></section>`;
  document.title="家长手册 | 拼音邮局";
 }
@@ -181,7 +182,7 @@ function action(ev){
  const b=ev.target.closest("[data-action]");if(!b)return;
  const a=b.dataset.action, steps=stageOrder(lesson());
  switch(a){
- case "flip":flip=!flip;b.classList.toggle("back",flip);b.innerHTML=cardContents();b.setAttribute("aria-pressed",String(flip));break;
+
  case "start":goStage(0);document.getElementById("work").scrollIntoView({block:"start"});document.querySelector('[data-tab="0"]').focus({preventScroll:true});break;
  case "cold-start":goStage(4);document.getElementById("work").scrollIntoView();if(lesson().extraPages)openBook(currentBook(lesson()));break;
  case "tab":goStage(Number(b.dataset.tab));break;
