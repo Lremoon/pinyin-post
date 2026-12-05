@@ -31,6 +31,14 @@
   };
 
   window.storyIllustration = function storyIllustration(reference, description) {
-    return `<details class="story-illustration"><summary><span class="show-drawing">看插图</span><span class="hide-drawing">收起插图</span></summary><div class="story-drawing">${window.coursePicture(reference, description)}</div></details>`;
+    return `<div class="story-illustration"><button type="button" class="smallbtn story-toggle" aria-expanded="false">看插图</button><div class="story-drawing">${window.coursePicture(reference, description)}</div></div>`;
   };
+
+  document.addEventListener("click", event => {
+    const button = event.target.closest(".story-toggle");
+    if (!button) return;
+    const expanded = button.getAttribute("aria-expanded") === "true";
+    button.setAttribute("aria-expanded", String(!expanded));
+    button.textContent = expanded ? "看插图" : "收起插图";
+  });
 })();
