@@ -8,6 +8,8 @@
 
 往下滚动可看家长教案、当课游戏、描写板和打印按钮。「课程表」可任意选日。「小书架」收录 8 本三页故事、3 篇单页初读和 1 本四页初读小书。家长打印手册见 `docs/pinyin-handbook.pdf`，共 114 页。[口诀与四声例字来源](docs/teaching-sources.md)收录了出版社样页和课堂工作纸。口形示意与成套原版的入口位于网页的家长手册。
 
+故事页把大号拼音和汉字一起显示。点「看插图」才展开当页的画，翻页后先从正文读起。每个词按读本用法书写，例如 `màozi` 和 `chuījìn` 都连写。12 本小书的 31 幅内页插画为课程生成，见[插画提示词](docs/story-illustrations.md)。
+
 ## 用 Mac 当家庭服务器
 
 在终端进入解压后的 `pinyin-post` 目录。有 Python 3 的 Mac 可以运行：
@@ -40,7 +42,7 @@ Mac 浏览器打开 `http://localhost:8000`。手机或平板连同一个 Wi-Fi�
 - `src/envelope.js` 和 `src/envelope.css` 定义信封翻页、复习和收信动画。
 - `src/handwriting.js` 定义小写拼音、四线三格和笔顺动画。`src/scenes.js` 和 `src/mouth.js` 保存情境插画与口形图。
 - `data/phonics.json` 保存口诀和四声例字卡。每张例字卡的 `art` 对应一幅插画，例如 `set3/28` 表示第三组图集中从 0 起算的第 28 号图。
-- `assets/examples/` 保存例字和小书封面的 WebP 图集，由构建脚本嵌入网页。点击例字图片可以单独放大看。
+- `assets/examples/` 保存例字、小书封面和故事内页的 WebP 图集，由构建脚本嵌入网页。`data/course.json` 的 `storyIllustrations` 按页关联故事与插画。
 - `index.html` 是构建好的完整网页。课程数据、样式、脚本都在文件内，课堂不需要联网。
 
 修改后在项目根目录运行：

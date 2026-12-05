@@ -86,8 +86,11 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete, o
         <div class="word-pair"><span lang="zh-Latn-pinyin" class="example-sound">${coverGlyph(item.py)}</span><strong>${safe(item.hz)}</strong></div><small>${safe(item.caption)}</small></div>`).join("")}</div>`;
     }
     if (kind === "reading") {
-      const n = reading ? Math.max(0,page-1) : 0;
-      return `<div class="read-letter"><small>${reading ? safe(lesson.book)+" · 第 "+(lesson.extraPages?n+1:lesson.page)+" 页" : "读一读"}</small><p lang="zh-Latn-pinyin">${safe(pages[n]?.[0] || lesson.read)}</p></div>`;
+      if (!reading) return `<div class="read-letter"><small>读一读</small><p lang="zh-Latn-pinyin">${safe(lesson.read)}</p></div>`;
+      const n = page-1;
+      const number = lesson.page+n;
+      const [read,meaning] = pages[n];
+      return `<div class="story-spread"><div class="story-words"><small>${safe(lesson.book)} · 第 ${number} 页</small><p class="pin" lang="zh-Latn-pinyin">${safe(read)}</p><p class="story-hanzi" lang="zh-Hans">${safe(meaning)}</p></div>${window.storyIllustration(options.storyArt[number-1],meaning)}</div>`;
     }
     return `<div class="read-letter"><p>${safe(lesson.question)}</p></div>`;
   }
@@ -139,7 +142,8 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete, o
   }
   host.onclick=async e => {
     const b=e.target.closest("[data-mail]");if(!b || closing || e.target.closest("a,summary,video"))return;
-    if(b.matches("article") && ["group","match"].includes(activeSteps[page]))return;
+    if(e.target.closest(".story-illustration"))return;
+    if(b.matches("article") && (["group","match"].includes(activeSteps[page]) || (reading && activeSteps[page]==="reading")))return;
     switch(b.dataset.mail) {
     case "enlarge": enlarged=Number(b.dataset.index);render();host.querySelector('[data-mail="overview"]').focus({preventScroll:true});break;
     case "overview": backToCards();break;

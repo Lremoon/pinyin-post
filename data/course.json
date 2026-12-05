@@ -145,5 +145,19 @@
     "安安的口袋": "books/9",
     "迟到的客人": "books/10",
     "门口的盒子": "books/11"
+  },
+  "storyIllustrations": {
+    "猫的帽子": ["stories/0", "stories/1", "stories/2"],
+    "纸船上的客人": ["stories/3", "stories/4", "stories/5"],
+    "第一张纸条": ["stories/6"],
+    "盒子上的门": ["stories/7", "stories/8", "stories/9"],
+    "瓶子唱歌": ["stories/10", "stories/11", "stories/12"],
+    "门外": ["stories/13"],
+    "月亮饼": ["stories/14", "stories/15", "stories/16"],
+    "写给风的信": ["stories/17", "stories/18", "stories/19"],
+    "换个地方": ["stories/20"],
+    "安安的口袋": ["stories-square/0", "stories-square/1", "stories-square/2"],
+    "迟到的客人": ["stories-square/3", "stories-square/4", "stories-square/5"],
+    "门口的盒子": ["stories/21", "stories/22", "stories/23", "stories/24"]
   }
 }

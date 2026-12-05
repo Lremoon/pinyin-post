@@ -48,16 +48,17 @@ function cleanState(input){
 let state=loadState(), current=state.last, tab=0, activeWeek=1, currentView="lesson", resultChoice=null;
 let readerBook=null, readerPage=0, activeUtterance=null;
 const strokes=new Map();
+const pageData=d=>[[d.read,d.meaning],...(d.extraPages||[])];
 const books=[];
 for(const d of lessons.filter(d=>d.book)){
  let book=books.find(b=>b.name===d.book);
  if(!book){book={name:d.book,start:d.day,week:Math.ceil(d.day/7),pages:[]};books.push(book);}
- book.pages.push({read:d.read,meaning:d.meaning,day:d.day,question:d.question,answer:d.answer});
- for(const [read,meaning] of d.extraPages||[])book.pages.push({read,meaning,day:d.day,question:"把这一页读给家人，讲讲发生了什么。",answer:"可以用自己的话说，也可用动作演出来。"});
+ for(const [index,[read,meaning]] of pageData(d).entries()){
+  book.pages.push({read,meaning,art:data.storyIllustrations[d.book][d.page-1+index]});
+ }
 }
 function persist(){try{localStorage.setItem(storageKey,JSON.stringify(state));}catch{storageOK=false;}}
 const lesson=()=>lessons[current-1];
-const pageData=d=>[[d.read,d.meaning],...(d.extraPages||[])];
 const currentBook=d=>books.find(b=>b.name===d.book);
 const weekOf=d=>Math.ceil(d/7);
 const delayReviewDay=()=>Object.keys(state.records).map(Number).filter(n=>n<current&&["together","again"].includes(state.records[n])).sort((a,b)=>b-a)[0];
@@ -65,6 +66,7 @@ const statusText=id=>recordNames[state.records[id]]||"";
 const usesColdRead=d=>d.day>=85&&d.day%7===0;
 const stageOrder=d=>usesColdRead(d)?[0,4,1,2,3]:[0,1,2,3,4];
 const joinHint=(pinyin,hanzi)=>`<div class="book-text"><p class="pin" lang="zh-Latn-pinyin">${esc(pinyin)}</p></div><details><summary>看看汉字或读音提示</summary><p>${esc(hanzi)}</p></details>`;
+const storySpread=({read,meaning,art})=>`<div class="story-spread"><div class="book-text story-words"><p class="pin" lang="zh-Latn-pinyin">${esc(read)}</p><p class="story-hanzi" lang="zh-Hans">${esc(meaning)}</p></div>${window.storyIllustration(art,meaning)}</div>`;
 function nav(){
  const items=[["today","lesson","envelope","来上课"],["weeks","catalog","grid","课程表"],["books","books","book","小书架"],["guide","guide","guide","家长手册"]];
  document.getElementById("nav").innerHTML=items.map(([hash,key,icon,label])=>`<a class="navitem" href="#${hash}" ${currentView===key?'aria-current="page"':""}>${ico(icon)}${label}</a>`).join("");
@@ -93,7 +95,7 @@ function showLesson(startAt){
    const total = Object.keys(state.records).length;
    if (bar) bar.innerHTML = `<span class="prog" aria-hidden="true"><i style="width:${100*total/112}%"></i></span>已记录 ${total} / 112 课`;
   }
- }, {startAt,bookArt:data.bookIllustrations[d.book]});
+ }, {startAt,bookArt:data.bookIllustrations[d.book],storyArt:data.storyIllustrations[d.book]});
  renderStage();document.title=`第 ${current} 课 · ${d.title} | 拼音邮局`;
 }
 function stagePanel(d){
@@ -103,7 +105,7 @@ function stagePanel(d){
  if(tab===2)return `<article class="task"><h3>一起做游戏</h3><p>${esc(d.game)}</p><div class="quiz"><h3>选一张卡</h3><p>${esc(d.pick)}</p><div class="choices">${d.choices.map((c,i)=>button(esc(c),"choose","option",`data-index="${i}"`)).join("")}</div><div id="feedback" class="feedback" role="status"></div></div></article>`;
  if(tab===3)return `<article class="task"><h3>描一描，自己写一个</h3><p>${esc(d.write)}</p><div class="board">${window.makeCopybook(d.trace)}<canvas id="ink" aria-label="手指或鼠标描写区，也可以在纸上写"></canvas></div><div class="row-split"><span class="minor">左侧描，右侧自己写；也可以用纸笔。</span>${button("擦掉重写","erase")}</div><details><summary>看看书写提示</summary><p>${esc(window.strokeHint(d.trace))}</p></details></article>`;
  if(d.extraPages)return `<article class="task"><h3>独读这封四页小书</h3><p>先让孩子自己翻页，最后请孩子讲讲整件事。</p><div class="actions">${button(ico("book")+"翻开小书","read-current-book","btn primary")}</div><details><summary>读完再聊</summary><p>${esc(d.question)}</p><details><summary>家长参考</summary><p>${esc(d.answer)}</p></details></details></article>`;
- return `<article class="task"><h3>${d.book?`${esc(d.book)} · 第 ${d.page} 页`:"孩子指着读"}</h3>${joinHint(d.read,d.meaning)}<p class="section-label"><strong>读完再问</strong>　${esc(d.question)}</p><details><summary>家长参考</summary><p>${esc(d.answer)}</p>${d.spoken||d.book?button(ico("sound")+"听词句示范","speak-lesson"):""}<div class="feedback" id="voice-message" role="status"></div></details></article>`;
+ return `<article class="task"><h3>${d.book?`${esc(d.book)} · 第 ${d.page} 页`:"孩子指着读"}</h3>${d.book?storySpread(currentBook(d).pages[d.page-1]):joinHint(d.read,d.meaning)}<p class="section-label"><strong>读完再问</strong>　${esc(d.question)}</p><details><summary>家长参考</summary><p>${esc(d.answer)}</p>${d.spoken||d.book?button(ico("sound")+"听词句示范","speak-lesson"):""}<div class="feedback" id="voice-message" role="status"></div></details></article>`;
 }
 function renderStage(){
  stopAudio();const d=lesson(),ordered=stageOrder(d),where=ordered.indexOf(tab);
@@ -147,7 +149,8 @@ function showShelf(){
 }
 function openBook(book,start=0){readerBook=book;readerPage=start;paintBook();if(!dialog.open)dialog.showModal();}
 function paintBook(){stopAudio();const b=readerBook, p=b.pages[readerPage];
- document.getElementById("reader-body").innerHTML=`<div class="row-split"><span class="eyebrow">${esc(b.name)} · 第 ${readerPage+1} / ${b.pages.length} 页</span>${button(ico("close")+"合上","close-book")}</div><div class="book-text reader-text"><p class="pin" lang="zh-Latn-pinyin">${esc(p.read)}</p></div><details><summary>读完再看汉字、听示范</summary><p>${esc(p.meaning)}</p>${button(ico("sound")+"听这页","speak-page")}<p id="reader-voice" class="feedback" role="status"></p></details><div class="stepfoot">${button("上一页","prev-page","smallbtn",readerPage===0?"disabled":"")}${readerPage+1<b.pages.length?button("下一页","next-page","smallbtn primary"):button("读完合上","close-book","smallbtn primary")}</div>`;
+ document.getElementById("reader-body").innerHTML=`<div class="row-split"><span class="eyebrow">${esc(b.name)} · 第 ${readerPage+1} / ${b.pages.length} 页</span>${button(ico("close")+"合上","close-book")}</div>${storySpread(p)}<div class="reader-tools">${button(ico("sound")+"听这页","speak-page")}<p id="reader-voice" class="feedback" role="status"></p></div><div class="stepfoot">${button("上一页","prev-page","smallbtn",readerPage===0?"disabled":"")}${readerPage+1<b.pages.length?button("下一页","next-page","smallbtn primary"):button("读完合上","close-book","smallbtn primary")}</div>`;
+ dialog.scrollTop=0;
 }
 function speak(text,id){
  const node=document.getElementById(id);if(!node)return;
@@ -167,7 +170,7 @@ function showGuide(){
  <article><h3>孩子卡住时</h3><p>比如把 bā 拼成 pā，先把手掌放嘴前，比较轻轻发音和送气，再只换回一个音。明天从同一张卡开始。若反复需要示范，可把同一课分两天玩，后面的课顺延。</p></article>
  <article><h3>什么时候算能读书</h3><p>翻一页没听过的拼音书，先盖住汉字，等孩子拼。读完请他指出是谁、做了什么，或演出来。把“自己会了 / 一起做了 / 下次再玩”记在课末；隔天换一页再看。16 周是安排进度，孩子的表现决定下一步。</p></article></div>
  <details open><summary>四个阶段怎么观察</summary><div class="lessonlist">${[[28,"从认音到短指令","请孩子照拼音给两个家人分笔和布。"],[56,"从音节到词组","读出数量和动物，再摆出相应数量。"],[84,"从词组到连句","读两句陌生拼音，说清先后发生什么。"],[112,"从课程到自己的书","读一本新的四页小书，再试家里一本注音书的陌生页。"]].map(([n,t,c])=>`<a class="lessonrow" href="#lesson/${n}"><span class="daynum">${n}</span><span><strong>${t}</strong><small>${c}</small></span></a>`).join("")}</div></details>
- <details><summary>给大人的拼读与发音备忘</summary><p>示范声母时读得轻、短，连上带调韵母时一口气滑过去。单独练第三声可以走一个低谷再上来；说词和句子时用日常普通话，例如 nǐ hǎo 两个三声相连，前一个实际读得像二声。轻声短轻、没有调号。</p><p>小学教学常用 23 个声母（含 y、w）、24 个韵母（含特殊韵母 er）与 16 个整体认读音节。后者分别是 zhi、chi、shi、ri、zi、ci、si、yi、wu、yu、ye、yue、yuan、yin、yun、ying。遇到它们可以整个认读。</p><p>看书遇到陌生拼法时，一次只挑一个词。例：niú 和 yǒu 都能听到 iou 的韵，guī 和 wěi 都能听到 uei 的韵，lún 和 wén 都能听到 uen 的韵。拿 xiǎo xióng（小熊）示范较长音节，先说孩子熟悉的词，再给他看 xióng 的写法。Xī’ān（西安）的小撇号提示从 ā 开始读下一个音节。</p><p>读本逐渐使用大写句首、词间空格和标点。比如 Māma 里的 M 就是熟悉的 m。读完一个词，再把整句连起来。连续正文里的“一、不”通常写原调；自然说话时照平时的音读。汉字和声音提示都可以在尝试后打开。</p></details>
+ <details><summary>给大人的拼读与发音备忘</summary><p>示范声母时读得轻、短，连上带调韵母时一口气滑过去。单独练第三声可以走一个低谷再上来；说词和句子时用日常普通话，例如 nǐ hǎo 两个三声相连，前一个实际读得像二声。轻声短轻、没有调号。</p><p>小学教学常用 23 个声母（含 y、w）、24 个韵母（含特殊韵母 er）与 16 个整体认读音节。后者分别是 zhi、chi、shi、ri、zi、ci、si、yi、wu、yu、ye、yue、yuan、yin、yun、ying。遇到它们可以整个认读。</p><p>看书遇到陌生拼法时，一次只挑一个词。例：niú 和 yǒu 都能听到 iou 的韵，guī 和 wěi 都能听到 uei 的韵，lún 和 wén 都能听到 uen 的韵。拿 xiǎo xióng（小熊）示范较长音节，先说孩子熟悉的词，再给他看 xióng 的写法。Xī’ān（西安）的小撇号提示从 ā 开始读下一个音节。</p><p>读本逐渐使用大写句首、词间空格和标点。比如 Māma 里的 M 就是熟悉的 m。读完一个词，再把整句连起来。连续正文里的“一、不”通常写原调；自然说话时照平时的音读。故事页同时显示拼音和汉字。可以请孩子先读拼音，再点「看插图」或「听这页」。</p></details>
  <details><summary>口诀、插图和口形图来自哪里</summary><p>“张大嘴巴 a a a”见于华语教学出版社样页和上水宣道小学一年级工作纸。课堂采用一年级常见的女孩唱歌、公鸡啼鸣、白鹅游水情境，插图为本课程重新绘制。<a href="https://github.com/Lremoon/pinyin-post/blob/main/docs/teaching-sources.md" target="_blank" rel="noopener noreferrer">查看口诀原文、不同版本及四声例字的出处</a></p><p>课堂正面图和口腔侧面图依照下列教材绘制。第一项真人示范教材可点选发音。</p><ol class="sources">${[...(window.mouthSources||[])].sort((a,b)=>Number(b.url.includes("osaka-u"))-Number(a.url.includes("osaka-u"))).map(s=>`<li>${esc(s.use)} <a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a></li>`).join("")}</ol></details><details><summary>发音参考与课程依据</summary><p>孩子听家长面对面示范。部分词句也可以调用设备的普通话语音；设备语音缺失时由家长读。单个字母的发音可由家长提前在发音表中查找。</p><ol class="sources">${data.sources.map(([t,tag,ex,url])=>`<li><strong>${esc(tag)}</strong> · ${esc(ex)} <a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a></li>`).join("")}</ol></details>
  <details><summary>在电脑上接着学</summary><p>课程记录在当前浏览器。换电脑或从下载文件改到 Mac 网址时，先导出记录，再到新设备导入。导入会合并记录，同一课采用导入的结果。</p><div class="actions">${button(ico("download")+"导出记录","export")}<label class="smallbtn" for="import-file" tabindex="0" role="button">导入记录</label><input class="sr" type="file" id="import-file" accept=".json,application/json"></div><p class="feedback" role="status" id="transfer-state"></p></details></section>`;
  document.title="家长手册 | 拼音邮局";
@@ -214,7 +217,7 @@ document.querySelector(".skip").addEventListener("click", ev => {
 window.addEventListener("beforeprint", () => {
  if (dialog.open && readerBook) {
   const pages = readerBook.pages.map((p, index) =>
-   `<section><h2>第 ${index + 1} 页</h2><p class="pin">${esc(p.read)}</p></section>`);
+   `<section><h2>第 ${index + 1} 页</h2><p class="pin">${esc(p.read)}</p><p lang="zh-Hans">${esc(p.meaning)}</p></section>`);
   document.getElementById("print-area").innerHTML = `<h1>${esc(readerBook.name)}</h1>${pages.join("")}`;
  } else preparePrint();
 });

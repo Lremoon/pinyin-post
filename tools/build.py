@@ -1,5 +1,6 @@
 """Build the offline course with the Python 3 standard library."""
 from pathlib import Path
+from collections import Counter
 import base64
 import json
 
@@ -41,6 +42,25 @@ def main():
     if book_titles != set(data["bookIllustrations"]):
         raise ValueError("Each reader needs a cover picture")
     sheets = {"books": {int(value.removeprefix("books/")) for value in data["bookIllustrations"].values()}}
+    page_counts = Counter()
+    for day in data["days"]:
+        if day.get("book"):
+            title = day["book"]
+            if day["page"] != page_counts[title] + 1:
+                raise ValueError(f"{title}: expected consecutive pages")
+            page_counts[title] += 1 + len(day.get("extraPages", []))
+    story_art = data["storyIllustrations"]
+    if dict(page_counts) != {title: len(art) for title, art in story_art.items()}:
+        raise ValueError("Each story page needs its own illustration")
+    story_tiles = [ref for art in story_art.values() for ref in art]
+    if len(set(story_tiles)) != len(story_tiles):
+        raise ValueError("Each story page must use a different tile")
+    story_sizes = {"stories": (480, 200), "stories-square": (400, 400)}
+    for ref in story_tiles:
+        sheet, tile = ref.split("/")
+        if sheet not in story_sizes:
+            raise ValueError(f"Unknown story sheet: {sheet}")
+        sheets.setdefault(sheet, set()).add(int(tile))
     for key, entry in data["phonics"].items():
         for index, example in enumerate(entry["examples"]):
             reference = example["art"]
@@ -57,7 +77,11 @@ def main():
             raise ValueError(f"Invalid WebP sheet: {sheet}")
         rows = (len(tiles) + 3) // 4
         encoded = base64.b64encode(raw).decode("ascii")
-        embedded.append(f'<script type="application/octet-stream" id="art-{sheet}" data-rows="{rows}">{encoded}</script>')
+        dimensions = ""
+        if sheet in story_sizes:
+            tile_width, tile_height = story_sizes[sheet]
+            dimensions = f' data-tile-width="{tile_width}" data-tile-height="{tile_height}"'
+        embedded.append(f'<script type="application/octet-stream" id="art-{sheet}" data-rows="{rows}"{dimensions}>{encoded}</script>')
     template = template.replace("__EMBEDDED_PICTURES__", "".join(embedded))
     encoded = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     template = template.replace("__DATA__", encoded)
