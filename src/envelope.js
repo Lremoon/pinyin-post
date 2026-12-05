@@ -12,7 +12,7 @@ function fourTones(base) {
   if (vowel < 0) return [];
   return accent.map(mark => chars.map((ch,i) => i === vowel ? (ch + mark).normalize("NFC") : ch).join(""));
 }
-const labels = {cover:"封面",scene:"看图",mouth:"口形",stroke:"笔顺",tones:"四声",examples:"看图读音",reading:"指读",question:"说一说",match:"看口形，找字母",group:"一起复习"};
+const labels = {cover:"封面",scene:"看图",mouth:"口形",stroke:"笔顺",tones:"四声",examples:"看图读音",reading:"指读",question:"说一说",match:"看口形，找字母",group:"一起复习",blend:"推卡拼音",send:"我来寄信",pictureQuiz:"看图选一选"};
 const drawing = `<svg viewBox="0 0 800 430" preserveAspectRatio="none" aria-hidden="true" class="mail-fold"><path d="M0 3 378 249Q400 264 422 249L800 3" fill="#f7cf71" stroke="#bf8c34" stroke-width="2.4"/><path d="m0 430 254-185m546 185L546 245" fill="none" stroke="#d4a348" stroke-width="2"/></svg>`;
 const stamp = `<span class="postage" aria-hidden="true"><svg viewBox="0 0 60 60"><path fill="#d9e9d8" d="M3 3h54v54H3z"/><path d="M10 43q6-19 17-11l18-15-4 12 9-5q-9 21-28 16l-9 6z" fill="#286247"/><path d="m31 29 4-18 6 11" fill="#588969"/><circle cx="42" cy="22" r="1.5" fill="#ffefcb"/><circle cx="15" cy="15" r="5" fill="#e09946"/></svg></span>`;
 function control(action,text,extra="") {
@@ -32,13 +32,21 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete, o
   const pages = [[lesson.read,lesson.meaning],...(lesson.extraPages || [])];
   let page = 0, selected = 0, writingKey = lesson.trace, closed = false, closing = false, round = 0;
   let enlarged = null;
-  const gameOrder = [1,2,0];
+  let match = lesson.day === 4 ? window.newMouthMatch(keys.length) : null;
   let activeSteps = [];
   function deck() {
     if (reading) return ["cover", ...pages.map(() => "reading"), "question", "stroke"];
     if (review) return ["cover", "group", ...(lesson.day === 4 ? ["match"] : []), "stroke","reading","question"];
-    if (application) return ["cover","reading","stroke","question"];
-    return ["cover","scene","mouth","stroke","tones","examples"];
+    if (application) {
+      const steps = ["cover","reading"];
+      if (lesson.day === 5) steps.push("pictureQuiz");
+      if (lesson.day === 28) steps.push("send");
+      return [...steps,"stroke","question"];
+    }
+    const steps = ["cover","scene","mouth"];
+    if ([1,2].includes(lesson.day)) steps.push("pictureQuiz");
+    if (lesson.day === 15) steps.push("blend");
+    return [...steps,"stroke","tones","examples"];
   }
   function traceText() { return review ? writingKey : reading || application ? lesson.trace : keys[selected]; }
   function groupArt() {
@@ -47,14 +55,17 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete, o
   function face(kind) {
     const key = keys[selected], normalized = bare(key);
     const entry = phonics[key] || phonics[normalized] || {};
+    if (kind === "pictureQuiz") return '<div class="picture-quiz-slot"></div>';
+    if (kind === "blend") return '<div class="blend-game"></div>';
+    if (kind === "send") return '<div class="send-letter-game"></div>';
     if (kind === "cover") {
       const ink = reading ? `${options.bookArt ? window.coursePicture(options.bookArt,lesson.book) : ""}<span>${safe(lesson.book)}</span>` : keys.length > 1 ? groupArt() : coverGlyph(key);
       return `${drawing}${stamp}<span class="mail-seal ${reading?"book-seal":keys.length>1?"many-letters":""}">${ink}</span><span class="open-tag">${closed ? "再打开一次" : "打开信封"}</span>`;
     }
     if (kind === "group") return `<div class="group-row" aria-label="今天的复习卡">${keys.map((k,i)=>`<button class="group-card" data-mail="hear" data-index="${i}" aria-pressed="${i===selected}">${coverGlyph(k)}</button>`).join("")}</div><div class="group-mouth">${window.mouthDiagram(normalized,{child:true})}</div>`;
     if (kind === "match") {
-      if (round === keys.length) return `<div class="match-win">✓</div><div class="group-row solved">${groupArt()}</div>`;
-      return `<div class="group-mouth">${window.mouthDiagram(keys[gameOrder[round]],{child:true})}</div><div class="group-row">${keys.map((k,i)=>`<button data-mail="guess" data-index="${i}" class="group-card" aria-label="${safe(k)}">${coverGlyph(k)}</button>`).join("")}</div><div class="match-status" role="status">${round+1} / ${keys.length}</div>`;
+      if (round === keys.length) return `<div class="match-win">✓</div><div class="group-row solved">${groupArt()}</div>${control("match-again","↻　再玩一次")}`;
+      return `<div class="group-mouth">${window.mouthDiagram(keys[match.questions[round]],{child:true})}</div><div class="group-row">${match.cards.map(i=>`<button data-mail="guess" data-index="${i}" class="group-card" aria-label="${safe(keys[i])}">${coverGlyph(keys[i])}</button>`).join("")}</div><div class="match-status" role="status">${round+1} / ${keys.length}</div>`;
     }
     if (kind === "scene") {
       const illustration = window.scenePicture(normalized);
@@ -90,11 +101,12 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete, o
       const n = page-1;
       const number = lesson.page+n;
       const [read,meaning] = pages[n];
-      return `<div class="story-spread"><div class="story-words"><small>${safe(lesson.book)} · 第 ${number} 页</small><p class="pin" lang="zh-Latn-pinyin">${safe(read)}</p><p class="story-hanzi" lang="zh-Hans">${safe(meaning)}</p></div>${window.storyIllustration(options.storyArt[number-1],meaning)}</div>`;
+      return `<div class="story-spread"><div class="story-words"><small>${safe(lesson.book)} · 第 ${number} 页</small>${window.storyWordText(read,meaning)}</div>${window.storyIllustration(options.storyArt[number-1],meaning)}</div>`;
     }
     return `<div class="read-letter"><p>${safe(lesson.question)}</p></div>`;
   }
   function render() {
+    window.stopLessonClip?.();
     activeSteps=deck();
     const kind=activeSteps[page];
     const choices=review && kind==="stroke" ? writingKeys : keys;
@@ -112,6 +124,9 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete, o
         ""}</div>
       </div></section>`;
     host.querySelector('[data-mail="full"]').textContent = document.fullscreenElement || host.classList.contains("screen-mode") ? "⛶　退出全屏":"⛶　全屏";
+    if (kind === "blend") window.mountBlend(host.querySelector(".blend-game"), phonics.b.examples);
+    if (kind === "send") window.mountSendLetter(host.querySelector(".send-letter-game"));
+    if (kind === "pictureQuiz") window.mountPictureQuiz(host.querySelector(".picture-quiz-slot"), lesson);
     if(enlarged!==null && phonics[keys[selected]].examples.length===1)host.querySelector('[data-mail="next-picture"]').hidden=true;
   }
   function turnPicture(offset) {
@@ -136,6 +151,7 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete, o
       shell.classList.add("folding");
       setTimeout(()=>{
         if (!shell.isConnected) return;
+        if (match) match=window.newMouthMatch(keys.length,match);
         page=0;selected=0;round=0;writingKey=lesson.trace;closing=false;closed=true;complete();render();
       },window.matchMedia("(prefers-reduced-motion: reduce)").matches?10:850);
     }
@@ -143,7 +159,7 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete, o
   host.onclick=async e => {
     const b=e.target.closest("[data-mail]");if(!b || closing || e.target.closest("a,summary,video"))return;
     if(e.target.closest(".story-illustration"))return;
-    if(b.matches("article") && (["group","match"].includes(activeSteps[page]) || (reading && activeSteps[page]==="reading")))return;
+    if(b.matches("article") && (["group","match","pictureQuiz","blend","send"].includes(activeSteps[page]) || (reading && activeSteps[page]==="reading")))return;
     switch(b.dataset.mail) {
     case "enlarge": enlarged=Number(b.dataset.index);render();host.querySelector('[data-mail="overview"]').focus({preventScroll:true});break;
     case "overview": backToCards();break;
@@ -182,8 +198,14 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete, o
       b.dataset.mail="diagram";b.textContent="看口形图";break;
     }
     case "diagram": render();break;
+    case "match-again":
+      match=window.newMouthMatch(keys.length,match);round=0;render();
+      host.querySelector('[data-mail="guess"]').focus({preventScroll:true});break;
     case "guess":
-      if (Number(b.dataset.index)===gameOrder[round]) { round++;render(); }
+      if (Number(b.dataset.index)===match.questions[round]) {
+        round++;render();
+        host.querySelector('[data-mail="guess"],[data-mail="match-again"]').focus({preventScroll:true});
+      }
       else { b.classList.add("try-again");host.querySelector(".match-status").textContent="再看看嘴形"; }
       break;
     case "hear": selected=Number(b.dataset.index);render();break;
@@ -219,7 +241,8 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete, o
   };
   host.onfullscreenchange=()=>{const b=host.querySelector('[data-mail="full"]');if(b)b.textContent=document.fullscreenElement?"⛶　退出全屏":"⛶　全屏";};
   host.tabIndex=-1;
-  if (options.startAt==="examples" && deck().includes("examples"))page=deck().indexOf("examples");
+  const startPage = deck().indexOf(options.startAt);
+  if (startPage >= 0) page=startPage;
   render();
 };
 })();

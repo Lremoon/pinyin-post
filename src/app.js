@@ -66,12 +66,12 @@ const statusText=id=>recordNames[state.records[id]]||"";
 const usesColdRead=d=>d.day>=85&&d.day%7===0;
 const stageOrder=d=>usesColdRead(d)?[0,4,1,2,3]:[0,1,2,3,4];
 const joinHint=(pinyin,hanzi)=>`<div class="book-text"><p class="pin" lang="zh-Latn-pinyin">${esc(pinyin)}</p></div><details><summary>看看汉字或读音提示</summary><p>${esc(hanzi)}</p></details>`;
-const storySpread=({read,meaning,art})=>`<div class="story-spread"><div class="book-text story-words"><p class="pin" lang="zh-Latn-pinyin">${esc(read)}</p><p class="story-hanzi" lang="zh-Hans">${esc(meaning)}</p></div>${window.storyIllustration(art,meaning)}</div>`;
+const storySpread=({read,meaning,art})=>`<div class="story-spread"><div class="book-text story-words">${window.storyWordText(read,meaning)}</div>${window.storyIllustration(art,meaning)}</div>`;
 function nav(){
  const items=[["today","lesson","envelope","来上课"],["weeks","catalog","grid","课程表"],["books","books","book","小书架"],["guide","guide","guide","家长手册"]];
  document.getElementById("nav").innerHTML=items.map(([hash,key,icon,label])=>`<a class="navitem" href="#${hash}" ${currentView===key?'aria-current="page"':""}>${ico(icon)}${label}</a>`).join("");
 }
-function stopAudio(){if(activeUtterance&&window.speechSynthesis)window.speechSynthesis.cancel();activeUtterance=null;}
+function stopAudio(){window.stopLessonClip();if(activeUtterance&&window.speechSynthesis)window.speechSynthesis.cancel();activeUtterance=null;}
 function setRoute(){
  stopAudio();if(dialog.open)dialog.close();
  const [view,param,card]=location.hash.slice(1).split("/");
@@ -102,7 +102,7 @@ function stagePanel(d){
  if(tab===0){const old=delayReviewDay();
   return `<article class="task"><h3>${d.day===1?"先玩个口形游戏":"从熟悉的音开始"}</h3><p>${esc(d.review)}</p>${old?`<details><summary>加一张上次还想玩的卡</summary><p><strong>${esc(lessons[old-1].focus)}</strong> · 第 ${old} 课。${esc(lessons[old-1].help)}</p></details>`:""}</article>`;}
  if(tab===1){const entry=data.phonics[d.envelopeSound || d.envelopeKey];return `<article class="task"><h3>${d.day>=85?"今天的阅读办法":"大人示范，孩子试一试"}</h3><p>${esc(d.teach)}</p>${entry?.note?`<p>${esc(entry.note)}</p>`:""}<details><summary>遇到困难怎么帮</summary><p>${esc(d.help)}</p></details></article>`;}
- if(tab===2)return `<article class="task"><h3>一起做游戏</h3><p>${esc(d.game)}</p><div class="quiz"><h3>选一张卡</h3><p>${esc(d.pick)}</p><div class="choices">${d.choices.map((c,i)=>button(esc(c),"choose","option",`data-index="${i}"`)).join("")}</div><div id="feedback" class="feedback" role="status"></div></div></article>`;
+ if(tab===2)return `<article class="task"><h3>一起做游戏</h3><p>${esc(d.game)}</p><div class="quiz"><h3>选一张卡</h3><p>${esc(d.pick)}</p><div class="choices">${d.choices.map((c,i)=>button(window.firstGameChoice(d.day,c) || esc(c),"choose","option",`data-index="${i}"`)).join("")}</div><div id="feedback" class="feedback" role="status"></div></div></article>`;
  if(tab===3)return `<article class="task"><h3>描一描，自己写一个</h3><p>${esc(d.write)}</p><div class="board">${window.makeCopybook(d.trace)}<canvas id="ink" aria-label="手指或鼠标描写区，也可以在纸上写"></canvas></div><div class="row-split"><span class="minor">左侧描，右侧自己写；也可以用纸笔。</span>${button("擦掉重写","erase")}</div><details><summary>看看书写提示</summary><p>${esc(window.strokeHint(d.trace))}</p></details></article>`;
  if(d.extraPages)return `<article class="task"><h3>独读这封四页小书</h3><p>先让孩子自己翻页，最后请孩子讲讲整件事。</p><div class="actions">${button(ico("book")+"翻开小书","read-current-book","btn primary")}</div><details><summary>读完再聊</summary><p>${esc(d.question)}</p><details><summary>家长参考</summary><p>${esc(d.answer)}</p></details></details></article>`;
  return `<article class="task"><h3>${d.book?`${esc(d.book)} · 第 ${d.page} 页`:"孩子指着读"}</h3>${d.book?storySpread(currentBook(d).pages[d.page-1]):joinHint(d.read,d.meaning)}<p class="section-label"><strong>读完再问</strong>　${esc(d.question)}</p><details><summary>家长参考</summary><p>${esc(d.answer)}</p>${d.spoken||d.book?button(ico("sound")+"听词句示范","speak-lesson"):""}<div class="feedback" id="voice-message" role="status"></div></details></article>`;
@@ -149,7 +149,8 @@ function showShelf(){
 }
 function openBook(book,start=0){readerBook=book;readerPage=start;paintBook();if(!dialog.open)dialog.showModal();}
 function paintBook(){stopAudio();const b=readerBook, p=b.pages[readerPage];
- document.getElementById("reader-body").innerHTML=`<div class="row-split"><span class="eyebrow">${esc(b.name)} · 第 ${readerPage+1} / ${b.pages.length} 页</span>${button(ico("close")+"合上","close-book")}</div>${storySpread(p)}<div class="reader-tools">${button(ico("sound")+"听这页","speak-page")}<p id="reader-voice" class="feedback" role="status"></p></div><div class="stepfoot">${button("上一页","prev-page","smallbtn",readerPage===0?"disabled":"")}${readerPage+1<b.pages.length?button("下一页","next-page","smallbtn primary"):button("读完合上","close-book","smallbtn primary")}</div>`;
+ const retell=b.name==="猫的帽子" && readerPage===b.pages.length-1 ? button("排图讲故事","retell-cat") : "";
+ document.getElementById("reader-body").innerHTML=`<div class="row-split"><span class="eyebrow">${esc(b.name)} · 第 ${readerPage+1} / ${b.pages.length} 页</span>${button(ico("close")+"合上","close-book")}</div>${storySpread(p)}<div class="reader-tools">${button(ico("sound")+"听这页","speak-page")}<p id="reader-voice" class="feedback" role="status"></p></div><div class="stepfoot">${button("上一页","prev-page","smallbtn",readerPage===0?"disabled":"")}${retell}${readerPage+1<b.pages.length?button("下一页","next-page","smallbtn primary"):button("读完合上","close-book","smallbtn primary")}</div>`;
  dialog.scrollTop=0;
 }
 function speak(text,id){
@@ -200,6 +201,7 @@ function action(ev){
  case "next-page":if(readerPage+1<readerBook.pages.length){readerPage++;paintBook();}break;
  case "prev-page":if(readerPage>0){readerPage--;paintBook();}break;
  case "speak-page":speak(readerBook.pages[readerPage].meaning,"reader-voice");break;
+ case "retell-cat":stopAudio();window.openCatRetell(document.getElementById("reader-body"),readerBook.pages,paintBook);break;
  case "speak-lesson":speak(lesson().spoken||lesson().meaning,"voice-message");break;
  case "export":{const url=URL.createObjectURL(new Blob([JSON.stringify({format:"pinyin-post-1",...state},null,2)],{type:"application/json"}));const link=document.createElement("a");link.href=url;link.download="pinyin-progress.json";link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);break;}
  }

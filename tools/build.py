@@ -3,6 +3,7 @@ from pathlib import Path
 from collections import Counter
 import base64
 import json
+import re
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -36,12 +37,34 @@ def course_data():
 def main():
     data = course_data()
     template = (ROOT / "src/template.html").read_text(encoding="utf-8")
-    for token, name in (("/*__STYLE__*/", "style.css"), ("/*__HAND__*/", "handwriting.js"), ("/*__SCENES__*/", "scenes.js"), ("/*__PICTURES__*/", "pictures.js"), ("/*__MOUTH__*/", "mouth.js"), ("/*__LETTER__*/", "envelope.js"), ("/*__DESK__*/", "envelope.css"), ("/*__APP__*/", "app.js")):
+    for token, name in (
+        ("/*__STYLE__*/", "style.css"), ("/*__HAND__*/", "handwriting.js"), ("/*__SCENES__*/", "scenes.js"),
+        ("/*__PICTURES__*/", "pictures.js"), ("/*__MOUTH__*/", "mouth.js"), ("/*__AUDIO_PLAYER__*/", "lesson-audio.js"),
+        ("/*__FIRST_GAMES__*/", "first-games.js"), ("/*__FIRST_GAMES_CSS__*/", "first-games.css"),
+        ("/*__BLEND__*/", "blend.js"), ("/*__SEND_LETTER__*/", "send-letter.js"),
+        ("/*__STORY_WORDS__*/", "story-words.js"), ("/*__STORY_WORDS_CSS__*/", "story-words.css"),
+        ("/*__RETELL__*/", "retell.js"),
+        ("/*__LETTER__*/", "envelope.js"), ("/*__DESK__*/", "envelope.css"), ("/*__APP__*/", "app.js")
+    ):
         template = template.replace(token, (ROOT / "src" / name).read_text(encoding="utf-8"))
+    clips = json.loads((ROOT / "assets/audio/lesson-clips.json").read_text(encoding="utf-8"))
+    needed = {"a1", "a2", "o1", "ba1", "ba4"}
+    for day in data["days"]:
+        if day.get("book"):
+            for read in [day["read"], *(page[0] for page in day.get("extraPages", []))]:
+                words = re.findall(r"[^\W\d_]+(?:'[^\W\d_]+)*", read.lower().replace("’", "'"))
+                needed.update("word-" + word for word in words)
+    if needed - clips.keys():
+        raise ValueError(f"Missing pronunciation clips: {sorted(needed - clips.keys())}")
+    for key, encoded_clip in clips.items():
+        if base64.b64decode(encoded_clip, validate=True)[:3] != b"ID3":
+            raise ValueError(f"Invalid audio data: {key}")
+    template = template.replace("__AUDIO_BANK__", json.dumps(clips, ensure_ascii=False).replace("<", "\\u003c"))
     book_titles = {day["book"] for day in data["days"] if day.get("book")}
     if book_titles != set(data["bookIllustrations"]):
         raise ValueError("Each reader needs a cover picture")
     sheets = {"books": {int(value.removeprefix("books/")) for value in data["bookIllustrations"].values()}}
+    sheets["post-items"] = {0, 1}
     page_counts = Counter()
     for day in data["days"]:
         if day.get("book"):

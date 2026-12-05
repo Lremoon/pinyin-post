@@ -76,6 +76,18 @@ dialog::backdrop{background:#17362e77}
 .story-drawing{width:100%;overflow:hidden;border-radius:12px;background:#f3eedb}
 .story-drawing>svg{display:block;width:100%;height:auto;max-height:min(360px,48svh)}
 .story-toggle[aria-expanded=false]+.story-drawing>svg{visibility:hidden}
+.send-letter-game{width:100%;text-align:center}
+.post-prompt{margin:0 0 .65rem;font-size:clamp(1rem,2.7vw,1.65rem);font-weight:650}
+.post-cards,.post-compare{display:flex;align-items:center;justify-content:center;gap:clamp(10px,2.5vw,30px)}
+.post-cards button:focus-visible{outline:3px solid #a63536;outline-offset:2px}
+.post-item,.post-stamp{width:clamp(85px,22vw,205px);border:2px solid #a9b89c;border-radius:16px;background:#fff9eb;overflow:hidden;padding:0;cursor:pointer}
+.post-item svg,.post-compare svg{display:block;width:100%;height:auto}
+.post-stamp{padding:.45rem;background:#eaf2e9;color:#245d91}
+.post-stamp svg{width:100%;height:clamp(50px,10vh,96px);display:block}
+.post-read,.post-check{flex-direction:column;gap:8px}
+.post-message{padding:.12em .7em;border:2px dashed #c4a770;background:#fff5d9;border-radius:10px;font:700 clamp(2.1rem,5.5vw,4.8rem)/1.45 Arial,sans-serif;color:#245d91}
+.post-compare figure{margin:0;width:clamp(68px,16vh,150px)}
+.post-compare figcaption{white-space:nowrap;font-size:.9rem}
 .reader-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .reader-tools .feedback:empty{display:none}
 @media(min-width:740px){
