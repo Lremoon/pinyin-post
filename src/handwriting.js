@@ -212,8 +212,9 @@
     const cells = layouts.map((run, i) => {
       const x = (i % columns) * (cellWidth + gutter);
       const y = Math.floor(i / columns) * 150;
-      const glyphs = run.strokes.map(stroke => drawStroke(stroke)).join("");
-      return `<g transform="translate(${x} ${y})">${gridLines(cellWidth)}<g transform="translate(${(cellWidth - run.width) / 2} 0)" color="#2a574c" ${strokeGroup} stroke-width="3.5">${glyphs}</g><text x="${cellWidth / 2}" y="137" fill="#405c52" text-anchor="middle" font-size="10">${names[i]}</text></g>`;
+      const glyphs = run.strokes.map(stroke =>
+        drawStroke(stroke, stroke.isTone ? 'color="#a63536"' : "")).join("");
+      return `<g transform="translate(${x} ${y})">${gridLines(cellWidth)}<g transform="translate(${(cellWidth - run.width) / 2} 0)" color="#245d91" ${strokeGroup} stroke-width="3.5">${glyphs}</g><text x="${cellWidth / 2}" y="137" fill="#405c52" text-anchor="middle" font-size="10">${names[i]}</text></g>`;
     });
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="100%" role="img" aria-label="${layouts.map((run, i) => names[i] + run.label).join("，")}">${cells.join("")}</svg>`;
   }
