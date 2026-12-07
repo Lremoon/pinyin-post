@@ -71,13 +71,7 @@ main:has(#envelope-host) > :is(.course-bar,.work,.minor){max-width:1020px;margin
 .inline-tone{position:relative;display:inline-block;min-width:.63em;text-align:center;color:transparent}
 .inline-tone svg,#print-area .inline-tone svg{position:absolute;width:100%;height:1.24em;left:0;top:50%;transform:translateY(-55%);pointer-events:none}
 .review-keys button svg{display:block;width:auto;height:1.7em}
-.writing-film .pyp-stroke:not(.pyp-written){visibility:hidden}
-@media(prefers-reduced-motion:no-preference){
- .writing-film path.pyp-writing{stroke-dasharray:1 2;animation:pyp-ink-write 2s linear both}
- .writing-film circle.pyp-writing{animation:pyp-dot-write 2s linear both}
-}
-@keyframes pyp-ink-write{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-@keyframes pyp-dot-write{from{r:0px}to{r:2.45px}}
+.writing-film .pyp-stroke:not(.pyp-writing,.pyp-written){visibility:hidden}
 .tone-labels{display:grid;grid-template-columns:repeat(4,1fr);width:100%;color:#5c715d;text-align:center;font-size:clamp(.95rem,1.5vw,1.3rem)}
 .tone-grid{max-height:82%}
 .example-grid{display:grid;grid-template-columns:repeat(var(--cards),minmax(0,1fr));gap:clamp(5px,1vw,15px);width:100%;align-items:stretch}

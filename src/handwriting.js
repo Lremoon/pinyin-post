@@ -185,10 +185,8 @@
     const width = Math.max(154, run.width + 36);
     const start = (width - run.width) / 2;
     const count = run.strokes.length;
-    const paths = run.strokes.map((stroke, index) => {
-      const shape = stroke.dot ? "" : 'pathLength="1"';
-      return drawStroke(stroke, `class="pyp-stroke" data-stroke-name="${stroke.label}" ${shape} color="${inkColor(index)}"`);
-    });
+    const paths = run.strokes.map((stroke, index) =>
+      drawStroke(stroke, `class="pyp-stroke" data-stroke-name="${stroke.label}" color="${inkColor(index)}"`));
     const summary = run.strokes.map((stroke, i) => `第${i + 1}笔${stroke.label}`).join("，");
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} 131" width="100%" role="img" aria-label="${run.label} 的四线格笔顺，共${count}笔。${summary}。">${gridLines(width)}<g transform="translate(${start} 0)" ${strokeGroup} stroke-width="3.5">${paths.join("")}</g></svg>`;
   }
@@ -255,7 +253,7 @@
 
   function mountStrokePlayer(host, models, initial, onChange) {
     let current = models.includes(initial) ? initial : models[0];
-    let written, activeStroke, step, status, paths;
+    let written, activeStroke, film, step, status, paths;
 
     function render() {
       written = 0;
@@ -266,6 +264,7 @@
         <div class="writing-status" role="status"></div>
         <div class="writing-controls"><button type="button" class="mail-control main-control" data-ink="step">下一笔</button>
         <button type="button" class="mail-control" data-ink="reset">从头再写</button></div>`;
+      film = host.querySelector(".writing-film");
       step = host.querySelector(".writing-controls [data-ink=step]");
       status = host.querySelector(".writing-status");
       paths = host.querySelectorAll(".pyp-stroke");
@@ -279,7 +278,56 @@
       host.querySelector(`[data-model="${index}"]`)?.focus({preventScroll:true});
     }
 
-    host.onclick = async event => {
+    function finishStroke(stroke) {
+      stroke.classList.replace("pyp-writing","pyp-written");
+      stroke.removeAttribute("stroke-dasharray");
+      stroke.removeAttribute("stroke-dashoffset");
+      activeStroke = null;
+      if (written < paths.length) {
+        film.removeAttribute("aria-disabled");
+        step.removeAttribute("aria-disabled");
+        step.textContent = "下一笔";
+        return;
+      }
+      const next = models[models.indexOf(current) + 1];
+      if (next) {
+        step.dataset.ink = "next-model";
+        step.textContent = `接着写 ${next}`;
+        step.removeAttribute("aria-disabled");
+      } else {
+        step.textContent = "写完了";
+      }
+    }
+
+    function writeNextStroke() {
+      if (activeStroke || written >= paths.length) return;
+      const stroke = paths[written++];
+      activeStroke = stroke;
+      film.setAttribute("aria-disabled","true");
+      step.setAttribute("aria-disabled","true");
+      step.textContent = "正在写…";
+      status.textContent = `${current} · 第 ${written} / ${paths.length} 笔 · ${stroke.dataset.strokeName}`;
+      const dot = stroke.localName === "circle";
+      const size = dot ? stroke.r.baseVal.value : stroke.getTotalLength();
+      if (dot) stroke.setAttribute("r",0);
+      else {
+        stroke.setAttribute("stroke-dasharray",`${size} ${size + 1}`);
+        stroke.setAttribute("stroke-dashoffset",size);
+      }
+      stroke.classList.add("pyp-writing");
+      const start = performance.now();
+      function drawFrame(now) {
+        if (activeStroke !== stroke || !stroke.isConnected) return;
+        const progress = Math.min(1,Math.max(0,(now - start) / 2000));
+        if (dot) stroke.setAttribute("r",size * progress);
+        else stroke.setAttribute("stroke-dashoffset",size * (1 - progress));
+        if (progress < 1) requestAnimationFrame(drawFrame);
+        else finishStroke(stroke);
+      }
+      requestAnimationFrame(drawFrame);
+    }
+
+    host.onclick = event => {
       const button = event.target.closest("button");
       if (!button || !host.contains(button)) return;
       if (button.hasAttribute("data-model")) {
@@ -296,30 +344,10 @@
         choose(models.indexOf(current) + 1);
         return;
       }
-      if (button.dataset.ink !== "step" || written >= paths.length) return;
-      // A second tap finishes the current path and starts exactly one more.
-      activeStroke?.classList.remove("pyp-writing");
-      const stroke = paths[written++];
-      activeStroke = stroke;
-      stroke.classList.add("pyp-written","pyp-writing");
-      status.textContent = `${current} · 第 ${written} / ${paths.length} 笔 · ${stroke.dataset.strokeName}`;
-      const animation = stroke.getAnimations?.()[0];
-      if (animation) await animation.finished.catch(() => {});
-      if (activeStroke !== stroke || !host.contains(stroke) || !host.isConnected) return;
-      stroke.classList.remove("pyp-writing");
-      activeStroke = null;
-      if (written === paths.length) {
-        host.querySelector(".writing-film").setAttribute("aria-disabled","true");
-        const next = models[models.indexOf(current) + 1];
-        if (!next) {
-          step.setAttribute("aria-disabled","true");
-          step.textContent = "写完了";
-          return;
-        }
-        step.dataset.ink = "next-model";
-        step.textContent = `接着写 ${next}`;
-      }
-      step.removeAttribute("aria-disabled");
+      if (button.dataset.ink === "step") writeNextStroke();
+    };
+    host.onkeydown = event => {
+      if (event.repeat && event.key === "Enter" && event.target.closest("[data-ink]")) event.preventDefault();
     };
     render();
   }
