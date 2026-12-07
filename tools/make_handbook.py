@@ -12,9 +12,12 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import unicodedata
 
 import fitz
 from fontTools import subset
+from fontTools.pens.recordingPen import DecomposingRecordingPen
+from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.ttLib import TTCollection, TTFont
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -62,6 +65,50 @@ TINT = (0.95, 0.97, 0.94)
 RUST = (0.55, 0.26, 0.15)
 TOKEN = re.compile(r"[A-Za-z\u00c0-\u02ff\u0300-\u036f0-9'’]+|[ \u3000\t]+|.", re.DOTALL)
 CLOSING = set('，。；、？！》）】」”’：,.:;!?')
+PINYIN_RUN = re.compile(r"([A-Za-z\u00c0-\u02ff\u0300-\u036f]+)")
+TONED_VOWELS = 'āáǎàōóǒòēéěèīíǐìūúǔùǖǘǚǜ'
+# Match the child-facing lists that markToneLists highlights on screen.
+TONE_LIST = re.compile(rf'(?<![A-Za-z\u00c0-\u02ff])[{TONED_VOWELS}](?:[、，,／/\s]+[{TONED_VOWELS}])+(?![A-Za-z\u00c0-\u02ff])')
+
+
+def grouped_tones(text):
+    return {i for match in TONE_LIST.finditer(text) for i in range(*match.span()) if text[i] in TONED_VOWELS}
+
+
+def tone_picture(font, vowel):
+    """Draw this font's actual glyph at its original origin in a two-em square."""
+    em = font['head'].unitsPerEm
+    glyphs = font.getGlyphSet()
+    cmap = font.getBestCmap()
+    base = unicodedata.normalize('NFD', vowel)
+    letter = 'ü' if '\u0308' in base else 'ı' if base[0] == 'i' else base[0]
+    top = font['glyf'][cmap[ord(letter)]].yMax
+    outlines = DecomposingRecordingPen(glyphs)
+    glyphs[cmap[ord(vowel)]].draw(outlines)
+    body, hat = SVGPathPen(glyphs), SVGPathPen(glyphs)
+    for operation, args in outlines.value:
+        if operation == 'moveTo':
+            pen = hat if args[0][1] > top else body
+        getattr(pen, operation)(*args)
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{2*em}" height="{2*em}">'
+           f'<g transform="translate({em/2} {em*1.5}) scale(1 -1)">'
+           f'<path fill="#245d91" d="{body.getCommands()}"/>'
+           f'<path fill="#a63536" d="{hat.getCommands()}"/></g></svg>')
+    with fitz.open(stream=svg.encode(), filetype='svg') as image:
+        return fitz.open(stream=image.convert_to_pdf(), filetype='pdf')
+
+
+def font_runs(text, bold):
+    weight = 'Bold' if bold else 'Regular'
+    for index, run in enumerate(PINYIN_RUN.split(text)):
+        if run:
+            # Handbook prose mixes Hanzi and Pinyin. Keep acronyms such as PDF
+            # and the A/B/C choice labels in the original Chinese text face.
+            acronym = run.isascii() and run.isupper() and (len(run) > 1 or run in 'ABC')
+            if index % 2 and not acronym:
+                yield 'Pinyin' + weight, unicodedata.normalize('NFC', run)
+            else:
+                yield weight, run
 
 
 def font_path(path, bold=False):
@@ -105,6 +152,8 @@ def font_data(path, bold, chars):
 
 
 def practice_models(row):
+    if row.get('writeModels'):
+        return row['writeModels']
     review = row.get('envelopeReview', [])
     if len(review) in (2, 3) and row['trace'] in review:
         return review
@@ -117,7 +166,7 @@ def actual_grids(days):
 require(process.argv[1]); const a = JSON.parse(fs.readFileSync(0,'utf8'));
 process.stdout.write(JSON.stringify(a.map(x => window.makeCopybook(x))));"""
     done = subprocess.run(['node', '-e', code, str(ROOT / 'src/handwriting.js')],
-                          input=json.dumps(traces, ensure_ascii=False), capture_output=True, text=True, check=True)
+                          input=json.dumps(traces, ensure_ascii=False), capture_output=True, encoding='utf-8', check=True)
     return dict(zip(traces, json.loads(done.stdout)))
 
 
@@ -144,11 +193,11 @@ class Sheet:
         self.fonts = fonts
         self.ops = []
 
-    def text(self, x, y, string, size=11, color=INK, bold=False):
-        self.ops.append(('text', x, y, string, size, color, bold))
+    def text(self, x, y, string, size=11, color=INK, bold=False, tones=None):
+        self.ops.append(('text', x, y, string, size, color, bold, grouped_tones(string) if tones is None else tones))
 
     def width(self, string, size=11, bold=False):
-        return self.fonts[bold].text_length(string, fontsize=size)
+        return sum(self.fonts[name].text_length(run, fontsize=size) for name, run in font_runs(string, bold))
 
     def lines(self, string, width, size, bold=False):
         result = []
@@ -174,8 +223,12 @@ class Sheet:
         return result
 
     def paragraph(self, x, y, value, width=WIDTH, size=11, line=17, color=INK, bold=False):
+        tones = grouped_tones(value)
+        start = 0
         for string in self.lines(value, width, size, bold):
-            self.text(x, y + size, string, size, color, bold)
+            start = value.index(string, start) if tones else 0
+            self.text(x, y + size, string, size, color, bold, {i-start for i in tones if start <= i < start+len(string)})
+            start += len(string)
             y += line
         return y
 
@@ -203,14 +256,23 @@ class Sheet:
         number = f'{n:03d}'
         self.text(R-self.width(number, 10, True), 804, number, 10, FOREST, True)
 
-    def paint(self, page, data, grid_docs):
-        for key, name in [(False, 'Regular'), (True, 'Bold')]:
-            page.insert_font(fontname=name, fontbuffer=data[key])
+    def paint(self, page, data, grid_docs, tone_docs):
+        for name, blob in data.items():
+            page.insert_font(fontname=name, fontbuffer=blob)
         for op in self.ops:
             tag, *args = op
             if tag == 'text':
-                x, y, value, size, color, bold = args
-                page.insert_text((x,y),value,fontname='Bold' if bold else 'Regular',fontsize=size,color=color)
+                x, y, value, size, color, bold, tones = args
+                index = 0
+                for name, run in font_runs(value, bold):
+                    colored = index in tones
+                    # Keep one selectable Unicode glyph below the two-colour vector drawing.
+                    page.insert_text((x,y),run,fontname=name,fontsize=size,color=color,render_mode=3 if colored else 0)
+                    if colored:
+                        rect = fitz.Rect(x-size/2, y-1.5*size, x+1.5*size, y+size/2)
+                        page.show_pdf_page(rect, tone_docs[name, run], 0)
+                    x += self.fonts[name].text_length(run, fontsize=size)
+                    index += len(run)
             elif tag == 'rule':
                 x,y,x2,y2,color,thick=args
                 page.draw_line((x,y),(x2,y2),color=color,width=thick)
@@ -382,8 +444,17 @@ def main():
             continue
         targets = row.get('envelopeReview') or [row.get('envelopeKey')]
         row['printChant'] = '　'.join(phonics[key]['chant'] for key in targets if key in phonics)
-    data={k:font_data(font_path(args.bold if k else args.regular,k),k,collect_text(days)) for k in (False,True)}
+    chinese_text = ''.join(run for name, run in font_runs(collect_text(days), False) if name == 'Regular')
+    data = {}
+    for weight, path in [('Regular', args.regular), ('Bold', args.bold)]:
+        bold = weight == 'Bold'
+        data[weight] = font_data(font_path(path, bold), bold, chinese_text)
+        data['Pinyin' + weight] = (ROOT / 'assets' / 'fonts' / f'PinyinPost-{weight}.ttf').read_bytes()
     fonts={k:fitz.Font(fontbuffer=blob) for k,blob in data.items()}
+    tone_docs = {}
+    for name in ('PinyinRegular', 'PinyinBold'):
+        with TTFont(BytesIO(data[name])) as face:
+            tone_docs.update({(name, vowel): tone_picture(face, vowel) for vowel in TONED_VOWELS})
     grid_docs={key:grid_document(svg) for key,svg in actual_grids(days).items()}
     pages=[build_guide(fonts),build_contents(fonts,days)]
     for row in days:
@@ -400,7 +471,7 @@ def main():
         for _ in pages:
             doc.new_page(width=W,height=H)
         for index,page in enumerate(pages):
-            page.paint(doc[index],data,grid_docs)
+            page.paint(doc[index],data,grid_docs,tone_docs)
         toc=[[1,'家长使用页',1],[1,'按周找课',2]]
         for i,title in enumerate(WEEKS):
             toc.append([1,f'第 {i+1} 周　{title}',i*7+3])
@@ -410,6 +481,7 @@ def main():
         doc.set_metadata({'title':'拼音邮局 · 112 天亲子教学手册','subject':'5 岁亲子汉语拼音课程'})
         doc.save(output,garbage=4,deflate=True,deflate_fonts=True,use_objstms=1)
     for doc in grid_docs.values(): doc.close()
+    for doc in tone_docs.values(): doc.close()
     print(f'已生成 {output}，共 {len(pages)} 页。')
 
 
