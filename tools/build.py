@@ -22,6 +22,12 @@ def course_data():
                 raise ValueError(f"Day {d['day']}: empty {key}")
         if len(d["choices"]) != 3 or len(set(d["choices"])) != 3 or d["correct"] not in range(3):
             raise ValueError(f"Day {d['day']}: check the quiz")
+        if "writeModels" in d:
+            models = d["writeModels"]
+            if (not isinstance(models, list) or not models
+                    or not all(isinstance(model, str) and model.strip() for model in models)
+                    or len(set(models)) != len(models)):
+                raise ValueError(f"Day {d['day']}: check the writing models")
         if d["day"] >= 85 and (not d.get("book") or not isinstance(d.get("page"), int)):
             raise ValueError(f"Day {d['day']}: missing reader metadata")
         if not d.get("book"):
@@ -47,6 +53,10 @@ def main():
         ("/*__LETTER__*/", "envelope.js"), ("/*__DESK__*/", "envelope.css"), ("/*__APP__*/", "app.js")
     ):
         template = template.replace(token, (ROOT / "src" / name).read_text(encoding="utf-8"))
+    for weight in ("Regular", "Bold"):
+        font_path = f"assets/fonts/PinyinPost-{weight}.ttf"
+        encoded = base64.b64encode((ROOT / font_path).read_bytes()).decode("ascii")
+        template = template.replace(f"../{font_path}", f"data:font/ttf;base64,{encoded}")
     clips = json.loads((ROOT / "assets/audio/lesson-clips.json").read_text(encoding="utf-8"))
     needed = {"a1", "a2", "o1", "ba1", "ba4"}
     for day in data["days"]:

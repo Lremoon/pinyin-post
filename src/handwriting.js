@@ -187,7 +187,7 @@
     const count = run.strokes.length;
     const paths = run.strokes.map((stroke, index) => {
       const shape = stroke.dot ? "" : 'pathLength="1"';
-      return drawStroke(stroke, `class="pyp-stroke" ${shape} color="${inkColor(index)}"`);
+      return drawStroke(stroke, `class="pyp-stroke" data-stroke-name="${stroke.label}" ${shape} color="${inkColor(index)}"`);
     });
     const summary = run.strokes.map((stroke, i) => `第${i + 1}笔${stroke.label}`).join("，");
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} 131" width="100%" role="img" aria-label="${run.label} 的四线格笔顺，共${count}笔。${summary}。">${gridLines(width)}<g transform="translate(${start} 0)" ${strokeGroup} stroke-width="3.5">${paths.join("")}</g></svg>`;
@@ -218,6 +218,17 @@
     });
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="100%" role="img" aria-label="${layouts.map((run, i) => names[i] + run.label).join("，")}">${cells.join("")}</svg>`;
   }
+  // Keep the original text selectable and searchable. The drawing supplies
+  // the same single-storey letter and red tone mark used on the four-tone card.
+  const vowel = "[āáǎàōóǒòēéěèīíǐìūúǔùǖǘǚǜ]";
+  const toneList = new RegExp(`(^|[^\\p{Script=Latin}])(${vowel}(?:[、，,／/\\s]+${vowel})+)(?!\\p{Script=Latin})`,"gu");
+  function markToneLists(escapedText) {
+    return escapedText.replace(toneList, (_, prefix, list) => prefix + list.replace(new RegExp(vowel,"gu"), form => {
+      const run = writingSequence(form);
+      const glyphs = run.strokes.map(stroke => drawStroke(stroke,stroke.isTone ? 'color="#a63536"' : "")).join("");
+      return `<span class="inline-tone">${form}<svg aria-hidden="true" viewBox="-3 13 ${run.width+6} 77"><g ${strokeGroup} color="#245d91" stroke-width="4.2">${glyphs}</g></svg></span>`;
+    }));
+  }
   function strokeHint(input) {
     const text = String(input ?? "").trim();
     const isolated = standaloneTone(text);
@@ -236,6 +247,86 @@
     if (tone) hint += (diaeresis ? "调号写在两点上面。" : "") + toneMovements[tone];
     return hint;
   }
+  function writingModels(lesson) {
+    const cards = lesson.envelopeReview || lesson.envelopeTargets ||
+      (!lesson.book && !lesson.envelopeSound && lesson.envelopeKey ? [lesson.envelopeKey] : []);
+    return [...new Set([...(lesson.writeModels || []), lesson.trace, ...cards])];
+  }
+
+  function mountStrokePlayer(host, models, initial, onChange) {
+    let current = models.includes(initial) ? initial : models[0];
+    let written, activeStroke, step, status, paths;
+
+    function render() {
+      written = 0;
+      activeStroke = null;
+      const choices = models.length > 1 ? `<div class="writing-models" role="group" aria-label="选择要写的拼音">${models.map((model,i) =>
+        `<button type="button" data-model="${i}" aria-pressed="${model === current}">${makeLetterArt(model)}</button>`).join("")}</div>` : "";
+      host.innerHTML = `${choices}<button type="button" class="writing-film" data-ink="step" aria-label="点四线格写下一笔">${makeStrokeAnimation(current)}</button>
+        <div class="writing-status" role="status"></div>
+        <div class="writing-controls"><button type="button" class="mail-control main-control" data-ink="step">下一笔</button>
+        <button type="button" class="mail-control" data-ink="reset">从头再写</button></div>`;
+      step = host.querySelector(".writing-controls [data-ink=step]");
+      status = host.querySelector(".writing-status");
+      paths = host.querySelectorAll(".pyp-stroke");
+      status.textContent = `${current} · 共 ${paths.length} 笔`;
+    }
+
+    function choose(index) {
+      current = models[index];
+      render();
+      onChange?.(current);
+      host.querySelector(`[data-model="${index}"]`)?.focus({preventScroll:true});
+    }
+
+    host.onclick = async event => {
+      const button = event.target.closest("button");
+      if (!button || !host.contains(button)) return;
+      if (button.hasAttribute("data-model")) {
+        const i = Number(button.dataset.model);
+        if (current !== models[i]) choose(i);
+        return;
+      }
+      if (button.dataset.ink === "reset") {
+        render();
+        step.focus({preventScroll:true});
+        return;
+      }
+      if (button.dataset.ink === "next-model") {
+        choose(models.indexOf(current) + 1);
+        return;
+      }
+      if (button.dataset.ink !== "step" || written >= paths.length) return;
+      // A second tap finishes the current path and starts exactly one more.
+      activeStroke?.classList.remove("pyp-writing");
+      const stroke = paths[written++];
+      activeStroke = stroke;
+      stroke.classList.add("pyp-written","pyp-writing");
+      status.textContent = `${current} · 第 ${written} / ${paths.length} 笔 · ${stroke.dataset.strokeName}`;
+      const animation = stroke.getAnimations?.()[0];
+      if (animation) await animation.finished.catch(() => {});
+      if (activeStroke !== stroke || !host.contains(stroke) || !host.isConnected) return;
+      stroke.classList.remove("pyp-writing");
+      activeStroke = null;
+      if (written === paths.length) {
+        host.querySelector(".writing-film").setAttribute("aria-disabled","true");
+        const next = models[models.indexOf(current) + 1];
+        if (!next) {
+          step.setAttribute("aria-disabled","true");
+          step.textContent = "写完了";
+          return;
+        }
+        step.dataset.ink = "next-model";
+        step.textContent = `接着写 ${next}`;
+      }
+      step.removeAttribute("aria-disabled");
+    };
+    render();
+  }
+
+  window.writingModels = writingModels;
+  window.markToneLists = markToneLists;
+  window.mountStrokePlayer = mountStrokePlayer;
   window.makeCopybook = makeCopybook;
   window.makeLetterArt = makeLetterArt;
   window.makeStrokeAnimation = makeStrokeAnimation;

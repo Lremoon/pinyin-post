@@ -28,9 +28,9 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete, o
   const review = Boolean(lesson.envelopeReview?.length);
   const application = Boolean(lesson.envelopeSound);
   const keys = lesson.envelopeReview || lesson.envelopeTargets || [lesson.envelopeKey || lesson.trace];
-  const writingKeys = review ? [...new Set([...keys,lesson.trace])] : keys;
+  const writingKeys = window.writingModels(lesson);
   const pages = [[lesson.read,lesson.meaning],...(lesson.extraPages || [])];
-  let page = 0, selected = 0, writingKey = lesson.trace, closed = false, closing = false, round = 0;
+  let page = 0, selected = 0, closed = false, closing = false, round = 0;
   let enlarged = null;
   let match = lesson.day === 4 ? window.newMouthMatch(keys.length) : null;
   let activeSteps = [];
@@ -48,7 +48,6 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete, o
     if (lesson.day === 15) steps.push("blend");
     return [...steps,"stroke","tones","examples"];
   }
-  function traceText() { return review ? writingKey : reading || application ? lesson.trace : keys[selected]; }
   function groupArt() {
     return keys.map(k=>`<span class="group-letter">${coverGlyph(k)}</span>`).join("");
   }
@@ -76,10 +75,7 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete, o
       const media = window.mouthMedia?.(normalized);
       return `<div class="mouth-slot">${window.mouthDiagram(normalized,{child:true})}</div>${media ? control("video","▷　看真人示范","on-paper") : ""}`;
     }
-    if (kind === "stroke") {
-      const film = window.makeStrokeAnimation(traceText());
-      return `<div class="writing-film">${film}</div>${film ? `<div class="writing-controls">${control("write-stroke","▷　下一笔","main-control")}${control("replay","↻　从头再写")}</div>` : ""}`;
-    }
+    if (kind === "stroke") return '<div class="stroke-player"></div>';
     if (kind === "tones") {
       const vowelGrid = ["a","o","e","i","u","ü"].includes(normalized);
       const tones = fourTones(vowelGrid ? normalized : entry.base);
@@ -97,7 +93,7 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete, o
         <div class="word-pair"><span lang="zh-Latn-pinyin" class="example-sound">${coverGlyph(item.py)}</span><strong>${safe(item.hz)}</strong></div><small>${safe(item.caption)}</small></div>`).join("")}</div>`;
     }
     if (kind === "reading") {
-      if (!reading) return `<div class="read-letter"><small>读一读</small><p lang="zh-Latn-pinyin">${safe(lesson.read)}</p></div>`;
+      if (!reading) return `<div class="read-letter"><small>读一读</small><p lang="zh-Latn-pinyin">${window.markToneLists(safe(lesson.read))}</p></div>`;
       const n = page-1;
       const number = lesson.page+n;
       const [read,meaning] = pages[n];
@@ -109,13 +105,12 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete, o
     window.stopLessonClip?.();
     activeSteps=deck();
     const kind=activeSteps[page];
-    const choices=review && kind==="stroke" ? writingKeys : keys;
     host.innerHTML = `<section class="mail-class ${page ? "letter-open":"letter-shut"}" aria-label="信封课堂">
       <div class="desk-head"><div><span class="lesson-kicker">第 ${Math.ceil(lesson.day/7)} 周　/　第 ${lesson.day} 课</span><h1>${safe(lesson.title)}</h1></div>
       <div class="desk-tools"><a class="mail-control" href="#weeks/${Math.ceil(lesson.day/7)}">课程表</a>${control("full","⛶　全屏")}</div></div>
       <div class="mail-center">
-        ${choices.length>1 && page>0 && (!review || kind==="stroke") ? `<div class="review-keys" aria-label="选择拼音卡">${choices.map((k,i)=>`<button data-mail="select" data-index="${i}" aria-pressed="${review?k===writingKey:i===selected}">${safe(k)}</button>`).join("")}</div>` : ""}
-        <div class="mail-holder">${page ? `<article class="letter-page" data-mail="${kind === "stroke" ? "write-stroke" : "next"}" aria-label="${labels[kind]}">
+        ${keys.length>1 && page>0 && !review && kind!=="stroke" ? `<div class="review-keys" aria-label="选择拼音卡">${keys.map((k,i)=>`<button data-mail="select" data-index="${i}" aria-pressed="${i===selected}">${coverGlyph(k)}</button>`).join("")}</div>` : ""}
+        <div class="mail-holder">${page ? `<article class="letter-page"${kind==="stroke" ? "" : ' data-mail="next"'} aria-label="${labels[kind]}">
           <div class="paper-corner">${labels[kind]}</div><div class="paper-content ${kind}">${face(kind)}</div></article>` :
           `<button class="big-envelope" data-mail="next" aria-label="${closed?"再次打开信封":"打开信封"}">${face("cover")}</button>`}</div>
         <div class="mail-footer" aria-live="polite">${closed?`<strong>✓　今天学完了</strong>${lesson.day<112?`<a class="mail-control" href="#lesson/${lesson.day+1}">下一课</a>`:""}`:
@@ -127,6 +122,10 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete, o
     if (kind === "blend") window.mountBlend(host.querySelector(".blend-game"), phonics.b.examples);
     if (kind === "send") window.mountSendLetter(host.querySelector(".send-letter-game"));
     if (kind === "pictureQuiz") window.mountPictureQuiz(host.querySelector(".picture-quiz-slot"), lesson);
+    if (kind === "stroke") {
+      const initial = lesson.envelopeTargets && selected > 0 ? keys[selected] : writingKeys[0];
+      window.mountStrokePlayer(host.querySelector(".stroke-player"), writingKeys, initial);
+    }
     if(enlarged!==null && phonics[keys[selected]].examples.length===1)host.querySelector('[data-mail="next-picture"]').hidden=true;
   }
   function turnPicture(offset) {
@@ -152,7 +151,7 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete, o
       setTimeout(()=>{
         if (!shell.isConnected) return;
         if (match) match=window.newMouthMatch(keys.length,match);
-        page=0;selected=0;round=0;writingKey=lesson.trace;closing=false;closed=true;complete();render();
+        page=0;selected=0;round=0;closing=false;closed=true;complete();render();
       },window.matchMedia("(prefers-reduced-motion: reduce)").matches?10:850);
     }
   }
@@ -166,27 +165,6 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete, o
     case "next-picture": turnPicture(1);host.querySelector('[data-mail="next-picture"]').focus({preventScroll:true});break;
     case "next": next();host.focus({preventScroll:true});break;
     case "prev": if(page>0){page--;render();}break;
-    case "write-stroke": {
-      const button = host.querySelector('button[data-mail="write-stroke"]');
-      if (!button || button.hasAttribute("aria-disabled")) break;
-      const stroke = host.querySelector(".pyp-stroke:not(.pyp-written)");
-      button.setAttribute("aria-disabled","true");
-      stroke.classList.add("pyp-written","pyp-writing");
-      const animation = stroke.getAnimations?.()[0];
-      if (animation) await animation.finished.catch(() => {});
-      if (!stroke.isConnected) break;
-      stroke.classList.remove("pyp-writing");
-      if (host.querySelector(".pyp-stroke:not(.pyp-written)")) button.removeAttribute("aria-disabled");
-      break;
-    }
-    case "replay": {
-      const film=host.querySelector(".writing-film");
-      film.innerHTML=window.makeStrokeAnimation(traceText());
-      const button = host.querySelector('button[data-mail="write-stroke"]');
-      button.removeAttribute("aria-disabled");
-      button.focus({preventScroll:true});
-      break;
-    }
     case "video": {
       const media=window.mouthMedia?.(bare(keys[selected]));
       if (!media) break;
@@ -211,8 +189,7 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete, o
     case "hear": selected=Number(b.dataset.index);render();break;
     case "select":
       enlarged=null;
-      if(review) writingKey=writingKeys[Number(b.dataset.index)];
-      else selected=Number(b.dataset.index);
+      selected=Number(b.dataset.index);
       render();break;
     case "full":
       if(document.fullscreenElement) await document.exitFullscreen().catch(()=>{});
