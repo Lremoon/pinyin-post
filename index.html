@@ -142,7 +142,7 @@ main:has(#envelope-host) > :is(.course-bar,.work,.minor){max-width:1020px;margin
 .mail-fold{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
 .postage{position:absolute;right:5%;top:8%;width:clamp(36px,5vw,68px);padding:3px;background:#fcf4d6;outline:3px dotted #fff1c4;transform:rotate(5deg);box-shadow:1px 2px 2px #4f523633}
 .postage svg{display:block;width:100%}
-.mail-seal{height:57%;width:max-content;max-width:82%;padding:0 min(4vw,52px);display:flex;align-items:center;justify-content:center;background:#fffae9;border:1px solid #ccb77c;border-radius:18px;color:#224f3c;font-size:clamp(2.2rem,6vw,6.2rem);font-weight:760;line-height:1.2;white-space:pre-wrap;box-shadow:0 4px 0 #b38b4530;letter-spacing:.025em}
+.mail-seal{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);height:57%;width:max-content;max-width:82%;padding:0 min(4vw,52px);display:flex;align-items:center;justify-content:center;background:#fffae9;border:1px solid #ccb77c;border-radius:18px;color:#224f3c;font-size:clamp(2.2rem,6vw,6.2rem);font-weight:760;line-height:1.2;white-space:pre-wrap;box-shadow:0 4px 0 #b38b4530;letter-spacing:.025em}
 .mail-seal svg{height:100%;min-width:90px;width:auto;max-width:100%}
 .open-tag{position:absolute;bottom:9%;font-weight:700;letter-spacing:.08em;color:#564522;font-size:clamp(.95rem,1.4vw,1.25rem)}
 .cover-prompt{color:#586957;font-size:.95rem}
@@ -256,7 +256,7 @@ main:has(#envelope-host) > :is(.course-bar,.work,.minor){max-width:1020px;margin
 .focus-word{display:flex;align-items:center;justify-content:center;gap:.5em;font-size:clamp(1.75rem,3.5vw,3.3rem);line-height:1}
 .focus-word .example-sound{height:1.4em;display:flex}.example-focus small{color:#4d604f}
 .cover-motif{height:100px;width:100%;display:block}.cover-motif svg{height:100%;width:100%;display:block}
-.mail-seal.book-seal{display:flex;flex-direction:column;height:70%;max-width:70%;padding:5px 10px 7px;gap:4px;font-size:clamp(1.1rem,2.5vw,2rem)}
+.mail-seal.book-seal{flex-direction:column;min-width:min(140px,60%);max-width:70%;padding:5px 10px 7px;gap:4px;font-size:clamp(1.1rem,2.5vw,2rem)}
 .mail-seal.book-seal>svg{height:0;flex:1;min-height:0;width:100%;min-width:0}
 @media(max-width:680px){.tone-example{gap:1px;padding:3px}.example-art{height:clamp(48px,10vh,90px)}.example-art>.magnify-mark{width:18px;height:18px;right:1px;bottom:1px}.tone-example .word-pair{gap:6px}.tone-example small{font-size:.72rem;line-height:1.15}.example-grid{max-height:100%}.cover-motif{height:80px}}
 @media(max-height:550px){.example-art{height:clamp(46px,15vh,80px)}.tone-example small{line-height:1.1}}
