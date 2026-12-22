@@ -137,6 +137,7 @@
   function picture(entry) {
     if (!entry) return "";
     const [panelWidth,panelHeight] = panelSizes[entry.index];
+    if (window.courseMedia) return window.courseMedia.picture(entry.id, entry.caption, panelWidth, panelHeight);
     const x = (entry.index % columns) * tileWidth + Math.floor((tileWidth-panelWidth)/2);
     const y = Math.floor(entry.index / columns) * tileHeight + Math.floor((tileHeight-panelHeight)/2);
     const box = panelWidth + " " + panelHeight;

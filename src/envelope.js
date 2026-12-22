@@ -155,7 +155,7 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete, o
     const passive = ["scene","mouth"].includes(kind) || (kind==="reading" && !reading);
     options.onPage?.(page);
     host.innerHTML = `<section class="mail-class ${page ? "letter-open":"letter-shut"}" aria-label="信封课堂">
-      <div class="desk-head"><div><span class="lesson-kicker">第 ${Math.ceil(lesson.day/7)} 周　/　第 ${lesson.day} 课</span><h1>${safe(lesson.title)}</h1></div>
+      <div class="desk-head"><div><span class="lesson-kicker"><span class="kicker-week">第 ${Math.ceil(lesson.day/7)} 周　/　</span>第 ${lesson.day} 课</span>${window.courseMedia?'<span class="media-busy" role="status">正在加载…</span><button type="button" data-retry-media aria-label="重新加载本课的图和声音">↻ 重试</button>':""}<h1>${safe(lesson.title)}</h1></div>
       <div class="desk-tools"><a class="mail-control" href="#weeks/${Math.ceil(lesson.day/7)}">课程表</a>${control("full","⛶　全屏")}</div></div>
       <div class="mail-center">
         ${paired && ["scene","mouth","tones","examples"].includes(kind) ? `<div class="review-keys" aria-label="选择拼音卡">${keys.map((k,i)=>`<button data-mail="select" data-index="${i}" aria-pressed="${i===selected}">${coverGlyph(k)}</button>`).join("")}</div>` : ""}

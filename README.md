@@ -2,6 +2,12 @@
 
 给 5～6 岁孩子和家长的家庭拼音课，共 16 周、112 课。每次约 15～20 分钟，可以分两次。读完一页陌生的拼音，能拿对物品、做出动作或讲出发生了什么，就能看到孩子把读音和意思连起来了。
 
+## 网慢时怎么上课
+
+- 用[原网址](https://lremoon.github.io/pinyin-post/)就能继续学。信封、拼音、笔顺和教案先打开，图和声音按课准备。每课下方显示保存状态。没下完时点课号旁的「重试」，已经存好的部分可以继续用。
+- 提前备一周，在网络好时打开[第 3 周课程表](https://lremoon.github.io/pinyin-post/#weeks/3)，选好周次，点「保存本周」。看到「本周已存好」后，用同一台设备、同一个浏览器打开原网址，断网也能上这一周的课。保存课程不会推进学习记录。浏览器清理网站数据或回收空间后，可能需要重新保存。无痕窗口不适合长期保存。
+- 如果上课的电脑连原网址也很难打开，可以提前在「家长手册」里下载[整套离线版](https://lremoon.github.io/pinyin-post/offline.html)（约 17 MB），把这个 HTML 文件拷到电脑上双击。单独的文件与网址各自记录进度，可以在家长手册导出、导入。外部真人视频和参考链接仍需联网，整页朗读取决于设备的普通话语音。
+
 ## 今天怎样开始
 
 - 刚开始学，从[第 1 课](https://lremoon.github.io/pinyin-post/#lesson/1/cover)打开信封。读过六个单韵母，可从[第 15 课](https://lremoon.github.io/pinyin-post/#lesson/15/cover)接上。u 和 ü 还容易混时，先试[第 13 课听辨](https://lremoon.github.io/pinyin-post/#lesson/13/listen)。
@@ -25,7 +31,7 @@ python3 tools/serve.py --lan
 
 Mac 浏览器打开 `http://localhost:8000`。手机或平板连同一个 Wi-Fi，打开终端显示的家庭地址。如果设备无法解析 Mac 名称，可在 Mac 的网络设置中查看当前 Wi-Fi 的 IPv4 地址，然后访问 `http://该地址:8000`。若端口已在使用，添加 `--port 8001`。按 Control-C 结束服务。只在本机使用时可省略 `--lan`，也可直接双击网页。
 
-点「来上课」回到上次的卡片。题目会重新排，描写笔迹只在本次页面里保留。在「家长手册 → 在电脑上接着学」导入、导出进度，能在手机、Mac 和不同网址间接着学。也可以直接双击仓库根目录的 `index.html` 离线使用。
+点「来上课」回到上次的卡片。题目会重新排，描写笔迹只在本次页面里保留。在「家长手册 → 在电脑上接着学」导入、导出进度，能在手机、Mac 和不同网址间接着学。局域网 HTTP 地址可以按课加载，浏览器的离线重开功能需要 HTTPS 或 localhost。直接双击仓库里的 `index.html` 会打开同目录的 `offline.html`，只拷走一个文件时请选 `offline.html`。
 
 首次升级保留原浏览器的 v1 记录。旧第 11～18 课和 43～56 课的观察归入手册里的旧版记录，新版不自动勾选这些课。上次停在旧第 11～18 课的家庭，从「来上课」进入新版第 15 课。旧 43～49 课回到第 43 课，旧 50～56 课回到第 47 课。其余课保留原进度。
 
@@ -51,8 +57,9 @@ Mac 浏览器打开 `http://localhost:8000`。手机或平板连同一个 Wi-Fi�
 - `src/envelope.js` 和 `src/envelope.css` 定义信封翻页、复习和收信动画。
 - `src/handwriting.js` 定义小写拼音、四线三格和笔顺动画。`src/scenes.js` 和 `src/mouth.js` 保存情境插画与口形图。
 - `data/phonics.json` 保存口诀和四声例字卡。每张例字卡的 `art` 对应一幅插画，例如 `set3/28` 表示第三组图集中从 0 起算的第 28 号图。
-- `assets/examples/` 保存例字、小书封面和故事内页的 WebP 图集，由构建脚本嵌入网页。`data/course.json` 的 `storyIllustrations` 按页关联故事与插画。
-- `index.html` 是构建好的完整网页。课程数据、样式、脚本都在文件内，课堂不需要联网。
+- `assets/examples/` 保存例字、小书封面和故事内页的 WebP 图集。`data/course.json` 的 `storyIllustrations` 按页关联故事与插画。
+- `index.html` 内含全部教案、交互和拼音字体。`tools/web_media.py` 按首次使用的顺序把原音和单幅插图写入 `assets/media/`。每份 ZIP 存放约两周的新素材，共用提示和复习项目只存一次。`src/media.js` 通过 HTTP Range 合并读取本课所需的连续片段，边接收边按长度和 CRC 校验，逐个存入浏览器。不支持分段的服务器可回退到读取对应的完整压缩包。
+- `sw.js` 仅缓存课程入口。再次访问时先从本机打开，后台检查网页更新，更新通常在下次打开时生效。`offline.html` 单独嵌入全部音频和原始图集，双击不依赖服务器。
 
 修改后在项目根目录运行：
 
@@ -61,7 +68,17 @@ python3 tools/build.py
 git diff
 ```
 
-构建只用 Python 标准库，同时检查 112 天是否连续、每课字段、选择题答案和最后一本读本的页数。浏览器刷新即可查看修改。提交时一并保存修改的源文件和重新生成的网页。
+日常构建用 Python 3.10 以上的标准库，会复用现有 ZIP 里来源和位置未变的图片，同时检查 112 天是否连续、每课字段、选择题答案和最后一本读本的页数。提交时一并保存源文件、两个生成的 HTML 和变动的素材包。开发时可直接查看 `offline.html`，或用 `python3 tools/serve.py` 在 localhost 验证按课加载。
+
+替换原始图集、修改切图规则或从零重建 ZIP 时，`tools/web_tiles.cjs` 需要 Node.js 和 sharp。可临时安装到仓库外。
+
+```sh
+tile_deps="$(mktemp -d)"
+npm install --prefix "$tile_deps" --no-save --no-package-lock sharp@0.34.5
+NODE_PATH="$tile_deps/node_modules" python3 tools/build.py
+```
+
+更新字体时，在安装了 `fonttools[woff]` 的环境运行 `python3 tools/subset_pinyin_fonts.py /path/to/andika`，同时生成手册使用的 TTF 和网页使用的 WOFF2。
 
 ### 录音与练习检查
 
@@ -73,10 +90,13 @@ git diff
 python3 tools/make_practice_audio.py /path/to/audio-cmn /path/to/vits-melo-tts-zh_en
 python3 tools/build.py
 python3 tools/check_practice.py
+python3 tools/check_loading.py
 python3 tools/check_stroke_playback.py
 ```
 
 浏览器检查依赖 Playwright 和 Chromium，笔顺测试还需 Pillow。可加 `--browser "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"` 指定本机 Chrome。安装了 Playwright WebKit 时，可另跑 `python3 tools/check_practice.py --webkit`。检查包括旧版记录、听音重播、选错重试、拼读结果、初读遮盖及手机和电脑布局。
+
+`check_loading.py` 会启动临时本机服务并验证第 15 课的请求大小、断网新开标签、整周保存、恢复联网、半途断线和代理忽略分段请求。Chromium 的首次打开按 1 Mbps、150 毫秒延迟模拟，WebKit 用 `--webkit` 验证功能。加 `--url https://lremoon.github.io/pinyin-post/` 可再验一次公网。运行 `check_practice.py --url http://localhost:8000/` 可逐课核对实际用到的图和声音是否都列入保存清单。
 
 ### 逐课字段
 

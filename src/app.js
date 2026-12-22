@@ -1,5 +1,7 @@
 (function runCourse(){
 "use strict";
+// WebKit may finish parsing index.html while the offline edition is opening.
+if(location.protocol==="file:" && document.getElementById("media-index"))return;
 const data=JSON.parse(document.getElementById("content-data").textContent);
 const lessons=data.days, weeks=data.weeks;
 const main=document.getElementById("main"), dialog=document.getElementById("reader");
@@ -110,6 +112,7 @@ function stopAudio(){window.stopLessonClip();if(activeUtterance&&window.speechSy
 function setRoute(){
  stopAudio();if(dialog.open)dialog.close();
  const [view,param,card]=location.hash.slice(1).split("/");
+ if(["weeks","books","guide"].includes(view))window.courseMedia?.open(0);
  if(view==="weeks"){currentView="catalog";activeWeek=Math.min(16,Math.max(1,Math.trunc(Number(param))||weekOf(current)));showCatalog();}
  else if(view==="books"){currentView="books";showShelf();}
  else if(view==="guide"){currentView="guide";showGuide();}
@@ -133,7 +136,7 @@ function showLesson(startAt,resume=0){
  const d=lesson(), count=Object.keys(state.records).length;
  writingModel=window.writingModels(d)[0];
  main.innerHTML=`<div id="envelope-host"></div>
- <div class="course-bar"><span>${ico("clock")}15～20 分钟 · 可分两次</span><span><span class="prog" aria-hidden="true"><i style="width:${100*count/112}%"></i></span>已记录 ${count} / 112 课</span></div>
+ <div class="course-bar"><span>${ico("clock")}15～20 分钟 · 可分两次</span>${window.courseMedia?'<span id="media-status" role="status"></span>':""}<span><span class="prog" aria-hidden="true"><i style="width:${100*count/112}%"></i></span>已记录 ${count} / 112 课</span></div>
  <section class="work" id="work" aria-label="今日教案"><div class="work-head"><h2>家长陪课教案</h2><div class="print-actions">${!d.book?button(ico("grid")+"打印字卡","print-cards"):""}${button(ico("print")+"打印本课","print")}</div></div><p class="lesson-goal">${lessonText(d.goal)}</p>${activityLinks(d)}<div class="tabs" aria-label="教学环节">${stageOrder(d).map(i=>button(ico(stageIcons[i])+stages[i],"tab","tab",`data-tab="${i}" aria-pressed="${i===tab}"`)).join("")}</div><div id="activity"></div></section>
  ${storageOK?"":'<p class="minor divider">这个浏览器没有保存进度的权限，可在家长手册导出本次记录。</p>'}`;
  window.mountEnvelope(document.getElementById("envelope-host"), d, data.phonics, () => {
@@ -149,6 +152,7 @@ function showLesson(startAt,resume=0){
    state.page=page;
    persist();
  },bookArt:usesColdRead(d)?null:data.bookIllustrations[d.book],storyArt:data.storyIllustrations[d.book]});
+ window.courseMedia?.open(d.day);
  renderStage();document.title=`第 ${current} 课 · ${d.title} | 拼音邮局`;
 }
 function stagePanel(d){
@@ -205,6 +209,7 @@ function enableWriting(){
 function showCatalog(){
  const wk=weeks[activeWeek-1],start=(activeWeek-1)*7;
  main.innerHTML=`<div class="section-head"><div><div class="eyebrow"><span class="small-line"></span>16 周 · 每周 7 课</div><h1>课程表</h1><p class="lead">挑一周，打开当天的教案。上一课也可以再玩一次。</p></div></div><section class="pagepanel"><h2>选一周</h2><div class="weeks">${weeks.map((_,i)=>button(`第 ${i+1} 周`,"week",`weekbtn${i+1===activeWeek?" sel":""}`,`data-week="${i+1}" aria-pressed="${i+1===activeWeek}"`)).join("")}</div><div class="eyebrow">${esc(wk[1])}</div><h2>${esc(wk[0])}</h2><p class="lead">${esc(wk[2])}</p><div class="lessonlist">${lessons.slice(start,start+7).map(d=>`<a class="lessonrow" href="#lesson/${d.day}"><span class="daynum">${num(d.day)}</span><span><strong>${esc(d.title)}</strong><small>${esc(d.focus)}</small></span><span class="status">${esc(statusText(d.day)||"打开")}</span></a>`).join("")}</div></section>`;
+ if(window.courseMedia)window.courseMedia.weekControl(activeWeek,main.querySelector(".lessonlist"));
  document.title="课程表 | 拼音邮局";
 }
 function showShelf(){
@@ -245,6 +250,10 @@ function showGuide(){
  <details class="pinyin-guide"><summary>给大人的拼读与发音备忘</summary><p>示范声母时读得轻、短，连上带调韵母时一口气滑过去。单独练第三声可以走一个低谷再上来；说词和句子时用日常普通话，例如 nǐ hǎo 两个三声相连，前一个实际读得像二声。轻声短轻、没有调号。</p><p>小学教学常用 23 个声母（含 y、w）、24 个韵母（含特殊韵母 er）与 16 个整体认读音节。后者分别是 zhi、chi、shi、ri、zi、ci、si、yi、wu、yu、ye、yue、yuan、yin、yun、ying。遇到它们可以整个认读。</p><p>看书遇到陌生拼法时，一次只挑一个词。例：niú 和 yǒu 都能听到 iou 的韵，guī 和 wěi 都能听到 uei 的韵，lún 和 wén 都能听到 uen 的韵。拿 xiǎo xióng（小熊）示范较长音节，先说孩子熟悉的词，再给他看 xióng 的写法。Xī’ān（西安）的小撇号提示从 ā 开始读下一个音节。</p><p>读本逐渐使用大写句首、词间空格和标点。比如 Māma 里的 M 就是熟悉的 m。读完一个词，再把整句连起来。连续正文里的“一、不”通常写原调；自然说话时照平时的音读。故事页先给拼音。点一个词先分音节，再点一次听读。读完再展开汉字或插图，听问题，指一指答案。</p></details>
  <details class="pinyin-guide"><summary>口诀、插图和口形图来自哪里</summary><p>“张大嘴巴 a a a”见于华语教学出版社样页和上水宣道小学一年级工作纸。课堂采用一年级常见的女孩唱歌、公鸡啼鸣、白鹅游水情境，插图为本课程重新绘制。<a href="https://github.com/Lremoon/pinyin-post/blob/main/docs/teaching-sources.md" target="_blank" rel="noopener noreferrer">查看口诀原文、不同版本及四声例字的出处</a></p><p>课堂正面图和口腔侧面图依照下列教材绘制。第一项真人示范教材可点选发音。</p><ol class="sources">${[...(window.mouthSources||[])].sort((a,b)=>Number(b.url.includes("osaka-u"))-Number(a.url.includes("osaka-u"))).map(s=>`<li>${esc(s.use)} <a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a></li>`).join("")}</ol></details><details><summary>发音参考与课程依据</summary><p>换卡、听辨、图卡和问题的示范音已随课程保存。普通话音节及部分词语取自 <a href="https://github.com/hugolpz/audio-cmn" target="_blank" rel="noopener noreferrer">Audio-CMN</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>, 2015), Chen Wang, Yue Tan, Nicolas Vion, Hugo Pierre Lopez。录音按原样收录。操作提示与问题由 <a href="https://github.com/myshell-ai/MeloTTS" target="_blank" rel="noopener noreferrer">MeloTTS</a> 合成。小书的词语可点读，整页朗读仍需设备支持普通话。单独的声母请跟家长轻短地读，真人口形视频需要联网。</p><ol class="sources">${data.sources.map(([t,tag,ex,url])=>`<li><strong>${esc(tag)}</strong> · ${esc(ex)} <a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a></li>`).join("")}</ol></details>
  <details><summary>在电脑上接着学</summary><p>当前课和卡片位置保存在这个浏览器。换练习时会从新一轮开始。换电脑或从下载文件改到 Mac 网址时，先导出记录，再到新设备导入。导入会合并记录，同一课采用导入的结果。</p><div class="actions">${button(ico("download")+"导出记录","export")}<label class="smallbtn" for="import-file" tabindex="0" role="button">导入记录</label><input class="sr" type="file" id="import-file" accept=".json,application/json"></div><p class="feedback" role="status" id="transfer-state"></p></details></section>`;
+ if(window.courseMedia)main.querySelector(".guide-grid").insertAdjacentHTML("beforebegin",
+  `<section class="offline-guide"><h2>网慢时，提前把课存好</h2>
+  <p>打开一课就会准备这课的图和声音。也可以趁网络好时在<a href="#weeks/${weekOf(current)}">课程表</a>点「保存本周」，等提示已存好。用同一台设备、同一个浏览器打开原网址，就能离线接着学。无痕模式或清理浏览器数据后可能需要重新保存。真人口形视频仍需联网。</p>
+  <p>电脑还可以<a href="offline.html" download="拼音邮局.html">下载整套离线版</a>（约 17 MB），双击文件就能上课。单独下载的文件有自己的进度，可在本页下方导出、导入记录。</p></section>`);
  document.title="家长手册 | 拼音邮局";
 }
 function cardGroups(d){
@@ -296,7 +305,12 @@ async function printCards(){
  <h1>${esc(d.title)}</h1><p>${esc(guide)}</p></div>
  ${groups.map(({title,items,kind})=>`<section><h2>${esc(title)}</h2><div class="cut-row" style="--columns:${[5,6].includes(items.length)?items.length:4}">${items.map(py=>cell(py,kind)).join("")}</div></section>`).join("")}</div>`;
  const sheet=area.firstElementChild;
- await window.prepareCardPictures(sheet);
+ try {await window.prepareCardPictures(sheet);}
+ catch {
+  const status=document.getElementById("media-status");
+  if(status && d===lesson())status.textContent="字卡插图没下完，请联网后重新打印。";
+  return;
+ }
  if(!sheet.isConnected || d!==lesson() || currentView!=="lesson")return;
  printingCards=true;
  window.print();

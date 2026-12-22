@@ -49,11 +49,18 @@ def course(page):
       const $=s=>document.querySelector(s);
       const all=s=>Array.from(document.querySelectorAll(s));
       const data=JSON.parse($("#content-data").textContent);
-      const clips=JSON.parse($("#lesson-audio-data").textContent);
+      const manifest=$("#media-index") && JSON.parse($("#media-index").textContent);
+      const clips=manifest?.entries || JSON.parse($("#lesson-audio-data").textContent);
       for(const [py,[art,caption]] of Object.entries(data.illustrations)){
         if(!window.coursePicture(art,caption).includes("<svg"))throw Error("Missing illustration "+py);
       }
       const heard=[];
+      const drawn=[];
+      const picture=window.courseMedia?.picture;
+      if(picture)window.courseMedia.picture=(ref,...args)=>{
+        drawn.push("art-"+ref);
+        return picture(ref,...args);
+      };
       let day=0, kind="cover", count=0, rounds=0, joins=0, pages=0;
       function check(ok,msg) {
         if(!ok) throw Error(day+" / "+kind+" / "+msg);
@@ -115,6 +122,12 @@ def course(page):
           if(kind==="whole"){
             mail("tone-hear");
             check(heard.at(-1)==="py-"+$(".whole-row [data-py]").dataset.py,"wrong whole syllable");
+          }
+          if(kind==="group"){
+            for(const key of all('[data-mail="hear"]'))click($('[data-mail="hear"][data-index="'+key.dataset.index+'"]'));
+          }
+          if(kind==="scene" || kind==="examples"){
+            for(const key of all('[data-mail="select"]'))click($('[data-mail="select"][data-index="'+key.dataset.index+'"]'));
           }
           if(kind==="flip"){
             for(const [i,[a,b]] of d.flips.entries()){
@@ -203,8 +216,14 @@ def course(page):
         for(const [key,step] of [["blends","blend"],["flips","flip"],["listen","listen"],["pictures","pictures"],["challenge","challenge"]])
           check(seen.filter(s=>s===step).length===Number(!!d[key]),"activity count "+key);
         for(const key of heard)check(clips[key],"missing audio "+key);
+        if(manifest){
+          const saved=new Set(manifest.days[day-1]);
+          for(const key of [...heard,...drawn])check(saved.has(key),"missing from offline lesson "+key);
+        }
         heard.length=0;
+        drawn.length=0;
       }
+      if(picture)window.courseMedia.picture=picture;
       window.playLessonClip=realPlay;
       check(pages===31,"reader page count");
       return {lessons:day,cards:count,questions:rounds,joins,storyPages:pages};

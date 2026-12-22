@@ -2,7 +2,8 @@
 
 Download Andika-Regular.ttf and Andika-Bold.ttf from
 https://github.com/google/fonts/tree/main/ofl/andika, then pass their directory.
-The same TrueType subsets are embedded in the web app and the PDF handbook.
+The web app uses WOFF2 of the same subsets used by the PDF handbook.
+Requires fonttools[woff].
 """
 from pathlib import Path
 import sys
@@ -40,7 +41,15 @@ def build(source, weight):
         else:
             continue
         names.setName(name, entry.nameID, entry.platformID, entry.platEncID, entry.langID)
-    face.save(DEST / f'PinyinPost-{weight}.ttf')
+    output = DEST / f'PinyinPost-{weight}.ttf'
+    face.save(output)
+    web_font(output)
+
+
+def web_font(source):
+    face = TTFont(source, recalcTimestamp=False)
+    face.flavor = "woff2"
+    face.save(source.with_suffix(".woff2"))
 
 
 if __name__ == '__main__':

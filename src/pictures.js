@@ -22,6 +22,10 @@
   window.coursePicture = function coursePicture(reference, description) {
     if (!reference.includes("/")) return window.scenePicture(reference);
     const [name, tile] = reference.split("/");
+    if (window.courseMedia) {
+      const [w,h] = {stories:[480,200], "stories-square":[400,400], play1:[314,314], play2:[314,314]}[name] || [320,240];
+      return window.courseMedia.picture(reference,description,w,h);
+    }
     const sheet = loadSheet(name);
     const {width,height} = sheet;
     const x = Number(tile) % 4 * width;
@@ -35,6 +39,7 @@
   window.prepareCardPictures = async function(sheet) {
     const images = new Map();
     await Promise.all(Array.from(sheet.querySelectorAll(".cut-card svg image"), async item=>{
+      if (item.dataset.tile) await window.courseMedia.fill(item);
       const url = item.getAttribute("href");
       const rect = item.parentNode.viewBox.baseVal;
       if (!images.has(url)) {

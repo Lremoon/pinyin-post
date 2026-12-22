@@ -1,10 +1,12 @@
-"""Build the offline course with the Python 3 standard library."""
+"""Build the fast website and the self-contained, downloadable edition."""
 from pathlib import Path
 from collections import Counter
 import base64
 import json
 import re
+from gzip import compress
 from practice import compile_practice
+from web_media import pack_media
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -57,9 +59,9 @@ def main():
     ):
         template = template.replace(token, (ROOT / "src" / name).read_text(encoding="utf-8"))
     for weight in ("Regular", "Bold"):
-        font_path = f"assets/fonts/PinyinPost-{weight}.ttf"
+        font_path = f"assets/fonts/PinyinPost-{weight}.woff2"
         encoded = base64.b64encode((ROOT / font_path).read_bytes()).decode("ascii")
-        template = template.replace(f"../{font_path}", f"data:font/ttf;base64,{encoded}")
+        template = template.replace(f"../{font_path}", f"data:font/woff2;base64,{encoded}")
     reader_bank = json.loads((ROOT / "assets/audio/lesson-clips.json").read_text(encoding="utf-8"))
     clips = {key: clip for key, clip in reader_bank.items() if key.startswith("word-")}
     practice = json.loads((ROOT / "assets/audio/practice-clips.json").read_text(encoding="utf-8"))
@@ -78,7 +80,6 @@ def main():
         raw = base64.b64decode(encoded_clip, validate=True)
         if len(raw) < 512 or not (raw.startswith(b"ID3") or raw[:2] in (b"\xff\xf3", b"\xff\xfb")):
             raise ValueError(f"Invalid audio data: {key}")
-    template = template.replace("__AUDIO_BANK__", json.dumps(clips, ensure_ascii=False).replace("<", "\\u003c"))
     book_titles = {day["book"] for day in data["days"] if day.get("book")}
     if book_titles != set(data["bookIllustrations"]):
         raise ValueError("Each reader needs a cover picture")
@@ -98,6 +99,7 @@ def main():
     if len(set(story_tiles)) != len(story_tiles):
         raise ValueError("Each story page must use a different tile")
     story_sizes = {"stories": (480, 200), "stories-square": (400, 400)}
+    sizes = {**story_sizes, "play1": (313.5, 313.5), "play2": (313.5, 313.5)}
     for ref in story_tiles:
         sheet, tile = ref.split("/")
         if sheet not in story_sizes:
@@ -119,19 +121,32 @@ def main():
         rows = (len(tiles) + 3) // 4
         encoded = base64.b64encode(raw).decode("ascii")
         dimensions = ""
-        if sheet in story_sizes:
-            tile_width, tile_height = story_sizes[sheet]
+        if sheet in sizes:
+            tile_width, tile_height = sizes[sheet]
             dimensions = f' data-tile-width="{tile_width}" data-tile-height="{tile_height}"'
-        if sheet in ("play1", "play2"):
-            # Both square atlases contain 4 × 4 tiles on a 1254 pixel canvas.
-            dimensions = ' data-tile-width="313.5" data-tile-height="313.5"'
         embedded.append(f'<script type="application/octet-stream" id="art-{sheet}" data-rows="{rows}"{dimensions}>{encoded}</script>')
-    template = template.replace("__EMBEDDED_PICTURES__", "".join(embedded))
-    encoded = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
-    template = template.replace("__DATA__", encoded)
-    target = ROOT / "index.html"
-    target.write_text(template, encoding="utf-8")
-    print(f"{target} — {len(data['days'])} lessons, {len(data['weeks'])} weeks")
+
+    def encode(value):
+        return json.dumps(value, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+
+    media, atlas = pack_media(data, clips, sheets, sizes)
+    template = template.replace("__DATA__", encode(data))
+    offline = template.replace("__AUDIO_BANK__", encode(clips)).replace("__EMBEDDED_PICTURES__", "".join(embedded))
+    offline = offline.replace("<!--__LOCAL__-->", "").replace("<!--__MEDIA__-->", "")
+    # The local copy works without HTTP, including file:// on a double click.
+    redirect = """<script>if(location.protocol==="file:")location.replace("offline.html"+location.hash)</script>"""
+    loader = (ROOT / "src/media.js").read_text(encoding="utf-8")
+    manifest = f'<script id="media-index" type="application/json">{encode(media)}</script>'
+    web = template.replace("<!--__LOCAL__-->", redirect).replace("<!--__MEDIA__-->", manifest + f"<script>{loader}</script>")
+    web = web.replace(atlas, "").replace("__EMBEDDED_PICTURES__", "")
+    web = web.replace('<script id="lesson-audio-data" type="application/json">__AUDIO_BANK__</script>', "")
+    if len(compress(web.encode("utf-8"))) > 195_000:
+        raise ValueError("Course HTML too large, check for inline media")
+    for name, contents in (("offline.html", offline), ("index.html", web)):
+        target = ROOT / name
+        target.write_text(contents, encoding="utf-8")
+        print(f"{name} — {len(data['days'])} lessons, {len(contents.encode()):,} bytes "
+              f"({len(compress(contents.encode())):,} gzipped)")
 
 if __name__ == "__main__":
     main()
