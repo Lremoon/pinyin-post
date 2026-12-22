@@ -117,7 +117,7 @@
     return [...parts.filter(part => !part.isTone), ...parts.filter(part => part.isTone)];
   }
   function drawRun(layout, start) {
-    return runStrokes(layout, start).map(stroke => drawStroke(stroke)).join("");
+    return runStrokes(layout, start).map(stroke => drawStroke(stroke, stroke.isTone ? 'class="tone-mark"' : "")).join("");
   }
   function gridLines(width) {
     return [10, 47, 84, 121].map(y =>
@@ -197,7 +197,7 @@
     const glyphs = run.strokes.map(stroke => drawStroke(stroke)).join("");
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} 131" width="100%" role="img" aria-label="${run.label} 四线三格范字">${gridLines(width)}<g transform="translate(${(width - run.width) / 2} 0)" color="#2a574c" ${strokeGroup} stroke-width="3.5">${glyphs}</g></svg>`;
   }
-  function makeFourToneGrid(forms) {
+  function makeFourToneGrid(forms, interactive=false) {
     if (!Array.isArray(forms) || forms.length !== 4) return "";
     const layouts = forms.map(writingSequence);
     if (layouts.some(run => !run)) return "";
@@ -212,9 +212,10 @@
       const y = Math.floor(i / columns) * 150;
       const glyphs = run.strokes.map(stroke =>
         drawStroke(stroke, stroke.isTone ? 'color="#a63536"' : "")).join("");
-      return `<g transform="translate(${x} ${y})">${gridLines(cellWidth)}<g transform="translate(${(cellWidth - run.width) / 2} 0)" color="#245d91" ${strokeGroup} stroke-width="3.5">${glyphs}</g><text x="${cellWidth / 2}" y="137" fill="#405c52" text-anchor="middle" font-size="10">${names[i]}</text></g>`;
+      const attrs = interactive ? ` role="button" tabindex="0" aria-label="听 ${run.label}" data-mail="tone-hear" data-py="${run.label}"` : "";
+      return `<g transform="translate(${x} ${y})"${attrs}><rect class="tone-cell" width="${cellWidth}" height="148" rx="7" fill="transparent"/>${gridLines(cellWidth)}<g transform="translate(${(cellWidth - run.width) / 2} 0)" color="#245d91" ${strokeGroup} stroke-width="3.5">${glyphs}</g><text x="${cellWidth / 2}" y="137" fill="#405c52" text-anchor="middle" font-size="10">${names[i]}</text></g>`;
     });
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="100%" role="img" aria-label="${layouts.map((run, i) => names[i] + run.label).join("，")}">${cells.join("")}</svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="100%" role="${interactive?"group":"img"}" aria-label="${layouts.map((run, i) => names[i] + run.label).join("，")}">${cells.join("")}</svg>`;
   }
   // Keep the original text selectable and searchable. The drawing supplies
   // the same single-storey letter and red tone mark used on the four-tone card.

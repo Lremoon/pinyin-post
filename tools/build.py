@@ -4,6 +4,7 @@ from collections import Counter
 import base64
 import json
 import re
+from practice import compile_practice
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -42,12 +43,14 @@ def course_data():
 
 def main():
     data = course_data()
+    needed_practice = compile_practice(data)
     template = (ROOT / "src/template.html").read_text(encoding="utf-8")
     for token, name in (
         ("/*__STYLE__*/", "style.css"), ("/*__HAND__*/", "handwriting.js"), ("/*__SCENES__*/", "scenes.js"),
         ("/*__PICTURES__*/", "pictures.js"), ("/*__MOUTH__*/", "mouth.js"), ("/*__AUDIO_PLAYER__*/", "lesson-audio.js"),
         ("/*__FIRST_GAMES__*/", "first-games.js"), ("/*__FIRST_GAMES_CSS__*/", "first-games.css"),
-        ("/*__BLEND__*/", "blend.js"), ("/*__SEND_LETTER__*/", "send-letter.js"),
+        ("/*__BLEND__*/", "blend.js"), ("/*__PRACTICE_CSS__*/", "practice.css"),
+        ("/*__SEND_LETTER__*/", "send-letter.js"),
         ("/*__STORY_WORDS__*/", "story-words.js"), ("/*__STORY_WORDS_CSS__*/", "story-words.css"),
         ("/*__RETELL__*/", "retell.js"),
         ("/*__LETTER__*/", "envelope.js"), ("/*__DESK__*/", "envelope.css"), ("/*__APP__*/", "app.js")
@@ -57,8 +60,13 @@ def main():
         font_path = f"assets/fonts/PinyinPost-{weight}.ttf"
         encoded = base64.b64encode((ROOT / font_path).read_bytes()).decode("ascii")
         template = template.replace(f"../{font_path}", f"data:font/ttf;base64,{encoded}")
-    clips = json.loads((ROOT / "assets/audio/lesson-clips.json").read_text(encoding="utf-8"))
-    needed = {"a1", "a2", "o1", "ba1", "ba4"}
+    reader_bank = json.loads((ROOT / "assets/audio/lesson-clips.json").read_text(encoding="utf-8"))
+    clips = {key: clip for key, clip in reader_bank.items() if key.startswith("word-")}
+    practice = json.loads((ROOT / "assets/audio/practice-clips.json").read_text(encoding="utf-8"))
+    if missing := needed_practice.keys() - practice.keys():
+        raise ValueError(f"Regenerate practice audio for {sorted(missing)}")
+    clips.update({key: practice[key] for key in needed_practice})
+    needed = set()
     for day in data["days"]:
         if day.get("book"):
             for read in [day["read"], *(page[0] for page in day.get("extraPages", []))]:
@@ -67,7 +75,8 @@ def main():
     if needed - clips.keys():
         raise ValueError(f"Missing pronunciation clips: {sorted(needed - clips.keys())}")
     for key, encoded_clip in clips.items():
-        if base64.b64decode(encoded_clip, validate=True)[:3] != b"ID3":
+        raw = base64.b64decode(encoded_clip, validate=True)
+        if len(raw) < 512 or not (raw.startswith(b"ID3") or raw[:2] in (b"\xff\xf3", b"\xff\xfb")):
             raise ValueError(f"Invalid audio data: {key}")
     template = template.replace("__AUDIO_BANK__", json.dumps(clips, ensure_ascii=False).replace("<", "\\u003c"))
     book_titles = {day["book"] for day in data["days"] if day.get("book")}
@@ -94,11 +103,10 @@ def main():
         if sheet not in story_sizes:
             raise ValueError(f"Unknown story sheet: {sheet}")
         sheets.setdefault(sheet, set()).add(int(tile))
-    for key, entry in data["phonics"].items():
-        for index, example in enumerate(entry["examples"]):
-            reference = example["art"]
-            if key == "a" and reference == f"tone-a{index + 1}":
-                continue
+    references = {example["art"] for entry in data["phonics"].values() for example in entry["examples"]}
+    references.update(value[0] for value in data["illustrations"].values())
+    for reference in references:
+        if "/" in reference:
             sheet, tile = reference.split("/")
             sheets.setdefault(sheet, set()).add(int(tile))
     embedded = []
@@ -114,6 +122,9 @@ def main():
         if sheet in story_sizes:
             tile_width, tile_height = story_sizes[sheet]
             dimensions = f' data-tile-width="{tile_width}" data-tile-height="{tile_height}"'
+        if sheet in ("play1", "play2"):
+            # Both square atlases contain 4 × 4 tiles on a 1254 pixel canvas.
+            dimensions = ' data-tile-width="313.5" data-tile-height="313.5"'
         embedded.append(f'<script type="application/octet-stream" id="art-{sheet}" data-rows="{rows}"{dimensions}>{encoded}</script>')
     template = template.replace("__EMBEDDED_PICTURES__", "".join(embedded))
     encoded = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")

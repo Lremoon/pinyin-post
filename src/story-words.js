@@ -32,13 +32,13 @@
         start += syllable.length;
         return `<span class="story-syllable" style="--syllable-index:${index}">${escape(original)}</span>`;
       }).join("");
-      const button = `<button type="button" class="story-word" data-pronunciation="${escape(key)}" data-hanzi="${escape(translation)}" aria-label="${escape(word)}，${escape(translation)}">${segments}</button>`;
+      const button = `<button type="button" class="story-word" data-pronunciation="${escape(key)}" data-hanzi="${escape(translation)}" aria-label="${escape(word)}">${segments}</button>`;
       fragments.push(escape(read.slice(last, match.index)), `<span class="story-word-unit">${button}${escape(punctuation)}</span>`);
       last = match.index + match[0].length;
     }
     fragments.push(escape(read.slice(last)));
     const interactive = offset === hanzi.length && offset > 0;
-    return `<p class="pin" lang="zh-Latn-pinyin">${interactive ? fragments.join("") : escape(read)}</p><p class="story-hanzi" lang="zh-Hans">${escape(meaning)}</p>` +
+    return `<p class="pin" lang="zh-Latn-pinyin">${interactive ? fragments.join("") : escape(read)}</p><details class="story-translation"><summary>汉字</summary><p class="story-hanzi" lang="zh-Hans">${escape(meaning)}</p></details>` +
       (interactive ? `<small class="story-word-hint" role="status">${instruction}</small>` : "");
   };
 
@@ -53,7 +53,7 @@
     }
     if (playWord) {
       button.dataset.step = "whole";
-      hint.textContent = `跟读「${button.dataset.hanzi}」`;
+      hint.textContent = `♪　${button.textContent}`;
       try {
         await window.playLessonClip("word-" + button.dataset.pronunciation);
       } catch {

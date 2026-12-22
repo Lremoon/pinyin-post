@@ -12,7 +12,8 @@ function fourTones(base) {
   if (vowel < 0) return [];
   return accent.map(mark => chars.map((ch,i) => i === vowel ? (ch + mark).normalize("NFC") : ch).join(""));
 }
-const labels = {cover:"封面",scene:"看图",mouth:"口形",stroke:"笔顺",tones:"四声",examples:"看图读音",reading:"指读",question:"说一说",match:"看口形，找字母",group:"一起复习",blend:"推卡拼音",send:"我来寄信",pictureQuiz:"看图选一选"};
+const labels = {cover:"封面",scene:"看图",mouth:"口形",stroke:"笔顺",tones:"换声调",examples:"看图读音",reading:"指读",warm:"热身",flip:"翻一翻",whole:"整张读",listen:"听音选卡",pictures:"读音找图",challenge:"听问选答",match:"看口形，找字母",group:"一起复习",blend:"换卡拼读",send:"我来寄信",pictureQuiz:"看图选一选"};
+const bookIcon = '<svg aria-hidden="true" viewBox="0 0 110 85" stroke="#285d45" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M55 19Q35 6 8 12v57q25-7 47 5 22-12 47-5V12Q75 6 55 19v55" fill="#fffdf5"/><path d="M19 29q12-3 25 3m-25 11q12-3 25 3m22-14q13-6 25-3M66 46q13-6 25-3"/></svg>';
 const drawing = `<svg viewBox="0 0 800 430" preserveAspectRatio="none" aria-hidden="true" class="mail-fold"><path d="M0 3 378 249Q400 264 422 249L800 3" fill="#f7cf71" stroke="#bf8c34" stroke-width="2.4"/><path d="m0 430 254-185m546 185L546 245" fill="none" stroke="#d4a348" stroke-width="2"/></svg>`;
 const stamp = `<span class="postage" aria-hidden="true"><svg viewBox="0 0 60 60"><path fill="#d9e9d8" d="M3 3h54v54H3z"/><path d="M10 43q6-19 17-11l18-15-4 12 9-5q-9 21-28 16l-9 6z" fill="#286247"/><path d="m31 29 4-18 6 11" fill="#588969"/><circle cx="42" cy="22" r="1.5" fill="#ffefcb"/><circle cx="15" cy="15" r="5" fill="#e09946"/></svg></span>`;
 function control(action,text,extra="") {
@@ -34,19 +35,68 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete, o
   let enlarged = null;
   let match = lesson.day === 4 ? window.newMouthMatch(keys.length) : null;
   let activeSteps = [];
+  const practiceKinds = ["warm","blend","flip","listen","pictures","challenge"];
+  const memory = {};
+  const paired = !review && keys.length>1;
+  const mainKey = keys[0];
+  const letters = ["a","o","e","i","u","ü"];
+  let toneBase = Object.keys(lesson.toneRows || {})[0];
+
+  // A second target is a whole syllable. Both cards share one set of activities.
   function deck() {
-    if (reading) return ["cover", ...pages.map(() => "reading"), "question", "stroke"];
-    if (review) return ["cover", "group", ...(lesson.day === 4 ? ["match"] : []), "stroke","reading","question"];
-    if (application) {
-      const steps = ["cover","reading"];
-      if (lesson.day === 5) steps.push("pictureQuiz");
-      if (lesson.day === 28) steps.push("send");
-      return [...steps,"stroke","question"];
-    }
-    const steps = ["cover","scene","mouth"];
-    if ([1,2].includes(lesson.day)) steps.push("pictureQuiz");
-    if (lesson.day === 15) steps.push("blend");
-    return [...steps,"stroke","tones","examples"];
+    const steps = ["cover"];
+    if (reading) return [...steps, ...pages.map(() => "reading"), "challenge", "stroke"];
+    if (lesson.warm) steps.push("warm");
+    if (review) steps.push("group");
+    if (lesson.day===4) steps.push("match");
+    if (!review && !application) steps.push("scene","mouth");
+    if (lesson.flips) steps.push("flip");
+    else if (paired) steps.push("whole");
+    if (lesson.blends) steps.push("blend");
+    if ([1,2,5].includes(lesson.day)) steps.push("pictureQuiz");
+    if (!review && !application && (lesson.toneRows || letters.includes(mainKey) ||
+        keys.some(key => phonics[key].examples.length===4))) steps.push("tones");
+    if (!review && !application) steps.push("examples");
+    if (lesson.listen) steps.push("listen");
+    steps.push("stroke","reading");
+    if (lesson.pictures) steps.push("pictures");
+    if (lesson.challenge) steps.push("challenge");
+    if (lesson.day===28) steps.push("send");
+    return steps;
+  }
+  function play(id) {
+    window.playLessonClip(id).catch(()=>{});
+  }
+  function examplesFor(key) {
+    if (lesson.toneRows) return lesson.pictures.map(py=>{
+      const [art,caption] = options.illustrations[py];
+      return {py,art,caption,hz:""};
+    });
+    return phonics[key]?.examples || [];
+  }
+  function tonesFor(key) {
+    if (toneBase) return lesson.toneRows[toneBase];
+    if (letters.includes(key)) return fourTones(key);
+    return phonics[key].examples.map(item=>item.py);
+  }
+  function toneCard(key) {
+    const tabs = toneBase ? `<div class="tone-tabs">${Object.keys(lesson.toneRows).map(base =>
+      `<button type="button" data-mail="tone-base" data-base="${base}" aria-pressed="${toneBase===base}">${coverGlyph(base)}</button>`).join("")}</div>` : "";
+    const forms = tonesFor(key);
+    const grid = forms.length === 4 ? window.makeFourToneGrid(forms,true) :
+      forms.map(py=>`<button type="button" class="tone-single" data-mail="tone-hear" data-py="${safe(py)}">${coverGlyph(py)}</button>`).join("");
+    return `${tabs}<div class="tone-grid">${grid}</div>`;
+  }
+  function wholeCard() {
+    const key = keys[1];
+    const syllable = lesson.listen?.find(py=>bare(py)===key) || phonics[key].examples[0].py;
+    const art = options.illustrations[syllable];
+    return `<div class="whole-row">
+      <span class="whole-key">${coverGlyph(key)}</span>
+      <span class="flow-arrow">${window.practiceIcons.arrow}</span>
+      <button type="button" class="whole-key" data-mail="tone-hear" data-py="${safe(syllable)}">${coverGlyph(syllable)}</button>
+      ${art?`<span class="small-meaning">${window.coursePicture(...art)}</span>`:""}</div>
+      <button type="button" class="practice-icon practice-speak" data-mail="tone-hear" data-py="${safe(syllable)}" aria-label="听 ${safe(syllable)}">${window.practiceIcons.speaker}</button>`;
   }
   function groupArt() {
     return keys.map(k=>`<span class="group-letter">${coverGlyph(k)}</span>`).join("");
@@ -55,10 +105,11 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete, o
     const key = keys[selected], normalized = bare(key);
     const entry = phonics[key] || phonics[normalized] || {};
     if (kind === "pictureQuiz") return '<div class="picture-quiz-slot"></div>';
-    if (kind === "blend") return '<div class="blend-game"></div>';
+    if (practiceKinds.includes(kind)) return '<div class="practice-slot"></div>';
+    if (kind === "whole") return wholeCard();
     if (kind === "send") return '<div class="send-letter-game"></div>';
     if (kind === "cover") {
-      const ink = reading ? `${options.bookArt ? window.coursePicture(options.bookArt,lesson.book) : ""}<span>${safe(lesson.book)}</span>` : keys.length > 1 ? groupArt() : coverGlyph(key);
+      const ink = reading ? `${options.bookArt ? window.coursePicture(options.bookArt,lesson.book) : bookIcon}<span>${safe(lesson.book)}</span>` : keys.length > 1 ? groupArt() : coverGlyph(key);
       return `${drawing}${stamp}<span class="mail-seal ${reading?"book-seal":keys.length>1?"many-letters":""}">${ink}</span><span class="open-tag">${closed ? "再打开一次" : "打开信封"}</span>`;
     }
     if (kind === "group") return `<div class="group-row" aria-label="今天的复习卡">${keys.map((k,i)=>`<button class="group-card" data-mail="hear" data-index="${i}" aria-pressed="${i===selected}">${coverGlyph(k)}</button>`).join("")}</div><div class="group-mouth">${window.mouthDiagram(normalized,{child:true})}</div>`;
@@ -76,13 +127,9 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete, o
       return `<div class="mouth-slot">${window.mouthDiagram(normalized,{child:true})}</div>${media ? control("video","▷　看真人示范","on-paper") : ""}`;
     }
     if (kind === "stroke") return '<div class="stroke-player"></div>';
-    if (kind === "tones") {
-      const vowelGrid = ["a","o","e","i","u","ü"].includes(normalized);
-      const tones = fourTones(vowelGrid ? normalized : entry.base);
-      return `<div class="tone-grid">${window.makeFourToneGrid(tones)}</div>`;
-    }
+    if (kind === "tones") return toneCard(key);
     if (kind === "examples") {
-      const examples = entry.examples || [];
+      const examples = examplesFor(key);
       if (enlarged !== null) {
         const item=examples[enlarged];
         return `<div class="example-focus"><div class="focus-picture">${window.coursePicture(item.art,item.caption)}</div>
@@ -94,42 +141,59 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete, o
     }
     if (kind === "reading") {
       if (!reading) return `<div class="read-letter"><small>读一读</small><p lang="zh-Latn-pinyin">${window.markToneLists(safe(lesson.read))}</p></div>`;
-      const n = page-1;
+      const n = page-activeSteps.indexOf("reading");
       const number = lesson.page+n;
       const [read,meaning] = pages[n];
       return `<div class="story-spread"><div class="story-words"><small>${safe(lesson.book)} · 第 ${number} 页</small>${window.storyWordText(read,meaning)}</div>${window.storyIllustration(options.storyArt[number-1],meaning)}</div>`;
     }
-    return `<div class="read-letter"><p>${safe(lesson.question)}</p></div>`;
+    throw new Error("Unknown lesson card: " + kind);
   }
-  function render() {
+  function render(enter=false) {
     window.stopLessonClip?.();
     activeSteps=deck();
     const kind=activeSteps[page];
+    const passive = ["scene","mouth"].includes(kind) || (kind==="reading" && !reading);
+    options.onPage?.(page);
     host.innerHTML = `<section class="mail-class ${page ? "letter-open":"letter-shut"}" aria-label="信封课堂">
       <div class="desk-head"><div><span class="lesson-kicker">第 ${Math.ceil(lesson.day/7)} 周　/　第 ${lesson.day} 课</span><h1>${safe(lesson.title)}</h1></div>
       <div class="desk-tools"><a class="mail-control" href="#weeks/${Math.ceil(lesson.day/7)}">课程表</a>${control("full","⛶　全屏")}</div></div>
       <div class="mail-center">
-        ${keys.length>1 && page>0 && !review && kind!=="stroke" ? `<div class="review-keys" aria-label="选择拼音卡">${keys.map((k,i)=>`<button data-mail="select" data-index="${i}" aria-pressed="${i===selected}">${coverGlyph(k)}</button>`).join("")}</div>` : ""}
-        <div class="mail-holder">${page ? `<article class="letter-page"${kind==="stroke" ? "" : ' data-mail="next"'} aria-label="${labels[kind]}">
+        ${paired && ["scene","mouth","tones","examples"].includes(kind) ? `<div class="review-keys" aria-label="选择拼音卡">${keys.map((k,i)=>`<button data-mail="select" data-index="${i}" aria-pressed="${i===selected}">${coverGlyph(k)}</button>`).join("")}</div>` : ""}
+        <div class="mail-holder">${page ? `<article class="letter-page"${passive ? ' data-mail="next"' : ""} aria-label="${labels[kind]}">
           <div class="paper-corner">${labels[kind]}</div><div class="paper-content ${kind}">${face(kind)}</div></article>` :
           `<button class="big-envelope" data-mail="next" aria-label="${closed?"再次打开信封":"打开信封"}">${face("cover")}</button>`}</div>
         <div class="mail-footer" aria-live="polite">${closed?`<strong>✓　今天学完了</strong>${lesson.day<112?`<a class="mail-control" href="#lesson/${lesson.day+1}">下一课</a>`:""}`:
         enlarged !== null ? `${control("overview","返回图卡")}${control("next-picture","看下一幅　›","main-control")}` :
-        page ? `${control("prev","‹　上一步")}<span>${page} / ${activeSteps.length-1}　${labels[kind]}</span>${control("next",page===activeSteps.length-1 && (review || selected===keys.length-1)?"收起信封":"下一张　›","main-control")}` :
+        page ? `${control("prev","‹　上一步")}<span>${page} / ${activeSteps.length-1}　${labels[kind]}</span>${control("next",page===activeSteps.length-1?"✓　收信":"下一张　›","main-control")}` :
         ""}</div>
       </div></section>`;
     host.querySelector('[data-mail="full"]').textContent = document.fullscreenElement || host.classList.contains("screen-mode") ? "⛶　退出全屏":"⛶　全屏";
-    if (kind === "blend") window.mountBlend(host.querySelector(".blend-game"), phonics.b.examples);
-    if (kind === "send") window.mountSendLetter(host.querySelector(".send-letter-game"));
-    if (kind === "pictureQuiz") window.mountPictureQuiz(host.querySelector(".picture-quiz-slot"), lesson);
+    if (practiceKinds.includes(kind)) {
+      window.mountPractice(host.querySelector(".practice-slot"), lesson, kind, options.illustrations, memory, enter);
+    }
+    if (enter) {
+      const cue={reading:reading?"story":"read",tones:"tone",stroke:"mark",mouth:"mouth",match:"match",examples:"tone"}[kind];
+      if (cue) play("cue-"+cue);
+      if (kind==="whole") play("py-"+host.querySelector("[data-py]").dataset.py);
+      if (kind==="scene" && letters.includes(keys[selected])) play("py-"+keys[selected]);
+    }
+    if (kind === "send") window.mountSendLetter(host.querySelector(".send-letter-game"), enter);
+    if (kind === "pictureQuiz") {
+      window.mountPictureQuiz(host.querySelector(".picture-quiz-slot"), lesson);
+      if (enter) host.querySelector("[data-picture-play]").click();
+    }
     if (kind === "stroke") {
       const initial = lesson.envelopeTargets && selected > 0 ? keys[selected] : writingKeys[0];
       window.mountStrokePlayer(host.querySelector(".stroke-player"), writingKeys, initial);
     }
-    if(enlarged!==null && phonics[keys[selected]].examples.length===1)host.querySelector('[data-mail="next-picture"]').hidden=true;
+    if (enlarged!==null) {
+      const cards=examplesFor(keys[selected]);
+      if (cards.length===1) host.querySelector('[data-mail="next-picture"]').hidden=true;
+      play("py-"+cards[enlarged].py);
+    }
   }
   function turnPicture(offset) {
-    const count=phonics[keys[selected]].examples.length;
+    const count=examplesFor(keys[selected]).length;
     enlarged=(enlarged+offset+count)%count;render();
   }
   function backToCards() {
@@ -140,17 +204,18 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete, o
     if (closing) return;
     if (enlarged!==null) {backToCards();return;}
     if (page < activeSteps.length-1) {
-      page++;closed=false;render();
-    } else if (!review && selected+1<keys.length) {
-      selected++;page=1;render();
+      page++;closed=false;render(true);
     } else {
       closing=true;
+      window.stopLessonClip();
       const shell=host.querySelector(".mail-holder");
       shell.insertAdjacentHTML("afterbegin",`<div class="closing-envelope" aria-hidden="true">${drawing}${stamp}</div>`);
       shell.classList.add("folding");
       setTimeout(()=>{
         if (!shell.isConnected) return;
         if (match) match=window.newMouthMatch(keys.length,match);
+        for (const kind of practiceKinds) delete memory[kind];
+        toneBase=Object.keys(lesson.toneRows || {})[0];
         page=0;selected=0;round=0;closing=false;closed=true;complete();render();
       },window.matchMedia("(prefers-reduced-motion: reduce)").matches?10:850);
     }
@@ -158,13 +223,12 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete, o
   host.onclick=async e => {
     const b=e.target.closest("[data-mail]");if(!b || closing || e.target.closest("a,summary,video"))return;
     if(e.target.closest(".story-illustration"))return;
-    if(b.matches("article") && (["group","match","pictureQuiz","blend","send"].includes(activeSteps[page]) || (reading && activeSteps[page]==="reading")))return;
     switch(b.dataset.mail) {
     case "enlarge": enlarged=Number(b.dataset.index);render();host.querySelector('[data-mail="overview"]').focus({preventScroll:true});break;
     case "overview": backToCards();break;
     case "next-picture": turnPicture(1);host.querySelector('[data-mail="next-picture"]').focus({preventScroll:true});break;
     case "next": next();host.focus({preventScroll:true});break;
-    case "prev": if(page>0){page--;render();}break;
+    case "prev": if(page>0){page--;render(true);}break;
     case "video": {
       const media=window.mouthMedia?.(bare(keys[selected]));
       if (!media) break;
@@ -186,7 +250,18 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete, o
       }
       else { b.classList.add("try-again");host.querySelector(".match-status").textContent="再看看嘴形"; }
       break;
-    case "hear": selected=Number(b.dataset.index);render();break;
+    case "tone-base": toneBase=b.dataset.base;render();host.querySelector('[data-base="'+toneBase+'"]').focus({preventScroll:true});break;
+    case "tone-hear":
+      for (const el of host.querySelectorAll('[data-mail="tone-hear"]')) el.classList.toggle("sounding",el===b);
+      play("py-"+b.dataset.py);break;
+    case "hear": {
+      selected=Number(b.dataset.index);
+      render();
+      const key=keys[selected];
+      const sample=letters.includes(key)?key:phonics[key].examples[0].py;
+      if (letters.includes(key) || bare(sample)===key) play("py-"+sample);
+      break;
+    }
     case "select":
       enlarged=null;
       selected=Number(b.dataset.index);
@@ -202,6 +277,11 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete, o
     }
   };
   host.onkeydown=e=>{
+    if (e.target.matches('g[data-mail="tone-hear"]') && ["Enter"," "].includes(e.key)) {
+      e.preventDefault();
+      e.target.dispatchEvent(new MouseEvent("click",{bubbles:true}));
+      return;
+    }
     if(enlarged!==null && ["Escape","ArrowRight","ArrowLeft"].includes(e.key)){
       e.preventDefault();
       if(e.key==="Escape")backToCards();
@@ -212,7 +292,7 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete, o
     if(e.key==="ArrowRight" || e.key==="ArrowLeft"){
       e.preventDefault();if(closing)return;
       if(e.key==="ArrowRight")next();
-      else if(page>0){page--;render();}
+      else if(page>0){page--;render(true);}
       host.focus({preventScroll:true});
     }
   };
@@ -220,6 +300,7 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete, o
   host.tabIndex=-1;
   const startPage = deck().indexOf(options.startAt);
   if (startPage >= 0) page=startPage;
+  else if (Number.isInteger(options.resume) && options.resume>0 && options.resume<deck().length) page=options.resume;
   render();
 };
 })();

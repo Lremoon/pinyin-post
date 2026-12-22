@@ -1,18 +1,19 @@
 # 拼音邮局
 
-给 5 岁孩子和家长的 16 周家庭汉语拼音课程。每周 7 课，共 112 课。按孩子能听懂熟悉的普通话、从拼音零起点开始设计。一天约 12–15 分钟，也可以拆成两次。孩子能独立读出一页新拼音，再用动作或自己的话表示读懂了什么，就是本课程想看到的进步。
+给 5～6 岁孩子和家长的家庭拼音课，共 16 周、112 课。每次约 15～20 分钟，可以分两次。读完一页陌生的拼音，能拿对物品、做出动作或讲出发生了什么，就能看到孩子把读音和意思连起来了。
 
 ## 今天怎样开始
 
-孩子可以在第 1、2、5 课的信封里听示范、点嘴形或声调图，第 4 课重玩时会重新排列口形题和字母卡。第 15 课可以把 `b` 推到 `ā` 旁边，再换 `à` 自己拼读。第 28 课请准备一支笔和一块布，让孩子选好物品，寄一封拼音信给大人。
+- 刚开始学，从[第 1 课](https://lremoon.github.io/pinyin-post/#lesson/1/cover)打开信封。读过六个单韵母，可从[第 15 课](https://lremoon.github.io/pinyin-post/#lesson/15/cover)接上。u 和 ü 还容易混时，先试[第 13 课听辨](https://lremoon.github.io/pinyin-post/#lesson/13/listen)。
+- 把一支笔和一块布放在手边。[第 15 课的换卡页](https://lremoon.github.io/pinyin-post/#lesson/15/blend)固定 b，让孩子自己点 ā、ō、ǐ、ù，也可以先把 b 拖到卡片上。拼完再点喇叭，听发音、看图。盖住图，读 bǐ 拿笔，读 bù 拿布。能自己换韵母就可以收工。
+- 想多玩，在听音页点右下角的回转箭头，换成同一声调的 bǎ、bǒ、bǐ、bǔ。下一课热身会抽一题。同课的 ba、bo、bi、bu 还能各自换声调。第 16～18 课按同样的方法练 p、m、f，me 在「什么」里听轻声，fo 选常用的 fó。
+- 第 53～55 课用翻卡重学 yi、wu、yu。试试[第 55 课](https://lremoon.github.io/pinyin-post/#lesson/55/flip)，点左边听 ǘ，点问号翻开 yú，再按喇叭比较两次。翻到下一组听 ǚ 和 yǔ。第 56 课读 yǔyī，帮小熊找雨衣。
 
-小书里的拼音词可以点两次。第一次看音节，第二次听整个词。词音与上述练习用的五个示范音来自本地普通话语音合成，按指定音节和声调制作并打包在网页里。整页朗读使用设备的普通话语音。小书架里《猫的帽子》的最后一页还有「排图讲故事」，孩子可以把三张画按故事顺序点出来，讲给家人听。
+孩子可按问号重听玩法，按喇叭听示范或问题。绿色圆箭头进入下一题，信封下方可以直接换活动。不会录音，也不自动判断口头发音。大人可在信封下方查看目标、讲法、小游戏和遇到困难时的提示，或直接点进某一张卡。课堂和教案里的笔顺每点一次写一笔，停住等孩子跟写。
 
-打开[公网第一课](https://lremoon.github.io/pinyin-post/#lesson/1)，或直接用浏览器打开项目根目录的 `index.html`。电脑上点「全屏」，把屏幕中央的信封交给孩子点。第一课依次看女孩唱歌、口形、分色笔顺、四声和“啊”的四个小场景。最后点一下，信纸收起。信封里的「笔顺」和家长教案的「写一写」都可以点四线格或「下一笔」。每点一次，笔迹沿着书写方向用两秒写完一笔，停住等下一次点击。书写中连点不会跳过当前笔画。点「从头再写」可重看。第 4 课可以分别选 a、o、e 看笔顺，再在下方练习区仿写。每个范字的手写笔迹单独保留。
+小书先显示拼音。点一次词看音节，再点听整词。汉字和插图都可读完再开。听完问题，孩子自己选拼音答案。第 91、98、105、112 课初读时信封不显示内容插画。小书架共 12 本、31 页，见[插画说明](docs/story-illustrations.md)。最后可以讲讲《猫的帽子》，把三幅图按顺序排好。
 
-往下滚动可看家长教案、当课游戏、描写板和打印按钮。「课程表」可任意选日。「小书架」收录 8 本三页故事、3 篇单页初读和 1 本四页初读小书。家长打印手册见 `docs/pinyin-handbook.pdf`，共 114 页。[口诀与四声例字来源](docs/teaching-sources.md)收录了出版社样页和课堂工作纸。口形示意与成套原版的入口位于网页的家长手册。
-
-故事页把大号拼音和汉字一起显示。点「看插图」才展开当页的画，翻页后先从正文读起。每个词按读本用法书写，例如 `màozi` 和 `chuījìn` 都连写。12 本小书的 31 幅内页插画为课程生成，见[插画提示词](docs/story-illustrations.md)。
+[家长打印手册](docs/pinyin-handbook.pdf)共 114 页，包含用法、周目录和逐课教案。[前 84 课剪贴字卡](docs/pinyin-cards.pdf)每课一张 A4 纸，页码与课号相同。也可在教案上方点「打印字卡」单独印当天的卡。沿虚线剪开，先打乱再读。第 53～55 课把对应的卡片背靠背贴好再翻。查看[人教社修订说明](https://www.pep.com.cn/bks/xxyw/jzjd/202505/W020250531415592673618.pdf#page=5)和[本课的顺序、口诀与例字依据](docs/teaching-sources.md)。教材的 14 组拼音内容安排在前 12 周，课时、示例和家庭活动由本课程编排。
 
 ## 用 Mac 当家庭服务器
 
@@ -24,15 +25,18 @@ python3 tools/serve.py --lan
 
 Mac 浏览器打开 `http://localhost:8000`。手机或平板连同一个 Wi-Fi，打开终端显示的家庭地址。如果设备无法解析 Mac 名称，可在 Mac 的网络设置中查看当前 Wi-Fi 的 IPv4 地址，然后访问 `http://该地址:8000`。若端口已在使用，添加 `--port 8001`。按 Control-C 结束服务。只在本机使用时可省略 `--lan`，也可直接双击网页。
 
-上课记录随当前浏览器和网址保存。在「家长手册 → 在电脑上接着学」导出、导入进度，可在手机、Mac 和不同网址间接力。文件里的进度和实际描写笔迹互相独立；笔迹仅在当前页面会话中保留。
+点「来上课」回到上次的卡片。题目会重新排，描写笔迹只在本次页面里保留。在「家长手册 → 在电脑上接着学」导入、导出进度，能在手机、Mac 和不同网址间接着学。也可以直接双击仓库根目录的 `index.html` 离线使用。
+
+首次升级保留原浏览器的 v1 记录。旧第 11～18 课和 43～56 课的观察归入手册里的旧版记录，新版不自动勾选这些课。上次停在旧第 11～18 课的家庭，从「来上课」进入新版第 15 课。旧 43～49 课回到第 43 课，旧 50～56 课回到第 47 课。其余课保留原进度。
 
 ## 课程进度
 
 | 周 | 孩子接触什么 | 在生活里怎么用 |
 | --- | --- | --- |
-| 1–2 | a、o、e、i、u、ü，四声，y、w，yi、wu、yu | 听声摆口形，拿卡读出“雨衣” |
+| 1–2 | a、o、e、i、u、ü 和四声 | 听音选卡，对照口形区分 u、ü |
 | 3–4 | b、p、m、f，d、t、n、l，两拼与轻声 | 叫家人名字，读懂两封取物信 |
-| 5–8 | g、k、h，j、q、x，平舌、翘舌，三拼和整体认读 | 给花环选挂法，按“四只狮子”摆座位 |
+| 5–6 | g、k、h，j、q、x，三拼和 ü 的拼写 | 读 guā、huā，比较 nǚ 和 jú |
+| 7–8 | z、c、s，zh、ch、sh、r，最后 y、w 和 yi、wu、yu | 按“四只狮子”摆座位，读出雨衣 |
 | 9–12 | 复韵母、特殊韵母 er、前后鼻韵母、标调 | 读懂开灯和影子动的两幕小戏 |
 | 13–16 | 连词成句、跨页找线索、预测、复述、独读 | 读完整故事，回到原文说明理由，再换实体书 |
 
@@ -42,6 +46,7 @@ Mac 浏览器打开 `http://localhost:8000`。手机或平板连同一个 Wi-Fi�
 
 - `data/days-*.json` 保存逐课内容，按每 28 天一份组织。修改教案和拼音小书优先编辑这些文件。
 - `data/course.json` 保存 16 周的主题、目标、资料原文链接，以及每份资料怎样影响教学设计。
+- `data/practice.json` 配置拼卡、听辨、选图、翻卡和语音提示。`tools/practice.py` 校验教材顺序并组装练习，`src/blend.js` 和 `src/practice.css` 负责儿童操作和显示。
 - `src/app.js`、`src/style.css`、`src/template.html` 分别负责互动、排版、页面骨架。
 - `src/envelope.js` 和 `src/envelope.css` 定义信封翻页、复习和收信动画。
 - `src/handwriting.js` 定义小写拼音、四线三格和笔顺动画。`src/scenes.js` 和 `src/mouth.js` 保存情境插画与口形图。
@@ -58,19 +63,37 @@ git diff
 
 构建只用 Python 标准库，同时检查 112 天是否连续、每课字段、选择题答案和最后一本读本的页数。浏览器刷新即可查看修改。提交时一并保存修改的源文件和重新生成的网页。
 
+### 录音与练习检查
+
+音节和部分词语使用 [Audio-CMN](https://github.com/hugolpz/audio-cmn/tree/3b48e380c5eb5d23c1d3d815d52c182a812c81c8) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), 2015), Chen Wang, Yue Tan, Nicolas Vion, Hugo Pierre Lopez。录音来自 `64k/syllabs` 和 `64k/hsk`，原始 MP3 未改动，以 Base64 收入 `assets/audio/practice-clips.json` 和网页。操作提示与口头问题用 [MeloTTS](https://github.com/myshell-ai/MeloTTS) 的中文模型经 [sherpa-onnx](https://k2-fsa.github.io/sherpa/onnx/tts/pretrained_models/vits.html) 离线合成。小书点词沿用原来按词制作的合成语音。整页朗读需设备提供普通话语音，真人口形视频需要联网。
+
+改动发音素材或口头问题时，先准备 Audio-CMN 和解压的 [vits-melo-tts-zh_en](https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-melo-tts-zh_en.tar.bz2)，在安装了 `numpy`、`soundfile` 和 `sherpa-onnx` 的环境重建。可选 `--asr` 指向解压的 `sherpa-onnx-paraformer-zh-small-2024-03-09`，需另装 `pypinyin`。这个参数只在制作时筛查提示语是否漏音或混音，不处理孩子的声音。
+
+```sh
+python3 tools/make_practice_audio.py /path/to/audio-cmn /path/to/vits-melo-tts-zh_en
+python3 tools/build.py
+python3 tools/check_practice.py
+python3 tools/check_stroke_playback.py
+```
+
+浏览器检查依赖 Playwright 和 Chromium，笔顺测试还需 Pillow。可加 `--browser "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"` 指定本机 Chrome。安装了 Playwright WebKit 时，可另跑 `python3 tools/check_practice.py --webkit`。检查包括旧版记录、听音重播、选错重试、拼读结果、初读遮盖及手机和电脑布局。
+
 ### 逐课字段
 
 `goal` 是当天可观察的目标，`review / teach / game / write` 是家长可直接使用的指引。`trace` 是四线格范字。一课有多个要写的范字时，用 `writeModels` 按教学顺序列出，两个书写入口和打印教案都会读取。`read / meaning` 是拼音和对应意思，`spoken` 用于指定普通话语音朗读的汉字（空值表示家长示范，读本使用完整中文正文）。`question / answer` 是读后问题与可接受的回答。`pick / choices / correct` 定义选卡游戏，答案索引从 0 开始。`check / help` 分别是独立尝试与遇到困难时的提示。
 
+`challenge` 保存口头问题、正确拼音和干扰项，展示时打乱顺序。`transfer` 是同声调的选练，`join` 用短横线标出拼读前的各部分，`flip` 保存同音的两种写法。
+
 第 85 天起，`book` 和 `page` 把日课串成故事。第 112 天的 `extraPages` 按顺序存放独读小书的后续三页。课堂有意把教学卡拆出的音与读本正常的连写形式区分开。带调正文使用 Unicode，将数据保存为 UTF-8。
 
-### 重新生成整本 PDF（可选）
+### 重新生成手册和字卡（可选）
 
 上课和运行网页只用上面的成品。若要重新制作打印手册，准备 Node.js、支持简体中文和拼音的字体，以及安装 PyMuPDF 和 FontTools 的 Python 环境：
 
 ```sh
 python3 tools/make_handbook.py --output docs/pinyin-handbook.pdf
+python3 tools/make_cards.py
 ```
 
-脚本优先查找 Noto Sans CJK 或 macOS 系统中文字体，也可用 `--regular` 和 `--bold` 指定字体路径。PDF 的前两页是家长使用指南和周目录，此后第 N 天在 PDF 第 N+2 页。
+字卡脚本用 Playwright 和 PyMuPDF 逐课导出网页版的打印布局，需要先生成网页。可用 `--browser` 指定 Chrome。手册脚本优先查找 Noto Sans CJK 或 macOS 系统中文字体，也可用 `--regular` 和 `--bold` 指定字体路径。PDF 的前两页是家长使用指南和周目录，此后第 N 天在 PDF 第 N+2 页。
 

@@ -493,25 +493,19 @@
   },
   "r": {
     "chant": "翘舌音 r",
-    "base": "ren",
+    "base": "re",
     "examples": [
       {
-        "py": "rén",
-        "hz": "人",
-        "caption": "门口有一个人。",
-        "art": "set3/4"
+        "py": "rè",
+        "hz": "热",
+        "caption": "杯子里的水很热。",
+        "art": "play2/2"
       },
       {
-        "py": "rěn",
-        "hz": "忍",
-        "caption": "忍住笑。",
-        "art": "set3/5"
-      },
-      {
-        "py": "rèn",
-        "hz": "认",
-        "caption": "认出小熊的脚印。",
-        "art": "set3/6"
+        "py": "rù",
+        "hz": "入",
+        "caption": "走进家门。",
+        "art": "play2/3"
       }
     ]
   },
@@ -541,60 +535,48 @@
   },
   "c": {
     "chant": "平舌音 c",
-    "base": "cai",
+    "base": "ca",
     "examples": [
       {
-        "py": "cāi",
-        "hz": "猜",
-        "caption": "猜猜礼物是什么。",
-        "art": "set3/10"
+        "py": "cā",
+        "hz": "擦",
+        "caption": "把窗户擦干净。",
+        "art": "wipe"
       },
       {
-        "py": "cái",
-        "hz": "才",
-        "caption": "小熊刚才来了。",
-        "art": "set3/11"
-      },
-      {
-        "py": "cǎi",
-        "hz": "采",
-        "caption": "采一朵蘑菇。",
-        "art": "set3/12"
-      },
-      {
-        "py": "cài",
-        "hz": "菜",
-        "caption": "菜园里有青菜。",
-        "art": "set3/13"
+        "py": "cù",
+        "hz": "醋",
+        "caption": "蘸一点醋。",
+        "art": "play2/0"
       }
     ]
   },
   "s": {
     "chant": "平舌音 s",
-    "base": "san",
+    "base": "sa",
     "examples": [
       {
-        "py": "sān",
-        "hz": "三",
-        "caption": "数到三。",
-        "art": "set3/14"
+        "py": "sǎ",
+        "hz": "撒",
+        "caption": "把米撒给小鸡。",
+        "art": "scatter"
       },
       {
-        "py": "sǎn",
-        "hz": "伞",
-        "caption": "撑开一把伞。",
-        "art": "set3/15"
+        "py": "sè",
+        "hz": "色",
+        "caption": "好多种颜色。",
+        "art": "play2/1"
       },
       {
-        "py": "sàn",
-        "hz": "散",
-        "caption": "去公园散步。",
-        "art": "set3/16"
+        "py": "sù",
+        "hz": "速",
+        "caption": "消防车快速开过。",
+        "art": "play2/11"
       }
     ]
   },
   "y": {
-    "chant": "声母 y",
+    "chant": "y",
     "base": "yi",
     "examples": [
       {
@@ -624,7 +606,7 @@
     ]
   },
   "w": {
-    "chant": "声母 w",
+    "chant": "w",
     "base": "wu",
     "examples": [
       {
@@ -736,96 +718,96 @@
   },
   "i": {
     "chant": "牙齿对齐 i i i",
-    "base": "yi",
+    "base": "i",
     "examples": [
       {
-        "py": "yī",
-        "hz": "衣",
+        "py": "ī",
+        "hz": "",
         "caption": "衣服挂起来。",
         "art": "set3/17"
       },
       {
-        "py": "yí",
-        "hz": "姨",
+        "py": "í",
+        "hz": "",
         "caption": "阿姨来做客。",
         "art": "set3/18"
       },
       {
-        "py": "yǐ",
-        "hz": "椅",
+        "py": "ǐ",
+        "hz": "",
         "caption": "坐在小椅子上。",
         "art": "set3/19"
       },
       {
-        "py": "yì",
-        "hz": "翼",
+        "py": "ì",
+        "hz": "",
         "caption": "小鸟张开双翼。",
         "art": "set3/20"
       }
     ],
-    "note": "i 自己给字注音时，音节写成 yi。例字上的声调可以和大卡对着找。"
+    "note": "图上只标正在练的韵母和声调。用熟悉的字听声音，完整音节的写法留到第八周。"
   },
   "u": {
     "chant": "嘴巴突出 u u u",
-    "base": "wu",
+    "base": "u",
     "examples": [
       {
-        "py": "wū",
-        "hz": "屋",
+        "py": "ū",
+        "hz": "",
         "caption": "一座小木屋。",
         "art": "set3/21"
       },
       {
-        "py": "wú",
-        "hz": "无",
+        "py": "ú",
+        "hz": "",
         "caption": "今天无风，树叶静静的。",
         "art": "set3/22"
       },
       {
-        "py": "wǔ",
-        "hz": "五",
+        "py": "ǔ",
+        "hz": "",
         "caption": "伸出五根手指。",
         "art": "set3/23"
       },
       {
-        "py": "wù",
-        "hz": "雾",
+        "py": "ù",
+        "hz": "",
         "caption": "山上起雾了。",
         "art": "set3/24"
       }
     ],
-    "note": "u 自己给字注音时，音节写成 wu。例字上的声调可以和大卡对着找。"
+    "note": "图上只标正在练的韵母和声调。用熟悉的字听声音，完整音节的写法留到第八周。"
   },
   "ü": {
     "chant": "小鱼吐泡 ü ü ü",
-    "base": "yu",
+    "base": "ü",
     "examples": [
       {
-        "py": "yū",
-        "hz": "淤",
+        "py": "ǖ",
+        "hz": "",
         "caption": "雨靴踩进了淤泥。",
         "art": "set4/0"
       },
       {
-        "py": "yú",
-        "hz": "鱼",
+        "py": "ǘ",
+        "hz": "",
         "caption": "小鱼摆尾巴。",
         "art": "set4/1"
       },
       {
-        "py": "yǔ",
-        "hz": "雨",
+        "py": "ǚ",
+        "hz": "",
         "caption": "下雨啦！",
         "art": "set4/2"
       },
       {
-        "py": "yù",
-        "hz": "玉",
+        "py": "ǜ",
+        "hz": "",
         "caption": "一块绿色的玉。",
         "art": "set4/3"
       }
     ],
-    "note": "ü 自己给字注音时，音节写成 yu。例字上的声调可以和大卡对着找。"
+    "note": "图上只标正在练的韵母和声调。用熟悉的字听声音，完整音节的写法留到第八周。"
   },
   "ai": {
     "chant": "复韵母 ai",
@@ -1756,6 +1738,81 @@
         "hz": "硬",
         "caption": "石头很硬。",
         "art": "set6/31"
+      }
+    ]
+  },
+  "cai": {
+    "base": "cai",
+    "examples": [
+      {
+        "py": "cāi",
+        "hz": "猜",
+        "caption": "猜猜礼物是什么。",
+        "art": "set3/10"
+      },
+      {
+        "py": "cái",
+        "hz": "才",
+        "caption": "小熊刚才来了。",
+        "art": "set3/11"
+      },
+      {
+        "py": "cǎi",
+        "hz": "采",
+        "caption": "采一朵蘑菇。",
+        "art": "set3/12"
+      },
+      {
+        "py": "cài",
+        "hz": "菜",
+        "caption": "菜园里有青菜。",
+        "art": "set3/13"
+      }
+    ]
+  },
+  "san": {
+    "base": "san",
+    "examples": [
+      {
+        "py": "sān",
+        "hz": "三",
+        "caption": "数到三。",
+        "art": "set3/14"
+      },
+      {
+        "py": "sǎn",
+        "hz": "伞",
+        "caption": "撑开一把伞。",
+        "art": "set3/15"
+      },
+      {
+        "py": "sàn",
+        "hz": "散",
+        "caption": "去公园散步。",
+        "art": "set3/16"
+      }
+    ]
+  },
+  "ren": {
+    "base": "ren",
+    "examples": [
+      {
+        "py": "rén",
+        "hz": "人",
+        "caption": "门口有一个人。",
+        "art": "set3/4"
+      },
+      {
+        "py": "rěn",
+        "hz": "忍",
+        "caption": "忍住笑。",
+        "art": "set3/5"
+      },
+      {
+        "py": "rèn",
+        "hz": "认",
+        "caption": "认出小熊的脚印。",
+        "art": "set3/6"
       }
     ]
   }

@@ -14,18 +14,19 @@ import re
 import subprocess
 import unicodedata
 
-import fitz
+import pymupdf as fitz
 from fontTools import subset
 from fontTools.pens.recordingPen import DecomposingRecordingPen
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.ttLib import TTCollection, TTFont
+from practice import compile_practice
 
 ROOT = Path(__file__).resolve().parents[1]
 WEEKS = [
-    "a、o、e 和四声", "i、u、ü 与 yi、wu、yu",
+    "a、o、e 和四声", "i、u、ü 和六个单韵母复习",
     "b、p、m、f 和两拼、轻声", "d、t、n、l 与生活词",
     "g、k、h 和三拼", "j、q、x 与 ü 的拼写",
-    "z、c、s 和 zi、ci、si", "zh、ch、sh、r 和整体认读",
+    "z、c、s 与 zh、ch、sh", "r、平翘舌辨读与 y、w、yi、wu、yu",
     "ai、ei、ui、ao、ou、iu 与标调", "ie、üe、er 与 ye、yue",
     "前鼻韵母与 yin、yun、yuan", "后鼻韵母与 ying",
     "从一句话读进故事", "连起前后两页", "边读边找线索", "自己读一本小书",
@@ -172,16 +173,17 @@ process.stdout.write(JSON.stringify(a.map(x => window.makeCopybook(x))));"""
 
 GUIDE_BLURB = '从听出一个音，到读懂一本拼音小书'
 GUIDE_ITEMS = [
-    ('约 2 分钟', '先玩熟悉的。拿昨天的音节卡，换个顺序让孩子指一指。第一天从孩子熟悉的声音开始。'),
-    ('约 3 分钟', '今天只教一个小动作或一种读法。让孩子看一眼你的嘴，再轮到孩子给你示范。'),
-    ('约 3 分钟', '选当天的小游戏。孩子可以站起来拿东西、做动作，也可以当老师出题。'),
-    ('约 3–4 分钟', '露出“孩子指读”一栏，先用纸遮住下方的汉字和答案。让孩子慢慢读，再问一个需要理解的问题。'),
-    ('约 1–3 分钟', '手指先在空中走一遍，再在四线格里描或写一两次。最后让孩子挑一个今天最喜欢的音。'),
+    ('约 2 分钟', '从熟悉的音开始。把上次的卡片换个顺序，请孩子挑一张读。'),
+    ('约 4 分钟', '先示范一次，再让孩子换卡试。学 b 时保留左边的 b，右边依次换成 ā、ō、ǐ、ù。'),
+    ('约 4～6 分钟', '请孩子自己选。读到 bǐ 就拿笔，读到 bù 就拿布。也可以让她读，你来拿。'),
+    ('约 2～3 分钟', '手指先在空中走一遍，再到四线格里描或写一两次。'),
+    ('约 3～5 分钟', '只露出“孩子指读”一栏。先让她读完，再问一个问题，请她讲一讲或演出来。'),
 ]
-INTRO = '共 16 周，112 节。建议一天一节，每节约 12–15 分钟。准备一支粗铅笔或蜡笔、几张纸和家里现成的小物件，就能开始。'
-ADAPT = '孩子累了，可以把读写留到饭后，或明天接着玩。遇到卡住的音，先等一等，再用当天的“遇到卡点”提示一次。页脚记下今天是自己读出来，还是跟着提示读出来，下次就知道从哪儿接。'
-OBSERVE = '每周末换一张卡或一页没读过的短文。先让孩子自己指读，再请他指出“谁做了什么”、照句子做动作，或给家人讲一句。第 16 周可以用家中带拼音书的一页再试，挑孩子愿意读的主题。'
+INTRO = '16 周，共 112 课。每次约 15～20 分钟，可以分两次。准备一支笔、几张纸和家里的小物件。配套字卡册前 84 课各占一页，第几课就印第几页。'
+ADAPT = '学过六个单韵母可以从第 15 课开始。若 u、ü 还不稳，先玩第 13 课。第 53～55 课再整张读 yi、wu、yu。先读 ǘ，保持口形，把卡片换成 yú，听听两次是不是一样。'
+OBSERVE = '每周末换一张卡或一页没读过的短文。先让孩子自己指读，再请她指出“谁做了什么”、照句子做动作，或给家人讲一句。第 16 周可以用家中带拼音书的一页再试，挑孩子愿意读的主题。'
 SOURCES = [
+    ('人民教育出版社 · 统编小学语文教材修订说明', 'https://www.pep.com.cn/bks/xxyw/jzjd/202505/W020250531415592673618.pdf#page=5'),
     ('《3—6 岁儿童学习与发展指南》', 'https://zyk.bjhd.gov.cn/jbdt/auto4489_51785/zdly/bzxzf_59592/202107/t20210701_4471755_hd.shtml'),
     ('《汉语拼音方案》', 'https://yywz.ecnu.edu.cn/1f/56/c30556a335702/page.htm'),
     ('《汉语拼音正词法基本规则》', 'https://www.htu.edu.cn/yw/2018/1008/c14252a129573/page.htm'),
@@ -293,7 +295,7 @@ class Sheet:
 def build_guide(fonts):
     p = Sheet(fonts)
     p.frame(1,'亲子教学手册','16 周 · 112 天','家庭拼音课程')
-    p.text(L,98,'5 岁亲子课 · 家长使用页',11,RUST,True)
+    p.text(L,98,'5～6 岁亲子课 · 家长使用页',11,RUST,True)
     p.text(L,152,'拼音邮局',40,FOREST,True)
     p.text(L,183,GUIDE_BLURB,17,MUTE)
     p.box(L,208,R,264)
@@ -302,7 +304,7 @@ def build_guide(fonts):
     y=p.heading(287,'今天这十几分钟怎么过',16)
     for k,v in GUIDE_ITEMS:
         y=p.pair(y+3,k,v,indent=80,size=11.1,line=17.2)
-    y=p.heading(y+15,'同一节课可以再玩一天',16)
+    y=p.heading(y+15,'已经学过 yi、wu、yu，怎么接着学',16)
     y=p.paragraph(L,y+3,ADAPT,size=11.1,line=18)
     y=p.heading(y+14,'怎么看孩子是否读懂',16)
     y=p.paragraph(L,y+3,OBSERVE,size=11.1,line=18)
@@ -366,6 +368,12 @@ def build_lesson(fonts,row,grids,scale):
     y=p.heading(y+pad,'一起玩',14*scale)
     for label,key in [('复习','review'),('新学','teach'),('游戏','game')]:
         y=p.pair(y,label,row[key],indent=43,size=size,line=line,gap=2*scale)
+    if row.get('blends'):
+        strip = '　'.join(' + '.join(b['parts'])+' → '+b['sound'] for b in row['blends'])
+        y=p.pair(y,'换卡',strip,indent=43,size=size,line=line,gap=2*scale)
+    if row.get('flips'):
+        strip = '　'.join(f'{a} → {b}' for a,b in row['flips'])
+        y=p.pair(y,'翻卡',strip,indent=43,size=size,line=line,gap=2*scale)
     if row.get('printChant'):
         y=p.pair(y,'口令',row['printChant'],indent=43,size=size,line=line,gap=2*scale)
     y+=pad
@@ -439,10 +447,11 @@ def main():
     args=parser.parse_args()
     days=load_days(ROOT/'data')
     phonics = json.loads((ROOT / 'data' / 'phonics.json').read_text(encoding='utf-8'))
+    compile_practice({'days':days,'phonics':phonics})
     for row in days:
-        if row.get('envelopeMode') == 'application' or row.get('book'):
+        if row.get('envelopeSound') or row.get('book'):
             continue
-        targets = row.get('envelopeReview') or [row.get('envelopeKey')]
+        targets = row.get('envelopeReview') or row.get('envelopeTargets') or [row.get('envelopeKey')]
         row['printChant'] = '　'.join(phonics[key]['chant'] for key in targets if key in phonics)
     chinese_text = ''.join(run for name, run in font_runs(collect_text(days), False) if name == 'Regular')
     data = {}

@@ -30,8 +30,39 @@
     return `<svg role="img" aria-label="${alt}" viewBox="0 0 ${width} ${height}"><svg width="${width}" height="${height}" viewBox="${x} ${y} ${width} ${height}" overflow="hidden"><image width="${4 * width}" height="${sheet.rows * height}" href="${sheet.url}"/></svg></svg>`;
   };
 
+  // A browser otherwise embeds entire atlases (including hidden cells) in print PDFs.
+  // Rasterize the displayed crop at source resolution. Keep the SVG on decode failure.
+  window.prepareCardPictures = async function(sheet) {
+    const images = new Map();
+    await Promise.all(Array.from(sheet.querySelectorAll(".cut-card svg image"), async item=>{
+      const url = item.getAttribute("href");
+      const rect = item.parentNode.viewBox.baseVal;
+      if (!images.has(url)) {
+        const bitmap=new Image();
+        bitmap.src=url;
+        images.set(url,bitmap);
+      }
+      const source=images.get(url);
+      try {
+        await source.decode();
+        const canvas=document.createElement("canvas");
+        canvas.width=Math.round(rect.width);
+        canvas.height=Math.round(rect.height);
+        const ctx=canvas.getContext("2d");
+        ctx.fillStyle="white";
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.drawImage(source,rect.x,rect.y,rect.width,rect.height,0,0,canvas.width,canvas.height);
+        const pic=new Image();
+        pic.alt=item.closest(".cut-card").firstElementChild.getAttribute("aria-label") || "";
+        pic.src=canvas.toDataURL("image/jpeg",.94);
+        await pic.decode();
+        item.closest(".cut-card").replaceChildren(pic);
+      } catch { /* The original, clipped artwork remains printable. */ }
+    }));
+  };
+
   window.storyIllustration = function storyIllustration(reference, description) {
-    return `<div class="story-illustration"><button type="button" class="smallbtn story-toggle" aria-expanded="false">看插图</button><div class="story-drawing">${window.coursePicture(reference, description)}</div></div>`;
+    return `<div class="story-illustration"><button type="button" class="smallbtn story-toggle" aria-expanded="false">${window.practiceIcons.picture}<span>看插图</span></button><div class="story-drawing">${window.coursePicture(reference, description)}</div></div>`;
   };
 
   document.addEventListener("click", event => {
@@ -39,6 +70,6 @@
     if (!button) return;
     const expanded = button.getAttribute("aria-expanded") === "true";
     button.setAttribute("aria-expanded", String(!expanded));
-    button.textContent = expanded ? "看插图" : "收起插图";
+    button.querySelector("span").textContent = expanded ? "看插图" : "收起插图";
   });
 })();

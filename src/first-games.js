@@ -33,9 +33,9 @@
   }
 
   const games = {
-    1: {clip:"a1", model:"ā", prompt:"听一听，选嘴形"},
-    2: {clip:"o1", model:"ō", prompt:"听一听，选嘴形"},
-    5: {clip:"a2", model:"á", prompt:"听一听，选声音走的路"}
+    1: {clip:"py-ā", model:"ā", prompt:"听一听，选嘴形"},
+    2: {clip:"py-ō", model:"ō", prompt:"听一听，选嘴形"},
+    5: {clip:"py-á", model:"á", prompt:"听一听，选声音走的路"}
   };
 
   window.firstGameChoice = function firstGameChoice(day, label) {
@@ -87,7 +87,7 @@
       const status=slot.querySelector('[role="status"]');
       if (button.hasAttribute("data-picture-play")) {
         try {
-          if (await window.playLessonClip(clip)===false) status.textContent=`请大人示范 ${model}`;
+          await window.playLessonClip(clip);
         } catch {status.textContent=`请大人示范 ${model}`;}
         return;
       }
@@ -95,6 +95,7 @@
       solved=Number(button.dataset.pictureChoice)===lesson.correct;
       for (const card of slot.querySelectorAll("[data-picture-choice]")) card.classList.remove("first-retry");
       button.classList.add(solved?"first-correct":"first-retry");
+      window.playLessonClip(solved?"cue-success":"cue-again").catch(()=>{});
       status.textContent=solved?"✓　选对了":"再听一听";
       slot.querySelector("[data-picture-again]").hidden=!solved;
     };
