@@ -173,11 +173,11 @@ process.stdout.write(JSON.stringify(a.map(x => window.makeCopybook(x))));"""
 
 GUIDE_BLURB = '从听出一个音，到读懂一本拼音小书'
 GUIDE_ITEMS = [
-    ('约 2 分钟', '从熟悉的音开始。把上次的卡片换个顺序，请孩子挑一张读。'),
     ('约 4 分钟', '先示范一次，再让孩子换卡试。学 b 时保留左边的 b，右边依次换成 ā、ō、ǐ、ù。'),
     ('约 4～6 分钟', '请孩子自己选。读到 bǐ 就拿笔，读到 bù 就拿布。也可以让她读，你来拿。'),
     ('约 2～3 分钟', '手指先在空中走一遍，再到四线格里描或写一两次。'),
     ('约 3～5 分钟', '只露出“孩子指读”一栏。先让她读完，再问一个问题，请她讲一讲或演出来。'),
+    ('自选复习', '新课直接开始。想回头练时，可选“课程表”里的“复习课”，或看每课末尾的提示。'),
 ]
 INTRO = '16 周，共 112 课。每次约 15～20 分钟，可以分两次。准备一支笔、几张纸和家里的小物件。配套字卡册前 84 课各占一页，第几课就印第几页。'
 ADAPT = '学过六个单韵母可以从第 15 课开始。若 u、ü 还不稳，先玩第 13 课。第 53～55 课再整张读 yi、wu、yu。先读 ǘ，保持口形，把卡片换成 yú，听听两次是不是一样。'
@@ -366,7 +366,10 @@ def build_lesson(fonts,row,grids,scale):
     p.text(L+80,82,row['title'],title_size,FOREST,True)
     y=p.paragraph(L,96,'今天的小目标　'+row['goal'],size=size,line=line,color=MUTE)
     y=p.heading(y+pad,'一起玩',14*scale)
-    for label,key in [('复习','review'),('新学','teach'),('游戏','game')]:
+    separate = not row.get('envelopeReview') and d != 1
+    if not separate:
+        y=p.pair(y,'复习',row['review'],indent=43,size=size,line=line,gap=2*scale)
+    for label,key in [('练习' if row.get('envelopeReview') else '新学','teach'),('游戏','game')]:
         y=p.pair(y,label,row[key],indent=43,size=size,line=line,gap=2*scale)
     if row.get('blends'):
         strip = '　'.join(' + '.join(b['parts'])+' → '+b['sound'] for b in row['blends'])
@@ -424,6 +427,8 @@ def build_lesson(fonts,row,grids,scale):
     values=[('读文对照','　'.join(t[1] for t in readings)),
             ('回应参考',row['answer']+f'　选 {chr(65+correct)}（{row["choices"][correct]}）。'),
             ('独立试试',row['check']),('遇到卡点',row['help'])]
+    if separate:
+        values.append(('自选复习',row['review']))
     for a,b in values:
         y=p.pair(y,a,b,indent=57,size=size-.35,line=line-0.7,gap=1.5*scale)
     if y < 729:

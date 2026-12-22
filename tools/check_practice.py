@@ -13,6 +13,7 @@ V2 = "pinyin-post.progress.v2"
 def progress(page, url):
     original = {"last": 14, "records": {"3": "solo", "13": "together", "15": "viewed", "53": "solo"}}
     page.goto(url)
+    page.wait_for_selector(".big-envelope")  # file:// index.html redirects to the offline edition.
     page.evaluate("([key,data])=>localStorage.setItem(key,JSON.stringify(data))", [V1, original])
     page.evaluate("key=>localStorage.removeItem(key)", V2)
     page.reload()
@@ -22,10 +23,59 @@ def progress(page, url):
     assert current["legacy"] == {"13": "together", "15": "viewed", "53": "solo"}
     assert state(V1) == original
     page.locator(".big-envelope").click()
-    page.wait_for_selector(".practice-board")
+    page.wait_for_selector(".paper-content.scene")
     page.reload()
-    assert page.locator(".paper-content.warm").count() == 1
+    assert page.locator(".paper-content.scene").count() == 1
+    assert page.locator('button[data-tab="1"][aria-pressed="true"]').count() == 1
+    assert not page.locator('button[data-tab="0"]').count()
+    # The old b deck had a warm-up at index 1. A bookmark for the fourth card
+    # must still land on the same blend, even across a second reload.
+    old = {k: v for k, v in current.items() if k != "deck"}
+    old["page"] = 4
+    page.evaluate("([key,data])=>localStorage.setItem(key,JSON.stringify(data))", [V2, old])
+    for _ in range(2):
+        page.reload()
+        page.wait_for_selector(".paper-content.blend")
+        assert state(V2)["page"] == 3
+    bookmark = state(V2)
+    page.locator('.desk-tools a').click()
+    page.locator('a[href="#reviews"]').click()
+    page.locator('a[href="#review/14"]').click()
+    page.wait_for_selector(".paper-content.group")
+    page.locator('[data-mail="hear"][data-index="1"]').click()
+    page.locator('.mail-footer [data-mail="next"]').click()
+    assert state(V2) == bookmark
+    page.locator('.desk-tools a[href="#today"]').click()
+    page.wait_for_selector(".paper-content.blend")
+    assert state(V2) == bookmark
+    page.goto(url + "#review/19")
+    page.locator('.group-sample[data-py="bā"]').click()
+    page.locator('[data-mail="hear"][data-index="1"]').click()
+    assert page.locator('.group-sample[data-py="pī"]').count() == 1
+    page.goto(url + "#review/19/reading")
+    page.wait_for_selector(".paper-content.reading")
+    for _ in range(5):
+        advance = page.locator(".mail-footer [data-mail=next]")
+        last_card = "收信" in advance.inner_text()
+        advance.click()
+        if last_card:
+            break
+    page.wait_for_selector('.mail-footer a[href="#reviews"]')
+    assert state(V2) == bookmark
     page.locator('[href="#guide"]').click()
+    page.locator('.sound-link').click()
+    page.wait_for_selector(".sound-table")
+    assert page.locator('.sound-table button').count() == 24
+    assert page.evaluate("""()=>{
+        const index=document.querySelector('#media-index');
+        const bank=JSON.parse((index||document.querySelector('#lesson-audio-data')).textContent);
+        const clip=py=>index?bank.entries["py-"+py][3]:bank["py-"+py];
+        for(const button of document.querySelectorAll(".sample"))if(!clip(button.dataset.py))return false;
+        return clip("o")===clip("ō") && clip("ō")!==clip("ōu") && clip("ō")!==clip("bō")
+          && clip("ī")===clip("yī") && clip("ū")===clip("wū") && clip("ǘ")===clip("yú");
+    }""")
+    assert state(V2) == bookmark
+    page.locator('.sound-head a').click()
     page.wait_for_selector("#import-file", state="attached")
     page.locator("details:has(#import-file) summary").click()
     with page.expect_download() as handle:
@@ -124,7 +174,11 @@ def course(page):
             check(heard.at(-1)==="py-"+$(".whole-row [data-py]").dataset.py,"wrong whole syllable");
           }
           if(kind==="group"){
-            for(const key of all('[data-mail="hear"]'))click($('[data-mail="hear"][data-index="'+key.dataset.index+'"]'));
+            for(const [i,sample] of d.reviewSamples.entries()){
+              click($('[data-mail="hear"][data-index="'+i+'"]'));
+              if($(".group-sample"))click($(".group-sample"));
+              check(heard.at(-1)==="py-"+sample,"wrong review sample");
+            }
           }
           if(kind==="scene" || kind==="examples"){
             for(const key of all('[data-mail="select"]'))click($('[data-mail="select"][data-index="'+key.dataset.index+'"]'));
@@ -171,8 +225,8 @@ def course(page):
             }
             pages++;
           }
-          if(["warm","listen","pictures","challenge"].includes(kind)){
-            const total=kind==="warm"||kind==="challenge"?1:d[kind].length;
+          if(["listen","pictures","challenge"].includes(kind)){
+            const total=kind==="challenge"?1:d[kind].length;
             const tried=new Set();
             for(let i=0;i<total;i++){
               await flush();
@@ -212,6 +266,8 @@ def course(page):
           click(next);
         }
         check(seen.length<24 && seen.includes("stroke") && seen.includes("reading"),"incomplete route");
+        check(!d.warm && !seen.includes("warm"),"unexpected previous lesson");
+        if(day===15)check(seen.slice(0,4).join()==="scene,mouth,blend,tones","b lesson order");
         check(seen.filter(s=>s==="reading").length===1+(d.extraPages?.length||0),"reading count");
         for(const [key,step] of [["blends","blend"],["flips","flip"],["listen","listen"],["pictures","pictures"],["challenge","challenge"]])
           check(seen.filter(s=>s===step).length===Number(!!d[key]),"activity count "+key);
@@ -259,7 +315,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--browser", help="Installed Chrome/Chromium executable")
     parser.add_argument("--webkit", action="store_true", help="Use Playwright's WebKit browser")
-    parser.add_argument("--url", default=(ROOT / "index.html").as_uri())
+    parser.add_argument("--url", default=(ROOT / "offline.html").as_uri())
     args = parser.parse_args()
     errors = []
     with sync_playwright() as pw:

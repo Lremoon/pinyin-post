@@ -12,7 +12,10 @@
 
 - 刚开始学，从[第 1 课](https://lremoon.github.io/pinyin-post/#lesson/1/cover)打开信封。读过六个单韵母，可从[第 15 课](https://lremoon.github.io/pinyin-post/#lesson/15/cover)接上。u 和 ü 还容易混时，先试[第 13 课听辨](https://lremoon.github.io/pinyin-post/#lesson/13/listen)。
 - 把一支笔和一块布放在手边。[第 15 课的换卡页](https://lremoon.github.io/pinyin-post/#lesson/15/blend)固定 b，让孩子自己点 ā、ō、ǐ、ù，也可以先把 b 拖到卡片上。拼完再点喇叭，听发音、看图。盖住图，读 bǐ 拿笔，读 bù 拿布。能自己换韵母就可以收工。
-- 想多玩，在听音页点右下角的回转箭头，换成同一声调的 bǎ、bǒ、bǐ、bǔ。下一课热身会抽一题。同课的 ba、bo、bi、bu 还能各自换声调。第 16～18 课按同样的方法练 p、m、f，me 在「什么」里听轻声，fo 选常用的 fó。
+- 新课直接开始。第 15 课打开信封就看 b 的情境图，再看口形、换卡拼读、换声调。点口形图或「看真人示范」都能在卡内看视频，用下方的「下一张」翻页。
+- 想回头练，从课程表进入[复习课](https://lremoon.github.io/pinyin-post/#reviews)。例如打开[第 14 课六个单韵母](https://lremoon.github.io/pinyin-post/#review/14)或[第 19 课 b、p、m、f](https://lremoon.github.io/pinyin-post/#review/19)。点「回原课」回到先前那一张卡。这条路径不会改写原课进度。新课教案里的复习建议收在「另选时间复习」里。
+- 家长可以[对比 ō 和 ōu、试听六个单韵母的四声](https://lremoon.github.io/pinyin-post/#guide/sounds)。教单韵母 o 时，嘴唇保持圆形，结尾不用往 u 滑。bō 可以听完整音节。
+- 想多玩，在听音页点右下角的回转箭头，换成同一声调的 bǎ、bǒ、bǐ、bǔ。同课的 ba、bo、bi、bu 还能各自换声调。第 16～18 课按同样的方法练 p、m、f，me 在「什么」里听轻声，fo 选常用的 fó。
 - 第 53～55 课用翻卡重学 yi、wu、yu。试试[第 55 课](https://lremoon.github.io/pinyin-post/#lesson/55/flip)，点左边听 ǘ，点问号翻开 yú，再按喇叭比较两次。翻到下一组听 ǚ 和 yǔ。第 56 课读 yǔyī，帮小熊找雨衣。
 
 孩子可按问号重听玩法，按喇叭听示范或问题。绿色圆箭头进入下一题，信封下方可以直接换活动。不会录音，也不自动判断口头发音。大人可在信封下方查看目标、讲法、小游戏和遇到困难时的提示，或直接点进某一张卡。课堂和教案里的笔顺每点一次写一笔，停住等孩子跟写。
@@ -34,6 +37,8 @@ Mac 浏览器打开 `http://localhost:8000`。手机或平板连同一个 Wi-Fi�
 点「来上课」回到上次的卡片。题目会重新排，描写笔迹只在本次页面里保留。在「家长手册 → 在电脑上接着学」导入、导出进度，能在手机、Mac 和不同网址间接着学。局域网 HTTP 地址可以按课加载，浏览器的离线重开功能需要 HTTPS 或 localhost。直接双击仓库里的 `index.html` 会打开同目录的 `offline.html`，只拷走一个文件时请选 `offline.html`。
 
 首次升级保留原浏览器的 v1 记录。旧第 11～18 课和 43～56 课的观察归入手册里的旧版记录，新版不自动勾选这些课。上次停在旧第 11～18 课的家庭，从「来上课」进入新版第 15 课。旧 43～49 课回到第 43 课，旧 50～56 课回到第 47 课。其余课保留原进度。
+
+已有 v2 记录会在打开或导入时对齐到去掉课前复习后的卡片。原来停在复习题时直接进入本课第一张卡，停在换卡拼读时仍回到换卡拼读。已下载的整套离线版需要重新下载，已保存的周次可在课程表检查是否需要补存新版录音。
 
 ## 课程进度
 
@@ -81,6 +86,10 @@ NODE_PATH="$tile_deps/node_modules" python3 tools/build.py
 更新字体时，在安装了 `fonttools[woff]` 的环境运行 `python3 tools/subset_pinyin_fonts.py /path/to/andika`，同时生成手册使用的 TTF 和网页使用的 WOFF2。
 
 ### 录音与练习检查
+
+单韵母和第一声使用大阪大学的真人发音教学片段，二、三、四声选用密歇根州立大学 Tone Perfect 的真人录音。对比用的 ō、ōu 来自同一位发音人。i、u、ü 与写作 yi、wu、yu 的同调音共用录音。选段、署名、许可和制作步骤见[发音素材说明](docs/teaching-sources.md#单韵母真人录音)。素材仅用于非商业教学。
+
+普通构建直接使用已收录的 MP3。单独替换元音时，装好 `numpy` 和支持 MP3 的 `soundfile`，按发音素材说明准备源文件，用 `python3 tools/make_practice_audio.py --vowels /path/to/vowel-sources` 更新，再运行 `python3 tools/build.py`。重建其余录音时会保留这组真人示范。
 
 音节和部分词语使用 [Audio-CMN](https://github.com/hugolpz/audio-cmn/tree/3b48e380c5eb5d23c1d3d815d52c182a812c81c8) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), 2015), Chen Wang, Yue Tan, Nicolas Vion, Hugo Pierre Lopez。录音来自 `64k/syllabs` 和 `64k/hsk`，原始 MP3 未改动，以 Base64 收入 `assets/audio/practice-clips.json` 和网页。操作提示与口头问题用 [MeloTTS](https://github.com/myshell-ai/MeloTTS) 的中文模型经 [sherpa-onnx](https://k2-fsa.github.io/sherpa/onnx/tts/pretrained_models/vits.html) 离线合成。小书点词沿用原来按词制作的合成语音。整页朗读需设备提供普通话语音，真人口形视频需要联网。
 

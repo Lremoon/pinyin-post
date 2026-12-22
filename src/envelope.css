@@ -90,13 +90,19 @@ main:has(#envelope-host) > :is(.course-bar,.work,.minor){max-width:1020px;margin
 .mouth-slot .articulation-child,.group-mouth .articulation-child{max-height:100%}
 .articulation-child svg{max-height:clamp(62px,20vh,196px)}
 .group-mouth .articulation-child svg{max-height:clamp(50px,12vh,130px)}
+.group-sample{display:flex;align-items:center;justify-content:center;gap:10px;flex:none;padding:4px 18px;background:#e1f0da;border:1px solid #84a185;color:#23593f;border-radius:24px;min-height:44px}
+.group-sample svg:first-child{width:25px;height:25px}.group-sample svg:last-child{height:34px;width:auto;max-width:125px}
+.group-sample.sounding{background:#ffedb4}
 .group-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:clamp(6px,1.4vw,20px);max-width:100%}
 .group-card{display:grid;place-items:center;background:#f5efdf;border:2px solid #daced0;color:#234e3c;min-width:48px;width:clamp(48px,7.9vw,100px);height:clamp(50px,9vh,93px);border-radius:12px;cursor:pointer}
 .group-card svg,.group-letter svg{width:100%;height:100%}.group-card[aria-pressed=true]{background:#dcebd7;border-color:#4e7f60}
 .group-card.try-again{background:#ffe4bf;border-color:#c39659}.group-letter{display:grid;place-items:center;min-width:0;width:1.25em;height:1.5em}
 .many-letters{display:flex;gap:.14em;justify-content:space-evenly;width:auto}.many-letters svg{min-width:0}
 .match-win{font-size:5rem;color:#386147}.solved .group-letter{width:3rem;height:4rem}.match-status{color:#566851;font-weight:650}
-.mouth .mail-control{flex:none}.letter-page:has(.paper-content.group),.letter-page:has(.paper-content.match){cursor:default}
+.mouth .mail-control{flex:none}.letter-page:has(.paper-content.group,.paper-content.match,.paper-content.mouth){cursor:default}
+.mouth .on-paper{min-height:46px;min-width:160px;font-size:16px}
+.mouth-slot.playable{cursor:pointer;touch-action:manipulation}
+.mouth-slot video{background:#153528}
 .letter-open .mail-footer [data-mail=next]{white-space:nowrap}
 @media(max-width:680px){.many-letters{max-width:95%;padding:0 7px}.group-card{padding:0 3px;min-width:33px;width:clamp(33px,10vw,60px);height:45px}.group-mouth .articulation-child svg{max-height:clamp(43px,10vh,75px)}}
 .mouth-slot{flex-direction:column;gap:5px}.mouth-slot video{display:block;max-width:100%;min-height:0;max-height:calc(100% - 24px);border-radius:10px}.mouth-slot small{font-size:.78rem;color:#536754}

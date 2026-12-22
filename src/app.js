@@ -7,7 +7,7 @@ const lessons=data.days, weeks=data.weeks;
 const main=document.getElementById("main"), dialog=document.getElementById("reader");
 const legacyKey="pinyin-post.progress.v1", storageKey="pinyin-post.progress.v2";
 const recordNames={viewed:"已看完",solo:"自己会了",together:"一起做了",again:"下次再玩"};
-const stages=["复习","学新的","玩一玩","写一写","读一读"];
+const stageName=(d,i)=>i===1 && d.envelopeReview?"一起练":["复习","学新的","玩一玩","写一写","读一读"][i];
 const stageIcons=["back","leaf","play","pencil","book"];
 const icons={
  envelope:'<rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="m3.5 6 8.5 7 8.5-7"/>',
@@ -52,9 +52,13 @@ function cleanRecords(input){
  return records;
 }
 function cleanState(input){
- const last=Number(input?.last), page=Number(input?.page);
- return {last:Number.isInteger(last)&&last>0&&last<=112?last:1,
-  page:Number.isInteger(page)&&page>0&&page<24?page:0,
+ const day=Number(input?.last), pos=Number(input?.page);
+ const last=Number.isInteger(day)&&day>0&&day<=112?day:1;
+ let page=Number.isInteger(pos)&&pos>0&&pos<24?pos:0;
+ // Older decks inserted a warm-up immediately after the cover. Move the
+ // bookmark with the card, or open the first new card if that was the bookmark.
+ if(!input?.deck && last>=3 && last<=84 && !lessons[last-1].envelopeReview && page>1) page--;
+ return {last,page,deck:2,
   records:cleanRecords(input?.records),legacy:cleanRecords(input?.legacy)};
 }
 // Old lesson numbers in these ranges now teach different material.
@@ -81,7 +85,7 @@ function oldProgress(){
  return `<details><summary>查看旧版的 ${entries.length} 条记录</summary><p>这些课换了内容或顺序。上次的观察保留在这里，新课可以重新试。</p>
    <ul>${entries.map(([n,status])=>`<li>旧第 ${n} 课　${topics[n]||""}　${recordNames[status]}</li>`).join("")}</ul></details>`;
 }
-let state=loadState(), current=state.last, tab=0, activeWeek=1, currentView="lesson", resultChoice=null;
+let state=loadState(), current=state.last, tab=0, activeWeek=1, currentView="lesson", resultChoice=null, reviewing=false;
 let readerBook=null, readerPage=0, activeUtterance=null;
 const strokes=new Map();
 let writingModel;
@@ -101,7 +105,7 @@ const weekOf=d=>Math.ceil(d/7);
 const delayReviewDay=()=>Object.keys(state.records).map(Number).filter(n=>n<current&&["together","again"].includes(state.records[n])).sort((a,b)=>b-a)[0];
 const statusText=id=>recordNames[state.records[id]]||"";
 const usesColdRead=d=>d.day>=85&&d.day%7===0;
-const stageOrder=d=>usesColdRead(d)?[0,4,1,2,3]:[0,1,2,3,4];
+const stageOrder=d=>usesColdRead(d)?[4,1,2,3]:d.envelopeReview || d.day===1?[0,1,2,3,4]:[1,2,3,4];
 const joinHint=(pinyin,hanzi)=>`<div class="book-text"><p class="pin" lang="zh-Latn-pinyin">${lessonText(pinyin)}</p></div><details><summary>看看汉字或读音提示</summary><p>${esc(hanzi)}</p></details>`;
 const storySpread=({read,meaning,art})=>`<div class="story-spread"><div class="book-text story-words">${window.storyWordText(read,meaning)}</div>${window.storyIllustration(art,meaning)}</div>`;
 function nav(){
@@ -111,35 +115,41 @@ function nav(){
 function stopAudio(){window.stopLessonClip();if(activeUtterance&&window.speechSynthesis)window.speechSynthesis.cancel();activeUtterance=null;}
 function setRoute(){
  stopAudio();if(dialog.open)dialog.close();
+ main.querySelector("video")?.pause();
  const [view,param,card]=location.hash.slice(1).split("/");
- if(["weeks","books","guide"].includes(view))window.courseMedia?.open(0);
+ const candidate=Number(param);
+ reviewing=view==="review" && Number.isInteger(candidate) && Boolean(lessons[candidate-1]?.envelopeReview);
+ current=state.last;
+ if(["weeks","reviews","books","guide"].includes(view))window.courseMedia?.open(0);
  if(view==="weeks"){currentView="catalog";activeWeek=Math.min(16,Math.max(1,Math.trunc(Number(param))||weekOf(current)));showCatalog();}
+ else if(view==="reviews"){currentView="catalog";showReviews();}
  else if(view==="books"){currentView="books";showShelf();}
- else if(view==="guide"){currentView="guide";showGuide();}
+ else if(view==="guide"){currentView="guide";if(param==="sounds")showSounds();else showGuide();}
  else{
   currentView="lesson";
-  const candidate=Number(param);
-  current=view==="lesson"&&Number.isInteger(candidate)&&candidate>=1&&candidate<=112?candidate:state.last;
-  const resume=current===state.last&&!card?state.page:0;
-  state.last=current;tab=0;resultChoice=null;
-  showLesson(view==="lesson"?card:undefined,resume);
+  if(reviewing || (view==="lesson" && Number.isInteger(candidate) && candidate>=1 && candidate<=112))current=candidate;
+  const resume=current===state.last&&!card&&!reviewing?state.page:0;
+  tab=stageOrder(lesson())[0];resultChoice=null;
+  showLesson(reviewing?(card||"group"):view==="lesson"?card:undefined,resume);
  }
  nav();window.scrollTo(0,0);
 }
 function activityLinks(d){
- const steps=[["cover","从头打开"],["flip","翻一翻"],["blend","换卡拼读"],["tones","换声调"],["listen","听音选卡"],["reading","自己读"],["pictures","读音找图"],["challenge","听问选答"]];
- const available={cover:true,flip:d.flips,blend:d.blends,tones:d.toneRows,listen:d.listen,reading:true,pictures:d.pictures,challenge:d.challenge};
+ const steps=[["cover","从头打开"],["group","复习卡"],["mouth","口形示范"],["flip","翻一翻"],["blend","换卡拼读"],["tones","换声调"],["listen","听音选卡"],["reading","自己读"],["pictures","读音找图"],["challenge","听问选答"]];
+ const available={cover:true,group:d.envelopeReview,mouth:!d.book&&!d.envelopeReview&&!d.envelopeSound,flip:d.flips,blend:d.blends,tones:d.toneRows,listen:d.listen,reading:true,pictures:d.pictures,challenge:d.challenge};
  return `<nav class="actions lesson-shortcuts" aria-label="直接打开练习">${steps.filter(([k])=>available[k]).map(([k,label])=>
-  `<a href="#lesson/${d.day}/${k}" class="smallbtn" data-action="card">${label}</a>`).join("")}</nav>`;
+  `<a href="#${reviewing?"review":"lesson"}/${d.day}/${k}" class="smallbtn" data-action="card">${label}</a>`).join("")}</nav>`;
 }
 function showLesson(startAt,resume=0){
  const d=lesson(), count=Object.keys(state.records).length;
  writingModel=window.writingModels(d)[0];
  main.innerHTML=`<div id="envelope-host"></div>
  <div class="course-bar"><span>${ico("clock")}15～20 分钟 · 可分两次</span>${window.courseMedia?'<span id="media-status" role="status"></span>':""}<span><span class="prog" aria-hidden="true"><i style="width:${100*count/112}%"></i></span>已记录 ${count} / 112 课</span></div>
- <section class="work" id="work" aria-label="今日教案"><div class="work-head"><h2>家长陪课教案</h2><div class="print-actions">${!d.book?button(ico("grid")+"打印字卡","print-cards"):""}${button(ico("print")+"打印本课","print")}</div></div><p class="lesson-goal">${lessonText(d.goal)}</p>${activityLinks(d)}<div class="tabs" aria-label="教学环节">${stageOrder(d).map(i=>button(ico(stageIcons[i])+stages[i],"tab","tab",`data-tab="${i}" aria-pressed="${i===tab}"`)).join("")}</div><div id="activity"></div></section>
+ <section class="work" id="work" aria-label="今日教案"><div class="work-head"><h2>家长陪课教案</h2><div class="print-actions">${!d.book?button(ico("grid")+"打印字卡","print-cards"):""}${button(ico("print")+"打印本课","print")}</div></div><p class="lesson-goal">${lessonText(d.goal)}</p>${activityLinks(d)}<div class="tabs" aria-label="教学环节">${stageOrder(d).map(i=>button(ico(stageIcons[i])+stageName(d,i),"tab","tab",`data-tab="${i}" aria-pressed="${i===tab}"`)).join("")}</div><div id="activity"></div>
+ ${stageOrder(d).includes(0)?"":`<details><summary>另选时间复习</summary><p>${lessonText(d.review)}</p><a href="#reviews">打开复习课</a></details>`}</section>
  ${storageOK?"":'<p class="minor divider">这个浏览器没有保存进度的权限，可在家长手册导出本次记录。</p>'}`;
  window.mountEnvelope(document.getElementById("envelope-host"), d, data.phonics, () => {
+  if (reviewing) return;
   if (!state.records[current]) {
    state.records[current] = "viewed";
    persist();
@@ -147,7 +157,8 @@ function showLesson(startAt,resume=0){
    const total = Object.keys(state.records).length;
    if (bar) bar.innerHTML = `<span class="prog" aria-hidden="true"><i style="width:${100*total/112}%"></i></span>已记录 ${total} / 112 课`;
   }
- }, {startAt,resume,illustrations:data.illustrations,onPage:page=>{
+ }, {startAt,resume,reviewing,illustrations:data.illustrations,onPage:page=>{
+   if (reviewing) return;
    state.last=d.day;
    state.page=page;
    persist();
@@ -168,7 +179,8 @@ function renderStage(){
  stopAudio();const d=lesson(),ordered=stageOrder(d),where=ordered.indexOf(tab);
  document.querySelectorAll("button[data-tab]").forEach(el=>el.setAttribute("aria-pressed",String(Number(el.dataset.tab)===tab)));
  const area=document.getElementById("activity");
- area.innerHTML=stagePanel(d)+`<div class="stepfoot"><span class="minor">${["约 2 分钟","约 4 分钟","约 4～6 分钟","约 2～3 分钟","约 3～5 分钟"][tab]}</span><div>${where>0?button("上一步","prev-stage"):""}${where<4?button(`下一步 · ${stages[ordered[where+1]]}`,"next-stage","smallbtn primary"):""}</div></div>${where===4?logLesson(d):""}`;
+ const last=where===ordered.length-1;
+ area.innerHTML=stagePanel(d)+`<div class="stepfoot"><span class="minor">${["约 2 分钟","约 4 分钟","约 4～6 分钟","约 2～3 分钟","约 3～5 分钟"][tab]}</span><div>${where>0?button("上一步","prev-stage"):""}${last?"":button(`下一步 · ${stageName(d,ordered[where+1])}`,"next-stage","smallbtn primary")}</div></div>${last?logLesson(d):""}`;
  if(tab===3){
   const models=window.writingModels(d);
   window.mountStrokePlayer(area.querySelector(".stroke-player"),models,writingModel,showPracticeBoard);
@@ -208,9 +220,17 @@ function enableWriting(){
 }
 function showCatalog(){
  const wk=weeks[activeWeek-1],start=(activeWeek-1)*7;
- main.innerHTML=`<div class="section-head"><div><div class="eyebrow"><span class="small-line"></span>16 周 · 每周 7 课</div><h1>课程表</h1><p class="lead">挑一周，打开当天的教案。上一课也可以再玩一次。</p></div></div><section class="pagepanel"><h2>选一周</h2><div class="weeks">${weeks.map((_,i)=>button(`第 ${i+1} 周`,"week",`weekbtn${i+1===activeWeek?" sel":""}`,`data-week="${i+1}" aria-pressed="${i+1===activeWeek}"`)).join("")}</div><div class="eyebrow">${esc(wk[1])}</div><h2>${esc(wk[0])}</h2><p class="lead">${esc(wk[2])}</p><div class="lessonlist">${lessons.slice(start,start+7).map(d=>`<a class="lessonrow" href="#lesson/${d.day}"><span class="daynum">${num(d.day)}</span><span><strong>${esc(d.title)}</strong><small>${esc(d.focus)}</small></span><span class="status">${esc(statusText(d.day)||"打开")}</span></a>`).join("")}</div></section>`;
+ main.innerHTML=`<div class="section-head"><div><div class="eyebrow"><span class="small-line"></span>16 周 · 每周 7 课</div><h1>课程表</h1><p class="lead">按周选新课，也可以单独打开复习卡。</p></div><a class="smallbtn primary" href="#reviews">${ico("back")}复习课</a></div><section class="pagepanel"><h2>选一周</h2><div class="weeks">${weeks.map((_,i)=>button(`第 ${i+1} 周`,"week",`weekbtn${i+1===activeWeek?" sel":""}`,`data-week="${i+1}" aria-pressed="${i+1===activeWeek}"`)).join("")}</div><div class="eyebrow">${esc(wk[1])}</div><h2>${esc(wk[0])}</h2><p class="lead">${esc(wk[2])}</p><div class="lessonlist">${lessons.slice(start,start+7).map(d=>`<a class="lessonrow" href="#lesson/${d.day}"><span class="daynum">${num(d.day)}</span><span><strong>${esc(d.title)}</strong><small>${esc(d.focus)}</small></span><span class="status">${esc(statusText(d.day)||"打开")}</span></a>`).join("")}</div></section>`;
  if(window.courseMedia)window.courseMedia.weekControl(activeWeek,main.querySelector(".lessonlist"));
  document.title="课程表 | 拼音邮局";
+}
+function showReviews(){
+ const rows=lessons.filter(d=>d.envelopeReview).map(d=>
+  `<a class="lessonrow" href="#review/${d.day}"><span class="daynum">${num(d.day)}</span><span><strong>${esc(d.title)}</strong><small>${esc(d.focus)}</small></span><span class="status">复习</span></a>`);
+ main.innerHTML=`<div class="section-head"><div><h1>复习课</h1><p class="lead">挑一组卡片，想练几张都可以。原课会停在刚才那一页。</p></div>
+ <a href="#today" class="smallbtn primary">回到第 ${state.last} 课</a></div>
+ <section class="pagepanel"><div class="lessonlist">${rows.join("")}</div></section>`;
+ document.title="复习课 | 拼音邮局";
 }
 function showShelf(){
  const colors=["#ead5ad","#c9dfce","#d5dfef","#f4d29d","#f1d0c3","#dcd9e9"];
@@ -232,12 +252,53 @@ function speak(text,id){
  u.onerror=()=>{if(activeUtterance===u){activeUtterance=null;node.textContent="语音未播放。请家长读给孩子听。";}};
  synth.speak(u);
 }
+function showSounds(){
+ const sample=(py,hint="")=>button(
+  `<span>${ico("sound")} <b lang="zh-Latn-pinyin">${py}</b></span>${hint?`<small>${hint}</small>`:""}`,
+  "sample","sample",`data-py="${py}" aria-label="听 ${py} ${hint}"`);
+ const vowels=["āáǎà","ōóǒò","ēéěè","īíǐì","ūúǔù","ǖǘǚǜ"];
+ main.innerHTML=`<div class="section-head sound-head"><div><div class="eyebrow"><a href="#guide">‹ 家长手册</a></div><h1>听听 o 和 ou</h1>
+ <p class="lead">同一个人读，都是第一声。听听声音的结尾，再对着镜子试一试。</p></div></div>
+ <section class="pagepanel sound-check">
+ <div class="sound-pair">${sample("ō","嘴唇拢圆，保持不动")}${sample("ōu","像“欧”，向 u 收拢")}</div>
+ <p role="status" class="sound-status"></p>
+ <p>刚学 o，只跟着左边读就好。学到 b 时，再听一听完整的音节。</p>
+ <div class="sound-word">${sample("bō")}<span>菠萝的“菠”</span></div>
+ <h2>六个单韵母的四声</h2>
+ <div class="sound-table">${vowels.map(row=>[...row].map(py=>sample(py)).join("")).join("")}</div>
+ <div class="actions"><a href="#review/14" class="smallbtn">复习六个单韵母</a><a href="#today" class="smallbtn primary">回到第 ${state.last} 课</a></div>
+ <details><summary>真人录音来源</summary>
+ <p>单韵母、一声和对比用的 ōu 选自<a href="https://el.minoh.osaka-u.ac.jp/flit/public/zh/pncat/index.html">大阪大学世界语言研究中心《ウェブカメラで学ぶ中国語発音入門》</a>，郭修静监修。节选、调节音量并转为 MP3，片段沿用 <a href="https://creativecommons.org/licenses/by-nc-sa/2.1/jp/">CC BY-NC-SA 2.1 JP</a>。</p>
+ <p>单韵母二、三、四声来自密歇根州立大学 <a href="https://tone.lib.msu.edu/">Tone Perfect</a>，Catherine Ryu 与普通话声调研究团队、校图书馆制作。取自 <a href="https://levelupmandarin.com/sound-chart/">Level Up Mandarin</a> 的 MV3 真人录音，调整音量和首尾留白并转码，按其标注的 <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a> 用于非商业教学。</p>
+ <p>bō 来自 <a href="https://github.com/hugolpz/audio-cmn">Audio-CMN</a>，Chen Wang 等录制，沿用 <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>。</p></details>
+ </section>`;
+ document.title="单韵母试听 | 拼音邮局";
+}
+async function playSample(b){
+ const status=main.querySelector(".sound-status");
+ const pending=window.playLessonClip("py-"+b.dataset.py);
+ b.playback=pending;
+ const loading=setTimeout(()=>{status.textContent="正在加载声音…";},350);
+ status.textContent="";
+ b.classList.add("playing");
+ try{
+  if(await pending)status.textContent="";
+ }catch{
+  status.textContent="这段声音没能播放，联网后请再点一次。";
+ }finally{
+  clearTimeout(loading);
+  if(b.playback===pending){
+   b.classList.remove("playing");
+   delete b.playback;
+  }
+ }
+}
 function showGuide(){
  main.innerHTML=`<div class="section-head"><div><div class="eyebrow"><span class="small-line"></span>给陪孩子读书的大人</div><h1>家长手册</h1><p class="lead">先听孩子怎么读，再请她按拼音拿一样东西，或讲一讲刚才读到的事。</p></div></div>
- <section class="pagepanel"><div class="guide-grid">
+ <section class="pagepanel"><a href="#guide/sounds" class="smallbtn primary sound-link">${ico("sound")}听听 o 和 ou · 单韵母四声</a><div class="guide-grid">
  <article><h3>第一天怎么开始</h3><p>点第 1 课右上角「全屏」，请孩子点屏幕中央的大信封。先看图跟读“张大嘴巴 a a a”，再一起照镜子。看完两笔示范，可以用手指空写一次。第一天的四声只需听和模仿，第 5、6 课再练辨别。</p></article>
  <article><h3>学过 yi、wu、yu 怎么接</h3><p>已经学过六个单韵母，可以从<a href="#lesson/15">第 15 课</a>开始。若 u 和 ü 还混淆，先用<a href="#lesson/13/listen">第 13 课听音卡</a>玩一轮。第 53、54、55 课依次重学 yi、wu、yu。读 ǘ 时保持口形，翻开 yú，再换 yǔ 听听。</p></article>
- <article><h3>一课可以分两次</h3><p>复习 2 分钟，新授 4 分钟，游戏 4～6 分钟，写画 2～3 分钟，指读 3～5 分钟。第 15 课先让孩子把 b 拼上 ā、ō、ǐ、ù，顺序由她挑。想停就先停，下次点“来上课”接着这张卡。想多玩，在听音页点右下角的回转箭头，换成同声调的卡再试。</p></article>
+ <article><h3>一课可以分两次</h3><p>新授约 4 分钟，游戏 4～6 分钟，写画 2～3 分钟，指读 3～5 分钟。第 15 课直接学 b，右边换成 ā、ō、ǐ、ù，顺序由孩子挑。想停就先停，下次点“来上课”接着这张卡。想温习旧内容，可以另选<a href="#reviews">复习课</a>，原课的进度会保留。</p></article>
  <article><h3>把操作交给孩子</h3><p>点信封开始。看见手指，点一张卡。请她先读，再按喇叭听示范。听音选卡和读音找图时，问号可以重听玩法，答对后点绿色圆钮进下一题。下方的“下一张”可直接换活动。想离开屏幕时，在教案点“打印字卡”，把同组卡片打乱。没有话筒录音或发音评分，读得怎样由大人听一听。</p></article>
  <article><h3>孩子卡住时</h3><p>比如把 bā 拼成 pā，先把手掌放嘴前，比较轻轻发音和送气，再只换回一个音。明天从同一张卡开始。若反复需要示范，可把同一课分两天玩，后面的课顺延。</p></article>
  <article><h3>什么时候算能读书</h3><p>翻一页没听过的拼音书，先盖住汉字，等孩子拼。读完请她指出是谁、做了什么，或演出来。把“自己会了 / 一起做了 / 下次再玩”记在课末；隔天换一页再看。16 周是安排进度，孩子的表现决定下一步。</p></article></div>
@@ -316,7 +377,7 @@ async function printCards(){
  window.print();
 }
 function preparePrint(){const d=lesson();const row=(t,v)=>`<section><h2>${t}</h2><p>${lessonText(v)}</p></section>`;
- document.getElementById("print-area").innerHTML=`<div class="print-head"><p>拼音邮局　·　第 ${weekOf(current)} 周　/　第 ${current} 课</p><h1>${esc(d.title)}</h1><p>${lessonText(d.goal)}</p></div>${row("复习",d.review)}${row("学新的",d.teach)}${row("游戏",d.game)}${row("亲子选卡",d.pick+"　"+d.choices.join("　/　"))}${row("写一写",d.write)}<div class="print-models">${(d.writeModels || [d.trace]).map(window.makeCopybook).join("")}</div><section><h2>${d.book?esc(d.book):"指读条"}</h2>${pageData(d).map(([py],i)=>`<p class="pin">${d.extraPages?`${i+1}. `:""}${lessonText(py)}</p>`).join("")}</section>${row("读完再问",d.question)}${row("家长看这里","对应意思："+pageData(d).map(p=>p[1]).join(" ")+"　可以这样回答："+d.answer+"　选卡："+d.choices[d.correct])}${row("收信前",d.check)}${row("卡住时",d.help)}`;
+ document.getElementById("print-area").innerHTML=`<div class="print-head"><p>拼音邮局　·　第 ${weekOf(current)} 周　/　第 ${current} 课</p><h1>${esc(d.title)}</h1><p>${lessonText(d.goal)}</p></div>${stageOrder(d).includes(0)?row("复习",d.review):""}${row(stageName(d,1),d.teach)}${row("游戏",d.game)}${row("亲子选卡",d.pick+"　"+d.choices.join("　/　"))}${row("写一写",d.write)}<div class="print-models">${(d.writeModels || [d.trace]).map(window.makeCopybook).join("")}</div><section><h2>${d.book?esc(d.book):"指读条"}</h2>${pageData(d).map(([py],i)=>`<p class="pin">${d.extraPages?`${i+1}. `:""}${lessonText(py)}</p>`).join("")}</section>${row("读完再问",d.question)}${row("家长看这里","对应意思："+pageData(d).map(p=>p[1]).join(" ")+"　可以这样回答："+d.answer+"　选卡："+d.choices[d.correct])}${row("收信前",d.check)}${row("卡住时",d.help)}${stageOrder(d).includes(0)?"":row("自选复习",d.review)}`;
 
 }
 function goStage(i){tab=i;renderStage();}
@@ -324,9 +385,9 @@ function action(ev){
  const b=ev.target.closest("[data-action]");if(!b)return;
  const a=b.dataset.action, steps=stageOrder(lesson());
  switch(a){
-
+ case "sample":playSample(b);break;
  case "card":if(b.hash===location.hash){ev.preventDefault();setRoute();}break;
- case "start":goStage(0);document.getElementById("work").scrollIntoView({block:"start"});document.querySelector('[data-tab="0"]').focus({preventScroll:true});break;
+ case "start":goStage(steps[0]);document.getElementById("work").scrollIntoView({block:"start"});document.querySelector(`[data-tab="${tab}"]`).focus({preventScroll:true});break;
  case "cold-start":goStage(4);document.getElementById("work").scrollIntoView();if(lesson().extraPages)openBook(currentBook(lesson()));break;
  case "tab":goStage(Number(b.dataset.tab));break;
  case "next-stage":case "prev-stage":goStage(steps[steps.indexOf(tab)+(a==="next-stage"?1:-1)]);document.querySelector(`[data-tab="${tab}"]`).focus({preventScroll:true});break;

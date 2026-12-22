@@ -63,7 +63,7 @@ def slow_course(browser, url, limited):
         page.goto(url + "#lesson/15/cover", wait_until="commit")
         page.wait_for_function("window.coverReady>0")
         page.locator(".big-envelope").tap()
-        page.wait_for_selector("[data-media=saved] .warm")
+        page.wait_for_selector("[data-media=saved] .paper-content.scene")
         metrics = page.evaluate("""()=>({
             coverMs:Math.round(window.coverReady), savedMs:Math.round(performance.now()),
             page:performance.getEntriesByType('navigation')[0].encodedBodySize,
@@ -85,7 +85,7 @@ def slow_course(browser, url, limited):
         page.on("pageerror", lambda err: errors.append(str(err)))
         opened = page.goto(url + "#today")
         assert opened.from_service_worker
-        page.wait_for_selector("[data-media=saved] .warm")
+        page.wait_for_selector("[data-media=saved] .paper-content.scene")
         print("Offline resume (ms)", round(page.evaluate("performance.now()")), flush=True)
         for day in range(15, 22):
             page.goto(url + f"#lesson/{day}/cover")
@@ -102,6 +102,82 @@ def slow_course(browser, url, limited):
         assert page.locator('[data-practice="back"]').get_attribute("aria-label") == "yú"
         assert not errors, errors
         print("Full offline week, progress and reconnection passed", flush=True)
+
+
+def vowel_samples(browser, url):
+    with device(browser) as context:
+        page = context.new_page()
+        direct = url + "?v=sounds"
+        page.goto(direct + "#guide/sounds")
+        page.wait_for_selector(".sound-pair")
+        assert not page.evaluate("performance.getEntriesByType('resource').some(r=>r.name.includes('/assets/media/'))")
+        # Observe actual playback promises, including the offline replay.
+        observe = """()=>{
+            const play=window.playLessonClip;
+            window.playLessonClip=key=>{
+                window.sampleKey=key;
+                return window.sampleDone=play(key);
+            };
+        }"""
+        page.evaluate(observe)
+        for sound in ("ō", "ōu", "bō"):
+            page.locator(f'.sample[data-py="{sound}"]').first.tap()
+            assert page.evaluate("window.sampleKey") == "py-" + sound
+            assert page.evaluate("window.sampleDone") is True
+        page.goto(direct + "#review/14")
+        page.wait_for_selector("[data-media=saved] .group")
+        page.close()
+        context.set_offline(True)
+        page = context.new_page()
+        assert page.goto(direct + "#review/14").from_service_worker
+        page.wait_for_selector("[data-media=saved] .group")
+        page.evaluate(observe)
+        page.locator('.group-card[data-index="1"]').tap()
+        assert page.evaluate("window.sampleKey") == "py-o"
+        assert page.evaluate("window.sampleDone") is True
+        print("On-demand ō, ōu, bō and offline review o passed", flush=True)
+
+
+def mouth_video(browser, url):
+    # Exercise touch targets and native controls without relying on a remote site.
+    with device(browser, intercept=True) as context:
+        page = context.new_page()
+        attempts = []
+        def unavailable(route):
+            attempts.append(route.request.url)
+            route.abort()
+        page.route("**/*.mp4", unavailable)
+        page.goto(url + "#lesson/15/mouth")
+        page.locator(".paper-corner").tap()
+        assert page.locator(".mouth").count() and not attempts
+        for target in (".mouth-slot svg", '.on-paper[data-mail="video"]'):
+            page.locator(target).first.tap()
+            page.wait_for_selector(".mouth-slot a")
+            assert attempts[-1].endswith("/f-s01.mp4")
+            count = len(attempts)
+            page.locator('.mouth-slot [data-mail="video"]').tap()
+            page.wait_for_selector(".mouth-slot a")
+            assert len(attempts) > count
+            page.locator('[data-mail="diagram"]').tap()
+            page.wait_for_selector(".mouth-slot svg")
+        page.evaluate("""()=>{
+            document.querySelector('.on-paper').click();
+            const player=document.querySelector('.mouth-slot video');
+            player.dispatchEvent(new MouseEvent("click",{bubbles:true}));
+            player.dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowRight",bubbles:true}));
+        }""")
+        assert page.locator(".paper-content.mouth").count() == 1
+        page.locator(".mail-footer [data-mail=next]").tap()
+        page.wait_for_selector(".paper-content.blend")
+        for day, vowel in [(8, "i"), (9, "u"), (10, "ü")]:
+            page.goto(url + f"#lesson/{day}/mouth")
+            page.wait_for_selector(".mouth-slot")
+            label = page.evaluate("""()=>{
+                document.querySelector('.on-paper').click();
+                return document.querySelector('video').getAttribute('aria-label');
+            }""")
+            assert label == vowel + " 的真人示范", label
+        print("Video, diagram, controls, fallback and retry stayed on the mouth card", flush=True)
 
 
 def interrupted(browser, url):
@@ -159,6 +235,8 @@ def main():
     with sync_playwright() as pw, local_site() as url:
         browser = pw.webkit.launch() if args.webkit else pw.chromium.launch(executable_path=args.browser)
         slow_course(browser, url, not args.webkit)
+        vowel_samples(browser, url)
+        mouth_video(browser, url)
         interrupted(browser, url)
         proxy(browser, url)
         if args.url:

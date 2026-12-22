@@ -326,7 +326,14 @@
     }
   }
   if (window.isSecureContext && "serviceWorker" in navigator) {
-    checkPage = navigator.serviceWorker.register("./sw.js").then(()=>navigator.serviceWorker.ready)
+    checkPage = navigator.serviceWorker.register("./sw.js").then(registration=>{
+      // The previous worker ignored version links. A direct visit to a new
+      // release should refresh that worker even in a recently opened browser.
+      if (registration.active && !registration.installing && new URLSearchParams(location.search).has("v")) {
+        registration.update().catch(()=>{});
+      }
+      return navigator.serviceWorker.ready;
+    })
       .then(async ()=>{
         const pages = await caches.open("pinyin-post-page-1");
         shellSaved = !!await pages.match(new URL("./", location.href));

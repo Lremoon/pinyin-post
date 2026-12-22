@@ -104,14 +104,8 @@ def lesson_items(data, day, aliases):
             add("art-" + data["storyIllustrations"][book][day["page"] - 1 + i])
             add(*("word-" + word for word in re.findall(r"[^\W\d_]+(?:'[^\W\d_]+)*", text.lower().replace("’", "'"))))
     else:
-        if day.get("warm"):
-            add("cue-listen")
-            say(*day["warm"])
         if day.get("envelopeReview"):
-            for key in day["envelopeReview"]:
-                sample = key if key in VOWELS else data["phonics"][key]["examples"][0]["py"]
-                if bare(sample) == key:
-                    say(sample)
+            say(*day["reviewSamples"])
             if n == 4:
                 add("cue-match")
         elif not day.get("envelopeSound"):

@@ -49,11 +49,16 @@ def compile_practice(data):
     data["illustrations"] = illustrations
     data["units"] = UNITS
     cues = {"cue-" + key: value for key, value in spec["prompts"].items()}
-    sounds = set(illustrations) | {form for vowel in "aoeiuü" for form in tones(vowel)}
-    previous = None
+    sounds = set(illustrations) | {"ōu"} | {form for vowel in "aoeiuü" for form in tones(vowel)}
     for row in data["days"]:
         number = row["day"]
         practice = spec["lessons"].get(str(number), {})
+        if keys := row.get("envelopeReview"):
+            row["reviewSamples"] = [
+                key if key in ("a", "o", "e", "i", "u", "ü") else
+                "ōu" if key == "ou" else data["phonics"][key]["examples"][0]["py"]
+                for key in keys]
+            sounds.update(row["reviewSamples"])
         if "challenge" in practice:
             row["challenge"] = practice["challenge"]
         if "challenge" in row:
@@ -93,9 +98,6 @@ def compile_practice(data):
                 if bare(back) not in ("yi", "wu", "yu") or front.translate(str.maketrans("üǖǘǚǜ", "uūúǔù")) != back[1:]:
                     raise ValueError(f"Day {number}: mismatched flip")
                 sounds.update((front, back))
-        if previous and 3 <= number <= 84 and not row.get("envelopeReview"):
-            row["warm"] = previous
-        previous = row.get("transfer") or row.get("listen", previous)
         if number <= 14:
             visible = [row["read"], row["focus"], row["trace"], *row["choices"], *row.get("listen", [])]
             if re.search(r"[yw]", " ".join(visible).lower()):

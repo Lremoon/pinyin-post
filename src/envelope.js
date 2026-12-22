@@ -12,7 +12,7 @@ function fourTones(base) {
   if (vowel < 0) return [];
   return accent.map(mark => chars.map((ch,i) => i === vowel ? (ch + mark).normalize("NFC") : ch).join(""));
 }
-const labels = {cover:"封面",scene:"看图",mouth:"口形",stroke:"笔顺",tones:"换声调",examples:"看图读音",reading:"指读",warm:"热身",flip:"翻一翻",whole:"整张读",listen:"听音选卡",pictures:"读音找图",challenge:"听问选答",match:"看口形，找字母",group:"一起复习",blend:"换卡拼读",send:"我来寄信",pictureQuiz:"看图选一选"};
+const labels = {cover:"封面",scene:"看图",mouth:"口形",stroke:"笔顺",tones:"换声调",examples:"看图读音",reading:"指读",flip:"翻一翻",whole:"整张读",listen:"听音选卡",pictures:"读音找图",challenge:"听问选答",match:"看口形，找字母",group:"一起复习",blend:"换卡拼读",send:"我来寄信",pictureQuiz:"看图选一选"};
 const bookIcon = '<svg aria-hidden="true" viewBox="0 0 110 85" stroke="#285d45" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M55 19Q35 6 8 12v57q25-7 47 5 22-12 47-5V12Q75 6 55 19v55" fill="#fffdf5"/><path d="M19 29q12-3 25 3m-25 11q12-3 25 3m22-14q13-6 25-3M66 46q13-6 25-3"/></svg>';
 const drawing = `<svg viewBox="0 0 800 430" preserveAspectRatio="none" aria-hidden="true" class="mail-fold"><path d="M0 3 378 249Q400 264 422 249L800 3" fill="#f7cf71" stroke="#bf8c34" stroke-width="2.4"/><path d="m0 430 254-185m546 185L546 245" fill="none" stroke="#d4a348" stroke-width="2"/></svg>`;
 const stamp = `<span class="postage" aria-hidden="true"><svg viewBox="0 0 60 60"><path fill="#d9e9d8" d="M3 3h54v54H3z"/><path d="M10 43q6-19 17-11l18-15-4 12 9-5q-9 21-28 16l-9 6z" fill="#286247"/><path d="m31 29 4-18 6 11" fill="#588969"/><circle cx="42" cy="22" r="1.5" fill="#ffefcb"/><circle cx="15" cy="15" r="5" fill="#e09946"/></svg></span>`;
@@ -35,7 +35,7 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete, o
   let enlarged = null;
   let match = lesson.day === 4 ? window.newMouthMatch(keys.length) : null;
   let activeSteps = [];
-  const practiceKinds = ["warm","blend","flip","listen","pictures","challenge"];
+  const practiceKinds = ["blend","flip","listen","pictures","challenge"];
   const memory = {};
   const paired = !review && keys.length>1;
   const mainKey = keys[0];
@@ -46,7 +46,6 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete, o
   function deck() {
     const steps = ["cover"];
     if (reading) return [...steps, ...pages.map(() => "reading"), "challenge", "stroke"];
-    if (lesson.warm) steps.push("warm");
     if (review) steps.push("group");
     if (lesson.day===4) steps.push("match");
     if (!review && !application) steps.push("scene","mouth");
@@ -112,7 +111,13 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete, o
       const ink = reading ? `${options.bookArt ? window.coursePicture(options.bookArt,lesson.book) : bookIcon}<span>${safe(lesson.book)}</span>` : keys.length > 1 ? groupArt() : coverGlyph(key);
       return `${drawing}${stamp}<span class="mail-seal ${reading?"book-seal":keys.length>1?"many-letters":""}">${ink}</span><span class="open-tag">${closed ? "再打开一次" : "打开信封"}</span>`;
     }
-    if (kind === "group") return `<div class="group-row" aria-label="今天的复习卡">${keys.map((k,i)=>`<button class="group-card" data-mail="hear" data-index="${i}" aria-pressed="${i===selected}">${coverGlyph(k)}</button>`).join("")}</div><div class="group-mouth">${window.mouthDiagram(normalized,{child:true})}</div>`;
+    if (kind === "group") {
+      const sample=lesson.reviewSamples[selected];
+      // A syllable like bā is an example, never the sound of the bare initial b.
+      const example=bare(sample)!==key?`<button type="button" class="group-sample" data-mail="tone-hear" data-py="${safe(sample)}" aria-label="听例音 ${safe(sample)}">${window.practiceIcons.speaker}${coverGlyph(sample)}</button>`:"";
+      return `<div class="group-row" aria-label="今天的复习卡">${keys.map((k,i)=>`<button class="group-card" data-mail="hear" data-index="${i}" aria-pressed="${i===selected}">${coverGlyph(k)}</button>`).join("")}</div>
+        <div class="group-mouth">${window.mouthDiagram(normalized,{child:true})}</div>${example}`;
+    }
     if (kind === "match") {
       if (round === keys.length) return `<div class="match-win">✓</div><div class="group-row solved">${groupArt()}</div>${control("match-again","↻　再玩一次")}`;
       return `<div class="group-mouth">${window.mouthDiagram(keys[match.questions[round]],{child:true})}</div><div class="group-row">${match.cards.map(i=>`<button data-mail="guess" data-index="${i}" class="group-card" aria-label="${safe(keys[i])}">${coverGlyph(keys[i])}</button>`).join("")}</div><div class="match-status" role="status">${round+1} / ${keys.length}</div>`;
@@ -124,7 +129,7 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete, o
     }
     if (kind === "mouth") {
       const media = window.mouthMedia?.(normalized);
-      return `<div class="mouth-slot">${window.mouthDiagram(normalized,{child:true})}</div>${media ? control("video","▷　看真人示范","on-paper") : ""}`;
+      return `<div class="mouth-slot${media?" playable":""}">${window.mouthDiagram(normalized,{child:true})}</div>${media ? control("video","▶　看真人示范","on-paper main-control") : ""}`;
     }
     if (kind === "stroke") return '<div class="stroke-player"></div>';
     if (kind === "tones") return toneCard(key);
@@ -150,19 +155,21 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete, o
   }
   function render(enter=false) {
     window.stopLessonClip?.();
+    host.querySelector("video")?.pause();
     activeSteps=deck();
     const kind=activeSteps[page];
-    const passive = ["scene","mouth"].includes(kind) || (kind==="reading" && !reading);
+    const passive = kind==="scene" || (kind==="reading" && !reading);
     options.onPage?.(page);
     host.innerHTML = `<section class="mail-class ${page ? "letter-open":"letter-shut"}" aria-label="信封课堂">
       <div class="desk-head"><div><span class="lesson-kicker"><span class="kicker-week">第 ${Math.ceil(lesson.day/7)} 周　/　</span>第 ${lesson.day} 课</span>${window.courseMedia?'<span class="media-busy" role="status">正在加载…</span><button type="button" data-retry-media aria-label="重新加载本课的图和声音">↻ 重试</button>':""}<h1>${safe(lesson.title)}</h1></div>
-      <div class="desk-tools"><a class="mail-control" href="#weeks/${Math.ceil(lesson.day/7)}">课程表</a>${control("full","⛶　全屏")}</div></div>
+      <div class="desk-tools">${options.reviewing?'<a class="mail-control" href="#today">回原课</a>':`<a class="mail-control" href="#weeks/${Math.ceil(lesson.day/7)}">课程表</a>`}${control("full","⛶　全屏")}</div></div>
       <div class="mail-center">
         ${paired && ["scene","mouth","tones","examples"].includes(kind) ? `<div class="review-keys" aria-label="选择拼音卡">${keys.map((k,i)=>`<button data-mail="select" data-index="${i}" aria-pressed="${i===selected}">${coverGlyph(k)}</button>`).join("")}</div>` : ""}
         <div class="mail-holder">${page ? `<article class="letter-page"${passive ? ' data-mail="next"' : ""} aria-label="${labels[kind]}">
           <div class="paper-corner">${labels[kind]}</div><div class="paper-content ${kind}">${face(kind)}</div></article>` :
           `<button class="big-envelope" data-mail="next" aria-label="${closed?"再次打开信封":"打开信封"}">${face("cover")}</button>`}</div>
-        <div class="mail-footer" aria-live="polite">${closed?`<strong>✓　今天学完了</strong>${lesson.day<112?`<a class="mail-control" href="#lesson/${lesson.day+1}">下一课</a>`:""}`:
+        <div class="mail-footer" aria-live="polite">${closed && options.reviewing?'<strong>✓　复习完成</strong><a class="mail-control" href="#reviews">再选一课</a>':
+        closed?`<strong>✓　今天学完了</strong>${lesson.day<112?`<a class="mail-control" href="#lesson/${lesson.day+1}">下一课</a>`:""}`:
         enlarged !== null ? `${control("overview","返回图卡")}${control("next-picture","看下一幅　›","main-control")}` :
         page ? `${control("prev","‹　上一步")}<span>${page} / ${activeSteps.length-1}　${labels[kind]}</span>${control("next",page===activeSteps.length-1?"✓　收信":"下一张　›","main-control")}` :
         ""}</div>
@@ -221,8 +228,10 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete, o
     }
   }
   host.onclick=async e => {
-    const b=e.target.closest("[data-mail]");if(!b || closing || e.target.closest("a,summary,video"))return;
-    if(e.target.closest(".story-illustration"))return;
+    if(closing || e.target.closest("a,summary,video,.story-illustration"))return;
+    const b=e.target.closest("[data-mail]") ||
+      (e.target.closest(".mouth-slot.playable") && host.querySelector('[data-mail="video"]'));
+    if(!b)return;
     switch(b.dataset.mail) {
     case "enlarge": enlarged=Number(b.dataset.index);render();host.querySelector('[data-mail="overview"]').focus({preventScroll:true});break;
     case "overview": backToCards();break;
@@ -232,12 +241,22 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete, o
     case "video": {
       const media=window.mouthMedia?.(bare(keys[selected]));
       if (!media) break;
+      window.stopLessonClip();
       const slot=host.querySelector(".mouth-slot");
-      slot.innerHTML=`<video controls playsinline aria-label="${safe(media.sample || keys[selected])} 的真人示范"></video><small>大阪大学世界语言研究中心 · ${safe(media.sample || keys[selected])}</small>`;
+      // The catalogue files for i, u and ü are named yi, wu and yu. Show
+      // only the vowel the child is learning until the spelling lessons.
+      const sample=letters.includes(keys[selected])?keys[selected]:media.sample || keys[selected];
+      slot.classList.remove("playable");
+      slot.innerHTML=`<video controls playsinline aria-label="${safe(sample)} 的真人示范"></video><small role="status">正在加载真人示范…</small>`;
       const video=slot.querySelector("video");
-      video.onerror=()=>{slot.innerHTML=`<span>视频暂时未能载入。</span><a href="${safe(media.url)}" target="_blank" rel="noopener noreferrer">打开原版视频</a>`;};
+      const status=slot.querySelector("small");
+      video.oncanplay=()=>{status.textContent=`大阪大学世界语言研究中心 · ${sample}`;};
+      video.onerror=()=>{
+        slot.innerHTML=`<span role="status">视频需要联网，暂时未能载入。</span>${control("video","↻　再试一次")}<a href="${safe(media.url)}" target="_blank" rel="noopener noreferrer">打开原版视频</a>`;
+      };
       video.src=media.url;video.play().catch(()=>{});
-      b.dataset.mail="diagram";b.textContent="看口形图";break;
+      const toggle=host.querySelector(".mouth .on-paper");
+      toggle.dataset.mail="diagram";toggle.textContent="看口形图";break;
     }
     case "diagram": render();break;
     case "match-again":
@@ -258,8 +277,8 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete, o
       selected=Number(b.dataset.index);
       render();
       const key=keys[selected];
-      const sample=letters.includes(key)?key:phonics[key].examples[0].py;
-      if (letters.includes(key) || bare(sample)===key) play("py-"+sample);
+      const sample=lesson.reviewSamples[selected];
+      if (bare(sample)===key) play("py-"+sample);
       break;
     }
     case "select":
@@ -277,6 +296,7 @@ window.mountEnvelope = function mountEnvelope(host, lesson, phonics, complete, o
     }
   };
   host.onkeydown=e=>{
+    if(e.target.closest("video"))return;
     if (e.target.matches('g[data-mail="tone-hear"]') && ["Enter"," "].includes(e.key)) {
       e.preventDefault();
       e.target.dispatchEvent(new MouseEvent("click",{bubbles:true}));

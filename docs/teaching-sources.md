@@ -41,8 +41,17 @@
 
 词例说明文字由课程编写，用来提醒家长该选哪个字义，比如“挨着坐”读 āi，“挨饿”读 ái。音节和例字的录音按拼音和声调索引。个别轻声要放在词里听，比如 me 用「什么」的末尾示范。[汉典《挨》](https://zdic.net/hans/%E6%8C%A8)
 
+## 单韵母真人录音
+
+单独读 o 时，双唇轻轻拢圆，从起音到结束保持口形。ou 是复韵母，尾音向 u 滑动。[内蒙古师范大学普通话培训测试工作站《普通话语音分析》](https://pc.imnu.edu.cn/info/1063/1097.htm)分别说明了两者的舌位和唇形。家长可以在[试听页](https://lremoon.github.io/pinyin-post/#guide/sounds)比较同一位发音人的 ō 和 ōu。早期课堂只播放当课的音。bō 等完整音节保留连续的真人读音。
+
+- 单韵母及第一声和对比音 ōu 选自[大阪大学《ウェブカメラで学ぶ中国語発音入門》](https://el.minoh.osaka-u.ac.jp/flit/public/zh/pncat/index.html)。国立大学法人大阪大学世界言語研究センター制作，郭修靜监修，高洋、李楠、張碩、楊霊琳协力。课程节选第一遍男声示范，调整音量、淡化剪辑边界并转为单声道 MP3，片段按原许可 [CC BY-NC-SA 2.1 JP](https://creativecommons.org/licenses/by-nc-sa/2.1/jp/) 提供。[o 原片](https://el.minoh.osaka-u.ac.jp/flit/public/zh/pncat/data/movie/flv/m-y11.mp4)与 [ou 原片](https://el.minoh.osaka-u.ac.jp/flit/public/zh/pncat/data/movie/flv/m-y12.mp4)可直接对照。
+- 二、三、四声来自 Catherine Ryu、Mandarin Tone Perception & Production Team 与 Michigan State University Libraries 的 [Tone Perfect](https://tone.lib.msu.edu/)（2017）。选用 MV3 发音人的单音节录音，按[项目团队说明](https://ideah.pubpub.org/pub/hh90jpsu/release/1)用于教学。录音取自 [Level Up Mandarin 声韵表](https://levelupmandarin.com/sound-chart/)，依[该站来源清单](https://levelupmandarin.com/native-audio/data/credits.json)标注的 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) 非商业使用。混为单声道，调整首尾留白、音量、剪辑边界并转码。保留每声原有的音高和时长。
+
+制作时把大阪大学原片目录 `data/movie/flv/` 中的 `m-y01`、`m-y11`、`m-y06`、`m-y14`、`m-y24`、`m-y33`、`m-y12` 分别按原文件名转成 44100 Hz 单声道 PCM WAV，例如 `ffmpeg -i m-y11.mp4 -vn -ac 1 -ar 44100 m-y11.wav`。按[声韵表的原始条目](https://levelupmandarin.com/native-audio/data/legacy-index.json)选出 a、o、e、yi、wu、yu 的二至四声，保留 `o2_MV3_MP3.mp3` 这类文件名。把这 7 个 WAV 和 18 个 MP3 放进同一目录。`tools/make_practice_audio.py` 中的 `DEMOS` 记录了各段起止时间。两组许可分别适用于各自片段。
+
 ## 儿童画面与原版真人示范
 
 情境卡采用小学拼音教学中常见的物象。课堂里的唱歌女孩、打鸣公鸡、游水白鹅以及四幅“啊”的表情图是为本课程绘制的插画。四线三格与分色笔顺由网页绘制。
 
-口形卡同时提供两种视角。网页内置的正面唇形和侧面舌位为课程绘制的示意图。点「看真人示范」将从大阪大学世界语言研究中心加载原版视频，同一画面能看到发音人的正面与侧面。郭修静监修。原站标注 CC BY-NC-SA 2.1 JP。声母常放进音节示范，按钮下标出所用的实际音节。离线时可使用内置示意图。[大阪大学原版全套发音教材](https://el.minoh.osaka-u.ac.jp/flit/public/zh/pncat/index.html) · [a 的完整示范](https://el.minoh.osaka-u.ac.jp/flit/public/zh/pncat/data/movie/flv/f-y01.mp4)
+口形卡同时提供两种视角。网页内置的正面唇形和侧面舌位为课程绘制的示意图。点口形图或「看真人示范」会在当前卡片加载大阪大学世界语言研究中心的原版视频，同一画面能看到发音人的正面与侧面。郭修静监修。原站标注 CC BY-NC-SA 2.1 JP。声母常放进音节示范，按钮下标出所用的实际音节。离线时可使用内置示意图。[大阪大学原版全套发音教材](https://el.minoh.osaka-u.ac.jp/flit/public/zh/pncat/index.html) · [a 的完整示范](https://el.minoh.osaka-u.ac.jp/flit/public/zh/pncat/data/movie/flv/m-y01.mp4)

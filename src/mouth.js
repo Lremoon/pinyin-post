@@ -233,13 +233,14 @@
 
   // The original public catalogue is data/movie/movielist.js on the Osaka
   // University course page. IDs are its file IDs, not phonetic guesses.
-  // All 57 videos below returned a video/mp4 response and a valid ftyp signature.
+  // Match the speaker in the isolated vowel examples and the parent comparison.
   const osakaSamples = new Map();
+  const vowelDemos = new Set(["a","o","e","yi","wu","yu","ou"]);
   const osakaRoot='https://el.minoh.osaka-u.ac.jp/flit/public/zh/pncat/data/movie/flv/';
   const consonantSamples='ba pa ma fa da ta na la ga ka ha ji qi xi zhi chi shi ri zi ci si'.split(' ');
   const finalSamples='a ai ao an ang e er ei en eng o ou ong yi ya yao yan yang ye yin ying you yong wu wa wai wan wang wei wen weng wo yu yuan yue yun'.split(' ');
   for (const [prefix,samples] of [['s',consonantSamples],['y',finalSamples]]) {
-    samples.forEach((sample,i)=>osakaSamples.set(sample,`f-${prefix}${String(i+1).padStart(2,'0')}`));
+    samples.forEach((sample,i)=>osakaSamples.set(sample,`${vowelDemos.has(sample)?"m":"f"}-${prefix}${String(i+1).padStart(2,'0')}`));
   }
   const sourceAliases=Object.assign(Object.create(null),{
     b:'ba',p:'pa',m:'ma',f:'fa',d:'da',t:'ta',n:'na',l:'la',g:'ga',k:'ka',h:'ha',

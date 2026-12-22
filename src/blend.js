@@ -175,8 +175,7 @@
 
     const reading = step==="challenge";
     const pictures = step==="pictures";
-    const warm = step==="warm";
-    const regular = reading ? lesson.challenge.slice(1) : warm ? lesson.warm : lesson[step];
+    const regular = reading ? lesson.challenge.slice(1) : lesson[step];
     const contrast = step==="listen" && lesson.transfer;
     const choices = () => state.contrast ? contrast : regular;
     const target = () => state.order[state.round];
@@ -187,7 +186,6 @@
       const items=choices();
       state.order = reading ? [items[0]] : mix(items);
       if (!reading && before===state.order[0]) state.order.push(state.order.shift());
-      if (warm) state.order=state.order.slice(0,1);
       state.round=0;
       nextRound();
     }

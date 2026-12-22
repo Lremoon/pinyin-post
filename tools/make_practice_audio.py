@@ -1,7 +1,8 @@
 """Rebuild the offline MP3 bank, keeping human readings separate from spoken cues.
 
 python tools/make_practice_audio.py /path/to/audio-cmn /path/to/vits-melo-tts-zh_en
-The two inputs, credits and licenses are documented in README.md.
+python tools/make_practice_audio.py --vowels /path/to/vowel-sources
+Inputs, credits and licenses are documented in README.md.
 """
 import argparse
 import base64
@@ -11,11 +12,63 @@ from pathlib import Path
 import unicodedata
 
 import numpy as np
-import sherpa_onnx
 import soundfile as sf
 
 from build import course_data
-from practice import compile_practice, ROOT, MARKS, bare
+from practice import compile_practice, ROOT, MARKS, bare, tones
+
+
+# Osaka University's isolated, sustained examples. Times include the original
+# onset and release. Tone Perfect supplies actual readings for tones 2–4.
+DEMOS = {
+    "a": ("m-y01", 1.17, 2.21), "o": ("m-y11", 2.45, 3.39),
+    "e": ("m-y06", 1.85, 2.96), "i": ("m-y14", 1.97, 3.07),
+    "u": ("m-y24", 1.76, 2.97), "ü": ("m-y33", 1.37, 2.54),
+    "ōu": ("m-y12", 1.18, 2.17),
+}
+WHOLE = {"i": "yi", "u": "wu", "ü": "yu"}
+
+
+def vowel_sample(path, start=0, end=None):
+    wave, rate = sf.read(path, always_2d=True)
+    wave = wave[round(start * rate):round(end * rate) if end else None].mean(axis=1)
+    if rate != 44100 or len(wave) < .24 * rate or np.max(abs(wave)) < .05:
+        raise ValueError(f"Check vowel source {path}")
+    # Keep pitch, duration and formants intact. Smooth only the edit boundaries
+    # and bring the two recording sessions to a similar listening level.
+    ramp = np.linspace(0, 1, round(.005 * rate))
+    wave[:len(ramp)] *= ramp
+    wave[-len(ramp):] *= ramp[::-1]
+    frames = wave[:len(wave)//441 * 441].reshape(-1, 441)
+    powers = (frames**2).mean(axis=1)
+    rms = np.sqrt(powers[powers > powers.max() * .01].mean())
+    wave *= min(.83 / abs(wave).max(), .21 / rms)
+    if not end:
+        wave = np.pad(wave, (round(.08 * rate), round(.12 * rate)))
+    out = io.BytesIO()
+    sf.write(out, wave, rate, format="MP3", compression_level=.65)
+    return out.getvalue()
+
+
+def vowel_bank(directory, old):
+    def source(key, filename, *times):
+        if directory:
+            return vowel_sample(directory / filename, *times)
+        if "py-" + key not in old:
+            raise ValueError("Supply --vowels for the initial vowel recordings")
+        return base64.b64decode(old["py-" + key], validate=True)
+
+    result = {}
+    for base, (file, start, end) in DEMOS.items():
+        result[base] = source(base, file + ".wav", start, end)
+        if base == "ōu":
+            continue
+        for n, form in enumerate(tones(base), 1):
+            syllable = WHOLE.get(base, base)
+            result[form] = result[base] if n == 1 else source(form, f"{syllable}{n}_MV3_MP3.mp3")
+            if base in WHOLE:
+                result[tones(syllable)[n-1]] = result[form]
+    return result
 
 
 def recording(text):
@@ -32,6 +85,7 @@ def recording(text):
 
 
 def speaker(directory):
+    import sherpa_onnx
     vits = sherpa_onnx.OfflineTtsVitsModelConfig(
         model=str(directory / "model.onnx"), tokens=str(directory / "tokens.txt"),
         lexicon=str(directory / "lexicon.txt"), dict_dir=str(directory / "dict"),
@@ -57,6 +111,7 @@ def prompt_scorer(directory):
     from difflib import SequenceMatcher
     import re
     from pypinyin import lazy_pinyin
+    import sherpa_onnx
     reader = sherpa_onnx.OfflineRecognizer.from_paraformer(
         tokens=str(directory / "tokens.txt"), paraformer=str(directory / "model.int8.onnx"),
         num_threads=3)
@@ -94,18 +149,29 @@ def prompt(tts, text, score, old):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("recordings", type=Path)
-    parser.add_argument("model", type=Path)
+    parser.add_argument("recordings", type=Path, nargs="?")
+    parser.add_argument("model", type=Path, nargs="?")
+    parser.add_argument("--vowels", type=Path, help="Refresh the single vowels and ōu from licensed recordings")
     parser.add_argument("--output", type=Path, default=ROOT / "assets/audio/practice-clips.json")
     parser.add_argument("--reuse", action="store_true", help="Keep existing questions keyed by text")
     parser.add_argument("--asr", type=Path, help="Optional Paraformer model for spoken prompts")
     args = parser.parse_args()
     clips = {}
-    old = json.loads(args.output.read_text()) if args.reuse and args.output.exists() else {}
+    vowels_only = args.recordings is None
+    if (vowels_only and not args.vowels) or (not vowels_only and not args.model):
+        parser.error("Supply the recording and model directories, or --vowels for a vowel-only update")
+    existing = args.output if args.output.exists() else ROOT / "assets/audio/practice-clips.json"
+    saved = json.loads(existing.read_text()) if existing.exists() else {}
+    vowels = vowel_bank(args.vowels, saved)
+    old = saved if args.reuse else {}
     tts = None
     score = prompt_scorer(args.asr) if args.asr else None
     for key, text in compile_practice(course_data()).items():
-        if key.startswith("py-"):
+        if key.startswith("py-") and text in vowels:
+            raw = vowels[text]
+        elif vowels_only:
+            raw = base64.b64decode(saved[key], validate=True)
+        elif key.startswith("py-"):
             raw = (args.recordings / "64k" / recording(text)).read_bytes()
         elif key.startswith("ask-") and key in old and not score:
             raw = base64.b64decode(old[key])
