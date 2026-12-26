@@ -5,7 +5,7 @@ import base64
 import json
 import re
 from gzip import compress
-from practice import compile_practice
+from practice import bare, compile_practice, tones
 from web_media import pack_media
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -43,9 +43,99 @@ def course_data():
     data["days"] = days
     return data
 
+def check_reading(key, entry):
+    """Check the recording script against the printed tones, allowing connected speech."""
+    spoken = [s for s in entry["pinyin"].split() if s not in ",.!?"]
+    if len(spoken) != len(re.findall(r"[\u4e00-\u9fff]", entry["text"])):
+        raise ValueError(f"{key}: expected one syllable per character")
+    if key.startswith(("ask-", "cue-")):
+        return
+    printed = entry.get("printed", key.split("-", 1)[1])
+    line = "".join(c for c in printed.lower() if c.isalpha())
+    if bare(line) != bare("".join(spoken)) or spoken[:len(entry.get("prefix", []))] != entry.get("prefix", []):
+        raise ValueError(f"{key}: printed syllables differ from recording script")
+    syllables = []
+    for sound in spoken:
+        syllables.append(line[:len(sound)])
+        line = line[len(sound):]
+    for i, (written, sound) in enumerate(zip(syllables, spoken)):
+        if written == sound:
+            continue
+        allowed = set()
+        if i + 1 < len(syllables):
+            following = syllables[i + 1]
+            third, fourth = tones(bare(following))[2:]
+            if written == "yī":
+                allowed = {"yí" if following == fourth else "yì"}
+                if i and syllables[i - 1] == following:
+                    allowed.add("yi")
+            elif written == "bù" and following == fourth:
+                allowed = {"bú"}
+            elif written == tones(bare(written))[2] and following == third:
+                allowed = {tones(bare(written))[1]}
+        if sound not in allowed:
+            raise ValueError(f"{key}: check change from {written} to {sound}")
+
+
+def lesson_audio(data, needed_practice):
+    """Bind each printed line to a reviewed take, or to its individual cards."""
+    def bank(name):
+        return json.loads((ROOT / "assets/audio" / name).read_text(encoding="utf-8"))
+
+    practice = bank("practice-clips.json")
+    if missing := needed_practice.keys() - practice.keys():
+        raise ValueError(f"Regenerate practice audio for {sorted(missing)}")
+    clips = {key: practice[key] for key in needed_practice}
+    script = bank("reading-plan.json")
+    recorded = bank("lesson-clips.json")
+    singles = bank("story-syllables.json")
+    for key, entry in script.items():
+        check_reading(key, entry)
+    if mismatch := recorded.keys() ^ {k for k in script if k.startswith(("read-", "word-"))}:
+        raise ValueError(f"Check recordings against the reading script: {sorted(mismatch)}")
+    if recorded.keys() & singles.keys():
+        raise ValueError("Conflicting reader recordings")
+    clips.update(recorded)
+    clips.update(singles)
+    for key, prompt in needed_practice.items():
+        if key.startswith(("cue-", "ask-")) and script[key]["text"] != prompt:
+            raise ValueError(f"Recheck the recording for {key}: {prompt}")
+
+    needed = set()
+    for day in data["days"]:
+        day["readingClips"] = []
+        pages = [(day["read"], day.get("spoken") or day["meaning"]), *day.get("extraPages", [])]
+        for page, (read, text) in enumerate(pages, 1):
+            key = f"read-{day['day']}" + (f"-{page}" if page > 1 else "")
+            if key in script:
+                entry = script[key]
+                if entry["printed"] != read or entry["text"] != text:
+                    raise ValueError(f"{key}: printed reading changed, review the audio")
+                # A few lines start with separate examples before the joined phrase.
+                keys = ["py-" + item for item in entry.get("prefix", [])] + [key]
+            elif not day.get("book"):
+                keys = ["py-" + item for item in read.lower().split()]
+            else:
+                raise ValueError(f"{key}: missing page reading")
+            day["readingClips"].append(keys)
+            needed.update(keys)
+            if day.get("book"):
+                words = re.findall(r"[^\W\d_]+(?:'[^\W\d_]+)*", read.lower().replace("’", "'"))
+                for word in words:
+                    # The very same take must play in the lesson and the reader.
+                    if "py-" + word in clips:
+                        clips["word-" + word] = clips["py-" + word]
+                    needed.add("word-" + word)
+    if missing := needed - clips.keys():
+        raise ValueError(f"Missing pronunciation clips: {sorted(missing)}")
+    if unused := (recorded.keys() | singles.keys()) - needed:
+        raise ValueError(f"Unused recordings: {sorted(unused)}")
+    return clips
+
+
 def main():
     data = course_data()
-    needed_practice = compile_practice(data)
+    clips = lesson_audio(data, compile_practice(data))
     template = (ROOT / "src/template.html").read_text(encoding="utf-8")
     for token, name in (
         ("/*__STYLE__*/", "style.css"), ("/*__HAND__*/", "handwriting.js"), ("/*__SCENES__*/", "scenes.js"),
@@ -62,20 +152,6 @@ def main():
         font_path = f"assets/fonts/PinyinPost-{weight}.woff2"
         encoded = base64.b64encode((ROOT / font_path).read_bytes()).decode("ascii")
         template = template.replace(f"../{font_path}", f"data:font/woff2;base64,{encoded}")
-    reader_bank = json.loads((ROOT / "assets/audio/lesson-clips.json").read_text(encoding="utf-8"))
-    clips = {key: clip for key, clip in reader_bank.items() if key.startswith("word-")}
-    practice = json.loads((ROOT / "assets/audio/practice-clips.json").read_text(encoding="utf-8"))
-    if missing := needed_practice.keys() - practice.keys():
-        raise ValueError(f"Regenerate practice audio for {sorted(missing)}")
-    clips.update({key: practice[key] for key in needed_practice})
-    needed = set()
-    for day in data["days"]:
-        if day.get("book"):
-            for read in [day["read"], *(page[0] for page in day.get("extraPages", []))]:
-                words = re.findall(r"[^\W\d_]+(?:'[^\W\d_]+)*", read.lower().replace("’", "'"))
-                needed.update("word-" + word for word in words)
-    if needed - clips.keys():
-        raise ValueError(f"Missing pronunciation clips: {sorted(needed - clips.keys())}")
     for key, encoded_clip in clips.items():
         raw = base64.b64decode(encoded_clip, validate=True)
         if len(raw) < 512 or not (raw.startswith(b"ID3") or raw[:2] in (b"\xff\xf3", b"\xff\xfb")):

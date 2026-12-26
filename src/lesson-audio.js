@@ -5,16 +5,25 @@
   let context;
   // Keep a single user-activated media element for multi-clip prompts on touch devices.
   const audio = new Audio();
-  window.stopLessonClip = function stopLessonClip() {
+  function stopRecording() {
     if (active) {
       const playing = active;
       playing.finish(null, false);
       playing.stop();
     }
+  }
+  window.stopLessonClip = function stopLessonClip() {
+    stopRecording();
+    document.querySelector(".mouth-slot video")?.pause();
   };
+  // Resuming a demonstration with native controls also interrupts a pending
+  // recording. Ignore a queued play event if a newer tap has paused the video.
+  document.addEventListener("play", event => {
+    if (event.target.matches?.(".mouth-slot video") && !event.target.paused) stopRecording();
+  }, true);
+  window.addEventListener("pagehide", window.stopLessonClip);
   window.playLessonClip = function playLessonClip(id) {
     window.stopLessonClip();
-    window.speechSynthesis?.cancel();
     if (!window.courseMedia) {
       bank ??= JSON.parse(document.getElementById("lesson-audio-data").textContent);
       if (!bank[id]) return Promise.reject(new Error("Missing pronunciation: " + id));

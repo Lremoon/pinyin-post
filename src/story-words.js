@@ -62,6 +62,8 @@
         }
       }
     } else {
+      // A word may still be loading when the child taps the next syllables.
+      window.stopLessonClip();
       button.dataset.step = "syllables";
       const syllables = Array.from(button.children, part => part.textContent.replace(/^['’]/, ""));
       hint.textContent = `${syllables.join(" · ")}　再点听读`;

@@ -13,8 +13,8 @@ import parselmouth
 import soundfile as sf
 
 from build import course_data
-from make_practice_audio import WORDS, vowel_bank
-from practice import ROOT, bare, compile_practice, tones
+from make_practice_audio import PRACTICE_AUDIO, STORY_AUDIO, STORY_SYLLABLES, WORDS, vowel_bank
+from practice import bare, compile_practice, tones
 
 
 def measure(raw):
@@ -55,26 +55,35 @@ def check(text, delay, f):
         raise ValueError(f"check tone {tone} against {f.round().astype(int)} Hz")
     if text.startswith(("p", "t", "k")) and delay < 80:
         raise ValueError(f"check aspiration ({delay} ms)")
+    # A clipped f or h can leave a perfectly well-formed vowel and tone.
+    if text.startswith(("f", "h")) and delay < 50:
+        raise ValueError(f"check initial frication ({delay} ms)")
     if text.startswith(("b", "d")) and delay > 60:
         raise ValueError(f"unexpectedly long onset ({delay} ms)")
 
 
 def main():
-    bank = json.loads((ROOT / "assets/audio/practice-clips.json").read_text(encoding="utf-8"))
+    bank = json.loads(PRACTICE_AUDIO.read_text(encoding="utf-8"))
+    stories = json.loads(STORY_AUDIO.read_text(encoding="utf-8"))
+    story_keys = {"word-" + text: text for text in STORY_SYLLABLES}
+    if mismatch := stories.keys() ^ story_keys.keys():
+        raise SystemExit(f"Check the story syllable list: {sorted(mismatch)}")
     vowels = vowel_bank(None, bank)
+    expected = {key: text for key, text in compile_practice(course_data()).items()
+                if key.startswith("py-") and text not in vowels and text not in WORDS}
+    bank.update(stories)
+    expected.update(story_keys)
     issues, samples = [], {}
-    for key, text in compile_practice(course_data()).items():
-        if not key.startswith("py-") or text in vowels or text in WORDS:
-            continue
-        raw = base64.b64decode(bank[key], validate=True)
-        if raw in samples:
-            issues.append(f"{text} duplicates {samples[raw]}")
-        samples[raw] = text
+    for key, text in expected.items():
         try:
+            raw = base64.b64decode(bank[key], validate=True)
+            if raw in samples:
+                issues.append(f"{key} duplicates {samples[raw]}")
+            samples[raw] = key
             delay, contour = measure(raw)
             check(text, delay, contour)
-        except ValueError as exc:
-            issues.append(f"{text}: {exc}")
+        except (KeyError, ValueError, sf.LibsndfileError) as exc:
+            issues.append(f"{key}: {exc}")
     if issues:
         raise SystemExit("\n".join(issues))
     print(f"{len(samples)} distinct syllable recordings passed tone and onset screening")

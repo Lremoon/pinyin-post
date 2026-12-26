@@ -3,6 +3,7 @@
 python tools/make_practice_audio.py /path/to/audio-cmn /path/to/vits-melo-tts-zh_en
 python tools/make_practice_audio.py --vowels /path/to/vowel-sources
 python tools/make_practice_audio.py --syllables /path/to/tone-perfect
+python tools/make_practice_audio.py --story-syllables /path/to/tone-perfect
 Inputs, credits and licenses are documented in README.md.
 """
 import argparse
@@ -17,6 +18,16 @@ import soundfile as sf
 from build import course_data
 from practice import compile_practice, ROOT, bare, tones
 
+
+PRACTICE_AUDIO = ROOT / "assets/audio/practice-clips.json"
+STORY_AUDIO = ROOT / "assets/audio/story-syllables.json"
+# Only the extra single-character readings. Other story words can be compounds
+# with just one written tone mark (e.g. màozi), or share a practice recording.
+STORY_SYLLABLES = """
+    bǐng chá chàng chuán dǐng dōu dǒu dòu fàng fēi gài gěi guō hái hé huán
+    jiù kào kuān lái liǎng māo méi páng qiáng qiāo qù shàn shàng shéi shèng shǒu
+    tài tiǎn tiáo wài xià xiāng xiàng xìn xióng yáo yào yǒu zài zhè zhòng zhuō
+""".split()
 
 # Osaka University's isolated, sustained examples. Times include the original
 # onset and release. Tone Perfect supplies actual readings for tones 2–4.
@@ -34,9 +45,18 @@ WORDS = {"māma": "妈妈", "bàba": "爸爸", "máobǐ": "毛笔", "me": "什�
 # Prefer the same reader within a set. Some takes start on the vowel, with
 # little or none of the expected aspiration or frication left in the file.
 READERS = {
-    "pò": "FV3", "fā": "FV2", "fà": "FV2", "fān": "FV2", "fán": "FV2",
-    "fàn": "FV2", "huā": "FV2", "huài": "FV3", "huí": "FV3", "huì": "FV2",
-    "gè": "FV2",
+    "pā": "FV3", "pō": "FV3", "pò": "FV3",
+    "fā": "FV3", "fà": "FV2", "fān": "FV2", "fán": "FV2", "fàn": "FV2",
+    "gā": "FV3", "gè": "FV2", "guā": "FV3", "kē": "FV2", "kuā": "FV3",
+    "hā": "FV3", "huā": "FV2", "huài": "FV3", "huí": "FV3", "huì": "FV2",
+    "jī": "FV3", "jiào": "FV2", "jiē": "FV3", "jiè": "FV3",
+    "jīn": "FV3", "jìn": "FV3", "jīng": "FV3", "qīng": "FV3",
+    "xīn": "FV3", "xīng": "FV3", "yīn": "FV3", "yín": "FV3", "yìn": "FV3",
+    "zhī": "FV3", "zhì": "FV3", "shěn": "FV2", "cā": "FV3",
+    # Story-only syllables
+    "bǐng": "FV2", "dōu": "FV2", "dǒu": "FV2", "dòu": "FV2", "fàng": "FV2",
+    "guō": "FV2", "huán": "FV3", "jiù": "FV2", "kuān": "FV3", "shèng": "FV3",
+    "xìn": "FV3", "zài": "FV2", "zhè": "FV2", "zhòng": "FV2", "zhuō": "FV3",
 }
 
 
@@ -152,20 +172,37 @@ def prompt(tts, text, score, old):
     return best[1]
 
 
+def write_bank(path, clips):
+    path.write_text(json.dumps(clips, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(len(clips), "clips", path)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("recordings", type=Path, nargs="?")
     parser.add_argument("model", type=Path, nargs="?")
     parser.add_argument("--vowels", type=Path, help="Refresh the single vowels and ōu from licensed recordings")
     parser.add_argument("--syllables", type=Path, help="Refresh individual syllables from Tone Perfect")
-    parser.add_argument("--output", type=Path, default=ROOT / "assets/audio/practice-clips.json")
+    parser.add_argument("--story-syllables", type=Path, help="Build only the extra single syllables for the readers")
+    parser.add_argument("--output", type=Path, help="Override the selected bank's output path")
+    parser.add_argument("--refresh-prompts", action="store_true", help="Resynthesize existing cues and questions")
     parser.add_argument("--reuse", action="store_true", help="Keep existing questions keyed by text")
     parser.add_argument("--asr", type=Path, help="Optional Paraformer model for spoken prompts")
     args = parser.parse_args()
+    if args.story_syllables:
+        if args.recordings or args.model or args.vowels or args.syllables or args.refresh_prompts or args.asr or args.reuse:
+            parser.error("Use --story-syllables separately from the practice bank options")
+        clips = {"word-" + text: base64.b64encode(human_sample(args.story_syllables / syllable_file(text))).decode()
+                 for text in STORY_SYLLABLES}
+        write_bank(args.output or STORY_AUDIO, clips)
+        return
     clips = {}
     if bool(args.recordings) != bool(args.model) or not (args.recordings or args.vowels or args.syllables):
         parser.error("Supply both recording and model directories, or --vowels and/or --syllables")
-    existing = args.output if args.output.exists() else ROOT / "assets/audio/practice-clips.json"
+    if args.refresh_prompts and not args.model:
+        parser.error("--refresh-prompts requires the recording and model directories")
+    args.output = args.output or PRACTICE_AUDIO
+    existing = args.output if args.output.exists() else PRACTICE_AUDIO
     saved = json.loads(existing.read_text(encoding="utf-8")) if existing.exists() else {}
     vowels = vowel_bank(args.vowels, saved)
     old = saved if args.reuse else {}
@@ -181,7 +218,10 @@ def main():
                 raw = base64.b64decode(saved[key], validate=True)
             else:
                 raise ValueError(f"Supply --syllables for {text}")
-        elif not args.recordings:
+        # The original 毛笔 recording ends mid-syllable. Preserve the reviewed
+        # replacement, and refresh existing speech prompts only on request.
+        elif (not args.recordings or key == "py-máobǐ" or
+              (key in saved and key.startswith(("cue-", "ask-")) and not args.refresh_prompts)):
             raw = base64.b64decode(saved[key], validate=True)
         elif key.startswith("py-"):
             raw = (args.recordings / "64k/hsk" / f"cmn-{WORDS[text]}.mp3").read_bytes()
@@ -195,8 +235,7 @@ def main():
         if len(sample) < .15 * rate or np.mean(sample ** 2) < .0001:
             raise ValueError(f"Short or quiet audio: {text}")
         clips[key] = base64.b64encode(raw).decode()
-    args.output.write_text(json.dumps(clips, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print(len(clips), "clips", args.output)
+    write_bank(args.output, clips)
 
 
 if __name__ == "__main__":

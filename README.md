@@ -6,7 +6,7 @@
 
 - 用[原网址](https://lremoon.github.io/pinyin-post/)就能继续学。信封、拼音、笔顺和教案先打开，图和声音按课准备。联网打开或刷新会重新获取网页和当课素材。普通上课只在当前页面复用图和声音，学习进度仍保留。没下完时点课号旁的「重试」。
 - 提前备一周，在网络好时打开[第 3 周课程表](https://lremoon.github.io/pinyin-post/#weeks/3)，选好周次，点「保存本周」。看到「本周已存好」后，用同一台设备、同一个浏览器打开原网址，断网也能上这一周的课。保存课程不会推进学习记录。浏览器清理网站数据或回收空间后，可能需要重新保存。无痕窗口不适合长期保存。
-- 如果上课的电脑连原网址也很难打开，可以提前在「家长手册」里下载[整套离线版](https://lremoon.github.io/pinyin-post/offline.html)（约 15 MB），把这个 HTML 文件拷到电脑上双击。单独的文件与网址各自记录进度，可以在家长手册导出、导入。外部真人视频和参考链接仍需联网，整页朗读取决于设备的普通话语音。
+- 如果上课的电脑连原网址也很难打开，可以提前在「家长手册」里下载[整套离线版](https://lremoon.github.io/pinyin-post/offline.html)（约 18 MB），把这个 HTML 文件拷到电脑上双击。单独的文件与网址各自记录进度，可以在家长手册导出、导入。家长示范、点词和小书整页朗读都随课程提供。外部真人视频和参考链接仍需联网。
 
 ## 今天怎样开始
 
@@ -89,28 +89,33 @@ NODE_PATH="$tile_deps/node_modules" python3 tools/build.py
 
 单韵母及其第一声使用大阪大学的真人示范，单韵母的二至四声和其余练习单音节选用密歇根州立大学 Tone Perfect 的真人录音。对比用的 ō、ōu 来自同一位发音人。i、u、ü 与写作 yi、wu、yu 的同调音共用录音。选段、署名、许可和制作步骤见[发音素材说明](docs/teaching-sources.md#单韵母真人录音)。素材仅用于非商业教学。
 
-普通构建直接使用已收录的 MP3。需要重制真人录音时，安装 `numpy` 和支持 MP3 的 `soundfile`，按发音素材说明准备源文件。下列两条命令可以分开使用。没有指定的组保留原录音。完成后运行 `python3 tools/build.py`。
+普通构建直接使用已收录的 MP3。需要重制真人录音时，安装 `numpy` 和支持 MP3 的 `soundfile`，按发音素材说明准备源文件。下列三条命令可以分开使用。没有指定的组保留原录音。完成后运行 `python3 tools/build.py`。
 
 ```sh
 python3 tools/make_practice_audio.py --vowels /path/to/vowel-sources
 python3 tools/make_practice_audio.py --syllables /path/to/tone-perfect
+python3 tools/make_practice_audio.py --story-syllables /path/to/tone-perfect
 ```
 
 可另装 `praat-parselmouth`，用 `python3 tools/check_pronunciation.py` 筛查练习单音节的声调走势、重复录音和部分声母的送气时长。检查针对本组发音人的录音，不能代替人工听辨或用于给孩子评分。
 
-妈妈、爸爸、毛笔、什么、音乐、雨衣、蝴蝶、狐狸八个整词使用 [Audio-CMN](https://github.com/hugolpz/audio-cmn/tree/3b48e380c5eb5d23c1d3d815d52c182a812c81c8) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), 2015), Chen Wang, Yue Tan, Nicolas Vion, Hugo Pierre Lopez。录音来自 `64k/hsk`，原始 MP3 未改动，以 Base64 收入 `assets/audio/practice-clips.json` 和网页。操作提示与口头问题用 [MeloTTS](https://github.com/myshell-ai/MeloTTS) 的中文模型经 [sherpa-onnx](https://k2-fsa.github.io/sherpa/onnx/tts/pretrained_models/vits.html) 离线合成。小书点词沿用原来按词制作的合成语音。整页朗读需设备提供普通话语音，真人口形视频需要联网。
+妈妈、爸爸、什么、音乐、雨衣、蝴蝶、狐狸七个整词使用 [Audio-CMN](https://github.com/hugolpz/audio-cmn/tree/3b48e380c5eb5d23c1d3d815d52c182a812c81c8) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), 2015), Chen Wang, Yue Tan, Nicolas Vion, Hugo Pierre Lopez。录音来自 `64k/hsk`，原始 MP3 未改动，以 Base64 收入 `assets/audio/practice-clips.json` 和网页。“毛笔”、其余词句和口头问题使用预先制作的音频。合成部分来自 [Kokoro 中文模型](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh) 和 [MeloTTS](https://github.com/myshell-ai/MeloTTS)。制作时按词句指定发音，核对轻声、变调和多音字。个别词组由 Tone Perfect 单音依次示范。
 
-改动整词录音或口头问题时，先准备 Audio-CMN 和解压的 [vits-melo-tts-zh_en](https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-melo-tts-zh_en.tar.bz2)，在安装了 `numpy`、`soundfile` 和 `sherpa-onnx` 的环境重建。可选 `--asr` 指向解压的 `sherpa-onnx-paraformer-zh-small-2024-03-09`，需另装 `pypinyin`。这个参数只在制作时筛查提示语是否漏音或混音，不处理孩子的声音。
+构建时会把教案和小书中的每一页与录音对应起来。修改指读条或问句时，请同时核对 `assets/audio/reading-plan.json` 与实际音频。`printed` 保留课本写法，`pinyin` 记录连读的实际读音，`prefix` 列出先单独示范的音节。第 18 课的 fà、fó、fú 等单音按卡片直接播放，不交给设备临时猜读。
+
+重建七个整词时，先准备 Audio-CMN 和解压的 [vits-melo-tts-zh_en](https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-melo-tts-zh_en.tar.bz2)，在安装了 `numpy`、`soundfile` 和 `sherpa-onnx` 的环境重建。可选 `--asr` 指向解压的 `sherpa-onnx-paraformer-zh-small-2024-03-09`，需另装 `pypinyin`。命令默认保留“毛笔”、提示语和问题。显式使用 `--refresh-prompts` 会重新合成提示与问题，需要复核并更新朗读稿。`--asr` 只在制作时筛查漏音和混音，不处理孩子的声音。
 
 ```sh
 python3 tools/make_practice_audio.py /path/to/audio-cmn /path/to/vits-melo-tts-zh_en
 python3 tools/build.py
 python3 tools/check_practice.py
+python3 tools/check_reading.py
 python3 tools/check_loading.py
 python3 tools/check_stroke_playback.py
 ```
 
-浏览器检查依赖 Playwright 和 Chromium，笔顺测试还需 Pillow。可加 `--browser "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"` 指定本机 Chrome。安装了 Playwright WebKit 时，可另跑 `python3 tools/check_practice.py --webkit`。检查包括旧版记录、听音重播、选错重试、拼读结果、初读遮盖及手机和电脑布局。
+浏览器检查依赖 Playwright 和 Chromium，笔顺测试还需 Pillow。可加 `--browser "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"` 指定本机 Chrome。安装了 Playwright WebKit 时，可另跑 `python3 tools/check_practice.py
+python3 tools/check_reading.py --webkit`。检查包括旧版记录、听音重播、选错重试、拼读结果、初读遮盖及手机和电脑布局。
 
 `check_loading.py` 会启动临时本机服务并验证第 15 课的请求大小、普通刷新不自动缓存、断网新开标签、整周保存、恢复联网、半途断线和代理忽略分段请求。Chromium 的首次打开按 1 Mbps、150 毫秒延迟模拟，WebKit 用 `--webkit` 验证功能。加 `--url https://lremoon.github.io/pinyin-post/` 可再验一次公网。运行 `check_practice.py --url http://localhost:8000/` 可逐课核对实际用到的图和声音是否都列入保存清单。
 

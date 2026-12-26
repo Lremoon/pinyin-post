@@ -96,6 +96,8 @@ def lesson_items(data, day, aliases):
                 add("art-" + data["illustrations"][sound][0])
 
     n = day["day"]
+    for page in day["readingClips"]:
+        add(*page)
     if day.get("book"):
         book = day["book"]
         if n % 7:

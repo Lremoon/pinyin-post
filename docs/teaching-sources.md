@@ -50,7 +50,7 @@
 
 制作时把大阪大学原片目录 `data/movie/flv/` 中的 `m-y01`、`m-y11`、`m-y06`、`m-y14`、`m-y24`、`m-y33`、`m-y12` 分别按原文件名转成 44100 Hz 单声道 PCM WAV，例如 `ffmpeg -i m-y11.mp4 -vn -ac 1 -ar 44100 m-y11.wav`。按[声韵表的原始条目](https://levelupmandarin.com/native-audio/data/legacy-index.json)选出 a、o、e、yi、wu、yu 的二至四声，保留 `o2_MV3_MP3.mp3` 这类文件名。把这 7 个 WAV 和 18 个 MP3 放进同一目录。`tools/make_practice_audio.py` 中的 `DEMOS` 记录了各段起止时间。两组许可分别适用于各自片段。
 
-第 16 课的 pa、pi 四声及其他练习单音节从同一声韵表的 Tone Perfect 条目选取。按拼音和调号找录音，文件名中 ü 写作 v。比如 pí 对应 `pi2_FV1_MP3.mp3`，pò 对应 `po4_FV3_MP3.mp3`。把完整 MP3 放在一个目录里，保留起音和收尾。播放前只做单声道混音、音量平衡、边界淡化、首尾留白和 MP3 转码。换卡、换声调、看图、听辨及复习中的同一音节共用一条录音。
+第 16 课的 pa、pi 四声及其他练习单音节从同一声韵表的 Tone Perfect 条目选取。按拼音和调号找录音，文件名中 ü 写作 v。比如 pí 对应 `pi2_FV1_MP3.mp3`，pò 对应 `po4_FV3_MP3.mp3`。把完整 MP3 放在一个目录里，保留起音和收尾。播放前只做单声道混音、音量平衡、边界淡化、首尾留白和 MP3 转码。换卡、换声调、看图、听辨、复习和小书点词中的同一带调单音共用一条录音。小书另用到的单音见 `STORY_SYLLABLES`，由 `--story-syllables` 单独生成。
 
 可在仓库根目录运行下面的命令列出 `--syllables` 所需的文件名。发音人选择见 `tools/make_practice_audio.py` 的 `READERS`。
 
@@ -66,6 +66,12 @@ for key in bank:
         print(syllable_file(key[3:]))
 PY
 ```
+
+## 家长示范与小书点读
+
+单独读一个字时按标出的声调读。连读时，像“洗笔”这样的两个第三声，前一个听起来像第二声。“一顶”的“一”读第四声，“一扇门”的“一”读第二声。“鸭把帽子还给猫”中的“还”读 huán，“信还在树上”中的“还”读 hái。小书先让孩子自己拼，点词先分音节，再点才播放。
+
+[逐条朗读稿](../assets/audio/reading-plan.json)列出课文、实际读音和录音来源。少数短语按变调后的读音选取 Tone Perfect 真人录音，修整空白并按顺序接读，文件名列在 `takes` 中。其余连续朗读使用 [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh) 和 [MeloTTS](https://github.com/myshell-ai/MeloTTS) 预制，统一播放音量，网页无需调用设备朗读。
 
 ## 儿童画面与原版真人示范
 
