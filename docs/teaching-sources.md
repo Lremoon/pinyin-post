@@ -46,9 +46,26 @@
 单独读 o 时，双唇轻轻拢圆，从起音到结束保持口形。ou 是复韵母，尾音向 u 滑动。[内蒙古师范大学普通话培训测试工作站《普通话语音分析》](https://pc.imnu.edu.cn/info/1063/1097.htm)分别说明了两者的舌位和唇形。家长可以在[试听页](https://lremoon.github.io/pinyin-post/#guide/sounds)比较同一位发音人的 ō 和 ōu。早期课堂只播放当课的音。bō 等完整音节保留连续的真人读音。
 
 - 单韵母及第一声和对比音 ōu 选自[大阪大学《ウェブカメラで学ぶ中国語発音入門》](https://el.minoh.osaka-u.ac.jp/flit/public/zh/pncat/index.html)。国立大学法人大阪大学世界言語研究センター制作，郭修靜监修，高洋、李楠、張碩、楊霊琳协力。课程节选第一遍男声示范，调整音量、淡化剪辑边界并转为单声道 MP3，片段按原许可 [CC BY-NC-SA 2.1 JP](https://creativecommons.org/licenses/by-nc-sa/2.1/jp/) 提供。[o 原片](https://el.minoh.osaka-u.ac.jp/flit/public/zh/pncat/data/movie/flv/m-y11.mp4)与 [ou 原片](https://el.minoh.osaka-u.ac.jp/flit/public/zh/pncat/data/movie/flv/m-y12.mp4)可直接对照。
-- 二、三、四声来自 Catherine Ryu、Mandarin Tone Perception & Production Team 与 Michigan State University Libraries 的 [Tone Perfect](https://tone.lib.msu.edu/)（2017）。选用 MV3 发音人的单音节录音，按[项目团队说明](https://ideah.pubpub.org/pub/hh90jpsu/release/1)用于教学。录音取自 [Level Up Mandarin 声韵表](https://levelupmandarin.com/sound-chart/)，依[该站来源清单](https://levelupmandarin.com/native-audio/data/credits.json)标注的 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) 非商业使用。混为单声道，调整首尾留白、音量、剪辑边界并转码。保留每声原有的音高和时长。
+- 单韵母的二至四声及其余练习单音节来自 Catherine Ryu、Mandarin Tone Perception & Production Team 与 Michigan State University Libraries 的 [Tone Perfect](https://tone.lib.msu.edu/)（2017）。单韵母选用 MV3 的录音。其余练习单音节以 FV1 为主，个别起音不够完整的音节改选 FV2 或 FV3。按[项目团队说明](https://ideah.pubpub.org/pub/hh90jpsu/release/1)用于教学。录音取自 [Level Up Mandarin 声韵表](https://levelupmandarin.com/sound-chart/)，依[该站来源清单](https://levelupmandarin.com/native-audio/data/credits.json)标注的 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) 非商业使用。混为单声道，调整首尾留白、音量、剪辑边界并转码。保留每声原有的音高和时长。
 
 制作时把大阪大学原片目录 `data/movie/flv/` 中的 `m-y01`、`m-y11`、`m-y06`、`m-y14`、`m-y24`、`m-y33`、`m-y12` 分别按原文件名转成 44100 Hz 单声道 PCM WAV，例如 `ffmpeg -i m-y11.mp4 -vn -ac 1 -ar 44100 m-y11.wav`。按[声韵表的原始条目](https://levelupmandarin.com/native-audio/data/legacy-index.json)选出 a、o、e、yi、wu、yu 的二至四声，保留 `o2_MV3_MP3.mp3` 这类文件名。把这 7 个 WAV 和 18 个 MP3 放进同一目录。`tools/make_practice_audio.py` 中的 `DEMOS` 记录了各段起止时间。两组许可分别适用于各自片段。
+
+第 16 课的 pa、pi 四声及其他练习单音节从同一声韵表的 Tone Perfect 条目选取。按拼音和调号找录音，文件名中 ü 写作 v。比如 pí 对应 `pi2_FV1_MP3.mp3`，pò 对应 `po4_FV3_MP3.mp3`。把完整 MP3 放在一个目录里，保留起音和收尾。播放前只做单声道混音、音量平衡、边界淡化、首尾留白和 MP3 转码。换卡、换声调、看图、听辨及复习中的同一音节共用一条录音。
+
+可在仓库根目录运行下面的命令列出 `--syllables` 所需的文件名。发音人选择见 `tools/make_practice_audio.py` 的 `READERS`。
+
+```sh
+python3 - <<'PY'
+import json, sys
+sys.path.insert(0, "tools")
+from make_practice_audio import ROOT, WORDS, syllable_file, vowel_bank
+bank = json.loads((ROOT / "assets/audio/practice-clips.json").read_text(encoding="utf-8"))
+vowels = vowel_bank(None, bank)
+for key in bank:
+    if key.startswith("py-") and key[3:] not in vowels and key[3:] not in WORDS:
+        print(syllable_file(key[3:]))
+PY
+```
 
 ## 儿童画面与原版真人示范
 

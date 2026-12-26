@@ -55,7 +55,8 @@ def packaged_tiles(sources):
     with TemporaryDirectory() as tmp:
         jobs, pending = [], {}
         for sheet, (raw, rectangles) in sources.items():
-            stamp = sha256(raw + TILER.read_bytes()).hexdigest()
+            # Match the checked-in tiles even with a Windows CRLF checkout.
+            stamp = sha256(raw + TILER.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
             todo = []
             for key, rect in rectangles.items():
                 signature = sha256(f"{stamp}/{rect}".encode()).hexdigest().encode()
@@ -196,6 +197,7 @@ def pack_media(data, clips, sheets, dimensions):
                 raw, signature = assets[key]
                 ext = ".webp" if key in pictures else ".mp3"
                 info = ZipInfo(key + ext)
+                info.create_system = 3  # Stable ZIP bytes and URLs across platforms.
                 info.comment = signature
                 archive.writestr(info, raw)
                 entries[key] = [batch, output.tell()-len(raw), len(raw), info.CRC]

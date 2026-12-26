@@ -1,4 +1,4 @@
-"""Check cold load, real sounds, interruption, proxy fallback and offline launch."""
+"""Check fresh loads, real sounds, opt-in offline weeks, interruption and proxies."""
 import argparse
 from contextlib import contextmanager
 from http.server import ThreadingHTTPServer
@@ -44,6 +44,43 @@ def tap_clip(page):
     assert page.evaluate("window.playLessonClip('py-bǐ')") is True
 
 
+def fresh_course(browser, url):
+    with device(browser) as context:
+        page = context.new_page()
+        # Seed the previous release's caches before installing the worker.
+        page.goto(url + "offline.html#guide/sounds")
+        page.evaluate("""async ()=>{
+            const pages=await caches.open('pinyin-post-page-1');
+            const media=await caches.open('pinyin-post-media-1');
+            await pages.put('./',new Response('old course'));
+            await media.put('./.post/123-456',new Response('old audio'));
+            await media.put('./other/.post/123-456',new Response('unrelated'));
+            localStorage.setItem('pinyin-post.progress.v2',JSON.stringify({last:16,records:{5:'solo'}}));
+        }""")
+        page.add_init_script("""const originalFetch=window.fetch;
+            window.mediaRequests=[];
+            window.fetch=(url,options)=>{
+                if (String(url).includes('assets/media/')) window.mediaRequests.push(options.cache);
+                return originalFetch(url,options);
+            };""")
+        page.goto(url + "#lesson/16/tones")
+        page.wait_for_selector("[data-media=ready] .tones")
+        page.wait_for_function("""async ()=>navigator.serviceWorker.controller &&
+            !await caches.match('./') && !await caches.match('./.post/123-456')""")
+        assert page.evaluate("async ()=>!!await caches.match('./other/.post/123-456')")
+        assert page.evaluate("JSON.parse(localStorage['pinyin-post.progress.v2']).records[5]") == "solo"
+        assert not page.evaluate("async ()=>(await caches.keys()).some(k=>k.endsWith('-2'))")
+        # An ordinary refresh must fetch again and must not depend on a version query.
+        page.reload()
+        page.wait_for_selector("[data-media=ready] .tones")
+        requests = page.evaluate("window.mediaRequests")
+        assert requests and set(requests) == {"no-store"}, requests
+        assert page.evaluate("window.playLessonClip('py-pí')") is True
+        assert page.evaluate("window.mediaRequests.length") == len(requests)
+        assert not page.evaluate("async ()=>(await caches.keys()).some(k=>k.endsWith('-2'))")
+        print("Legacy cache retirement, progress, fresh audio and in-page replay passed", flush=True)
+
+
 def slow_course(browser, url, limited):
     with device(browser) as context:
         page = context.new_page()
@@ -63,9 +100,9 @@ def slow_course(browser, url, limited):
         page.goto(url + "#lesson/15/cover", wait_until="commit")
         page.wait_for_function("window.coverReady>0")
         page.locator(".big-envelope").tap()
-        page.wait_for_selector("[data-media=saved] .paper-content.scene")
+        page.wait_for_selector("[data-media=ready] .paper-content.scene")
         metrics = page.evaluate("""()=>({
-            coverMs:Math.round(window.coverReady), savedMs:Math.round(performance.now()),
+            coverMs:Math.round(window.coverReady), readyMs:Math.round(performance.now()),
             page:performance.getEntriesByType('navigation')[0].encodedBodySize,
             media:performance.getEntriesByType('resource').filter(r=>r.name.includes('/assets/media/'))
                 .reduce((n,r)=>n+r.encodedBodySize,0)
@@ -77,6 +114,13 @@ def slow_course(browser, url, limited):
         page.goto(url + "#weeks/3")
         page.locator(".week-save button").tap()
         page.wait_for_selector('.week-save button:text("本周已存好")')
+        # Even an explicitly saved lesson must fetch its media when online.
+        responses.clear()
+        page.goto(url + "index.html#lesson/16/tones")
+        page.wait_for_selector("[data-media=saved] .tones")
+        assert any("15-28.zip" in response.url for response in responses)
+        page.goto(url + "#lesson/15/scene")
+        page.wait_for_selector("[data-media=saved] .paper-content.scene")
         # Launch a new tab with no network. It must use saved data, not the
         # previously loaded page's in-memory blobs or a browser history snapshot.
         page.close()
@@ -96,7 +140,7 @@ def slow_course(browser, url, limited):
         page.goto(url + "#lesson/55/flip")
         page.wait_for_selector("[data-media=failed] [data-retry-media]")
         context.set_offline(False)
-        page.wait_for_selector("[data-media=saved] .flip")
+        page.wait_for_selector("[data-media=ready] .flip")
         page.locator('[data-practice="back"]').tap()
         page.wait_for_selector(".small-meaning image[href]")
         assert page.locator('[data-practice="back"]').get_attribute("aria-label") == "yú"
@@ -124,8 +168,9 @@ def vowel_samples(browser, url):
             page.locator(f'.sample[data-py="{sound}"]').first.tap()
             assert page.evaluate("window.sampleKey") == "py-" + sound
             assert page.evaluate("window.sampleDone") is True
-        page.goto(direct + "#review/14")
-        page.wait_for_selector("[data-media=saved] .group")
+        page.goto(direct + "#weeks/2")
+        page.locator(".week-save button").tap()
+        page.wait_for_selector('.week-save button:text("本周已存好")')
         page.close()
         context.set_offline(True)
         page = context.new_page()
@@ -234,6 +279,7 @@ def main():
     args = parser.parse_args()
     with sync_playwright() as pw, local_site() as url:
         browser = pw.webkit.launch() if args.webkit else pw.chromium.launch(executable_path=args.browser)
+        fresh_course(browser, url)
         slow_course(browser, url, not args.webkit)
         vowel_samples(browser, url)
         mouth_video(browser, url)

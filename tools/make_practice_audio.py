@@ -2,6 +2,7 @@
 
 python tools/make_practice_audio.py /path/to/audio-cmn /path/to/vits-melo-tts-zh_en
 python tools/make_practice_audio.py --vowels /path/to/vowel-sources
+python tools/make_practice_audio.py --syllables /path/to/tone-perfect
 Inputs, credits and licenses are documented in README.md.
 """
 import argparse
@@ -9,13 +10,12 @@ import base64
 import io
 import json
 from pathlib import Path
-import unicodedata
 
 import numpy as np
 import soundfile as sf
 
 from build import course_data
-from practice import compile_practice, ROOT, MARKS, bare, tones
+from practice import compile_practice, ROOT, bare, tones
 
 
 # Osaka University's isolated, sustained examples. Times include the original
@@ -27,13 +27,31 @@ DEMOS = {
     "ōu": ("m-y12", 1.18, 2.17),
 }
 WHOLE = {"i": "yi", "u": "wu", "ü": "yu"}
+# Keep light tones and each two-syllable word in their original context.
+WORDS = {"māma": "妈妈", "bàba": "爸爸", "máobǐ": "毛笔", "me": "什么",
+         "yīnyuè": "音乐", "yǔyī": "雨衣", "húdié": "蝴蝶", "húli": "狐狸"}
+
+# Prefer the same reader within a set. Some takes start on the vowel, with
+# little or none of the expected aspiration or frication left in the file.
+READERS = {
+    "pò": "FV3", "fā": "FV2", "fà": "FV2", "fān": "FV2", "fán": "FV2",
+    "fàn": "FV2", "huā": "FV2", "huài": "FV3", "huí": "FV3", "huì": "FV2",
+    "gè": "FV2",
+}
 
 
-def vowel_sample(path, start=0, end=None):
+def syllable_file(text):
+    base = bare(text)
+    # Reject missing, repeated or misplaced tone marks instead of assuming ā.
+    number = tones(base).index(text) + 1
+    return f"{base.replace('ü', 'v')}{number}_{READERS.get(text, 'FV1')}_MP3.mp3"
+
+
+def human_sample(path, start=0, end=None):
     wave, rate = sf.read(path, always_2d=True)
     wave = wave[round(start * rate):round(end * rate) if end else None].mean(axis=1)
     if rate != 44100 or len(wave) < .24 * rate or np.max(abs(wave)) < .05:
-        raise ValueError(f"Check vowel source {path}")
+        raise ValueError(f"Check recording {path}")
     # Keep pitch, duration and formants intact. Smooth only the edit boundaries
     # and bring the two recording sessions to a similar listening level.
     ramp = np.linspace(0, 1, round(.005 * rate))
@@ -53,7 +71,7 @@ def vowel_sample(path, start=0, end=None):
 def vowel_bank(directory, old):
     def source(key, filename, *times):
         if directory:
-            return vowel_sample(directory / filename, *times)
+            return human_sample(directory / filename, *times)
         if "py-" + key not in old:
             raise ValueError("Supply --vowels for the initial vowel recordings")
         return base64.b64decode(old["py-" + key], validate=True)
@@ -69,19 +87,6 @@ def vowel_bank(directory, old):
             if base in WHOLE:
                 result[tones(syllable)[n-1]] = result[form]
     return result
-
-
-def recording(text):
-    # The unstressed me is heard in context. Never use a full-tone "me" here.
-    words = {"māma": "妈妈", "bàba": "爸爸", "máobǐ": "毛笔", "me": "什么",
-             "yīnyuè": "音乐", "yǔyī": "雨衣", "húdié": "蝴蝶", "húli": "狐狸"}
-    if text in words:
-        return "hsk/cmn-" + words[text] + ".mp3"
-    marks = unicodedata.normalize("NFD", text)
-    tone = next((n for n, mark in enumerate(MARKS, 1) if mark in marks), 1)
-    syllable = bare(text).replace("ü", "v")
-    syllable = {"i": "yi", "u": "wu", "v": "yu"}.get(syllable, syllable)
-    return f"syllabs/cmn-{syllable}{tone}.mp3"
 
 
 def speaker(directory):
@@ -152,16 +157,16 @@ def main():
     parser.add_argument("recordings", type=Path, nargs="?")
     parser.add_argument("model", type=Path, nargs="?")
     parser.add_argument("--vowels", type=Path, help="Refresh the single vowels and ōu from licensed recordings")
+    parser.add_argument("--syllables", type=Path, help="Refresh individual syllables from Tone Perfect")
     parser.add_argument("--output", type=Path, default=ROOT / "assets/audio/practice-clips.json")
     parser.add_argument("--reuse", action="store_true", help="Keep existing questions keyed by text")
     parser.add_argument("--asr", type=Path, help="Optional Paraformer model for spoken prompts")
     args = parser.parse_args()
     clips = {}
-    vowels_only = args.recordings is None
-    if (vowels_only and not args.vowels) or (not vowels_only and not args.model):
-        parser.error("Supply the recording and model directories, or --vowels for a vowel-only update")
+    if bool(args.recordings) != bool(args.model) or not (args.recordings or args.vowels or args.syllables):
+        parser.error("Supply both recording and model directories, or --vowels and/or --syllables")
     existing = args.output if args.output.exists() else ROOT / "assets/audio/practice-clips.json"
-    saved = json.loads(existing.read_text()) if existing.exists() else {}
+    saved = json.loads(existing.read_text(encoding="utf-8")) if existing.exists() else {}
     vowels = vowel_bank(args.vowels, saved)
     old = saved if args.reuse else {}
     tts = None
@@ -169,10 +174,17 @@ def main():
     for key, text in compile_practice(course_data()).items():
         if key.startswith("py-") and text in vowels:
             raw = vowels[text]
-        elif vowels_only:
+        elif key.startswith("py-") and text not in WORDS:
+            if args.syllables:
+                raw = human_sample(args.syllables / syllable_file(text))
+            elif key in saved:
+                raw = base64.b64decode(saved[key], validate=True)
+            else:
+                raise ValueError(f"Supply --syllables for {text}")
+        elif not args.recordings:
             raw = base64.b64decode(saved[key], validate=True)
         elif key.startswith("py-"):
-            raw = (args.recordings / "64k" / recording(text)).read_bytes()
+            raw = (args.recordings / "64k/hsk" / f"cmn-{WORDS[text]}.mp3").read_bytes()
         elif key.startswith("ask-") and key in old and not score:
             raw = base64.b64decode(old[key])
         else:

@@ -2,11 +2,12 @@
 (() => {
   "use strict";
   if (location.protocol==="file:") return;
-  const {files, entries, days} = JSON.parse(document.getElementById("media-index").textContent);
+  const manifest = document.getElementById("media-index").textContent;
+  const {files, entries, days} = JSON.parse(manifest);
   const media = new Map(), jobs = new Map(), urls = new Map(), fullFiles = new Map();
-  const queued = new Set(), saved = new Set(), writes = new Map();
-  const cache = window.isSecureContext && "caches" in window
-    ? caches.open("pinyin-post-media-1").catch(()=>null) : Promise.resolve(null);
+  const queued = new Set(), saved = new Set();
+  const root = new URL("./", location.href).href;
+  const pageCache = "pinyin-post-page-2", mediaCache = "pinyin-post-media-2";
   const storageKey = key => {
     const [, , size, crc] = entries[key];
     return new URL(`./.post/${size}-${crc}`, location.href).href;
@@ -27,20 +28,9 @@
     return (crc ^ -1) >>> 0 === entries[key][3];
   }
 
-  function storeBlob(key, blob) {
-    if (saved.has(key) || writes.has(key)) return;
-    const write = cache.then(async db=>{
-      if (!db) return;
-      await db.put(storageKey(key), new Response(blob));
-      saved.add(key);
-    }).catch(()=>{}).finally(()=>writes.delete(key));
-    writes.set(key, write);
-  }
-  function deliver(key, bytes, stored) {
+  function deliver(key, bytes) {
     const blob = new Blob([bytes], {type:key.startsWith("art-") ? "image/webp" : "audio/mpeg"});
     media.set(key, blob);
-    if (stored) saved.add(key);
-    else storeBlob(key,blob);
     jobs.get(key).resolve(blob);
     jobs.delete(key);
   }
@@ -97,7 +87,7 @@
     resetTimeout();
     try {
       if (!fullFiles.has(file)) {
-        const response = await fetch(fileUrl(file), {headers:{Range:range}, signal:controller.signal});
+        const response = await fetch(fileUrl(file), {cache:"no-store", headers:{Range:range}, signal:controller.signal});
         if (response.status===200) {
           // Some local servers and company proxies ignore Range. Share a single
           // full response in that case, including across concurrent requests.
@@ -141,36 +131,35 @@
         fullFiles.delete(file);
         throw Error("Wrong media version");
       }
-      deliver(key, bytes, false);
+      deliver(key, bytes);
     }
   }
-  async function flush() {
+  // Normal visits use this page's memory only. On a failed transfer, an
+  // explicitly saved copy must still match the current lesson's manifest.
+  async function fallback(key, error) {
+    if (!jobs.has(key)) return; // A short response may already have delivered it.
+    try {
+      const hit = await caches.match(storageKey(key), {cacheName:mediaCache});
+      if (hit) {
+        const bytes = new Uint8Array(await hit.arrayBuffer());
+        if (valid(key,bytes)) return deliver(key,bytes);
+      }
+    } catch { /* Offline storage may be unavailable. */ }
+    jobs.get(key).reject(error);
+    jobs.delete(key);
+  }
+  function flush() {
     batchTimer = null;
     const keys = Array.from(queued);
     queued.clear();
-    const db = await cache;
-    if (db) await Promise.all(keys.map(async key=>{
-      try {
-        const hit = await db.match(storageKey(key));
-        if (!hit) return;
-        const bytes = new Uint8Array(await hit.arrayBuffer());
-        if (valid(key,bytes)) deliver(key,bytes,true);
-      } catch { /* Private mode or a cleared cache: use the network. */ }
-    }));
-    for (const group of ranges(keys.filter(key=>!media.has(key)))) {
+    for (const group of ranges(keys)) {
       request(group).catch(error=>{
-        for (const key of group.keys) {
-          jobs.get(key)?.reject(error);
-          jobs.delete(key);
-        }
+        for (const key of group.keys) fallback(key,error);
       });
     }
   }
   function load(key) {
-    if (media.has(key)) {
-      storeBlob(key,media.get(key));
-      return Promise.resolve(media.get(key));
-    }
+    if (media.has(key)) return Promise.resolve(media.get(key));
     if (!entries[key]) return Promise.reject(Error("Missing media " + key));
     if (!jobs.has(key)) {
       let resolve, reject;
@@ -232,8 +221,6 @@
     const result = await Promise.allSettled(state.items.map(load));
     state.failed = result.some(item=>item.status==="rejected");
     report(state);
-    await Promise.all(state.items.map(key=>writes.get(key)));
-    report(state);
   }
   function open(day) {
     const previous = current;
@@ -257,19 +244,38 @@
     if (e.target.closest("[data-retry-media]")) retry();
   });
 
+  async function matchesPage(response) {
+    if (!response?.ok || !response.headers.get("content-type")?.includes("text/html")) return false;
+    const text = await response.text();
+    return text.includes(manifest) && text.trimEnd().endsWith("</html>");
+  }
   async function saveWeek(number, progress) {
     let completed = 0;
     const week = days.slice((number-1)*7,number*7);
+    const db = await caches.open(mediaCache);
+    const writes = new Map();
+    function save(key) {
+      if (saved.has(key)) return;
+      if (!writes.has(key)) writes.set(key, load(key).then(async blob=>{
+        await db.put(storageKey(key), new Response(blob));
+        saved.add(key);
+      }));
+      return writes.get(key);
+    }
     // Queue the seven lessons in one pass so neighbouring ranges can merge.
     const savedDays = await Promise.allSettled(week.map(async items=>{
-      await Promise.all(items.map(load));
-      await Promise.all(items.map(key=>writes.get(key)));
-      if (!items.every(key=>saved.has(key))) throw Error("No cache");
+      await Promise.all(items.map(save));
       progress(++completed);
     }));
     if (savedDays.some(day=>day.status==="rejected")) throw Error("Incomplete week");
-    if (!shellSaved) await pageAvailable();
-    if (!shellSaved) throw Error("No saved page");
+    if (!shellSaved) {
+      // Don't pair a newly published page with an older week's media.
+      const page = await fetch(root, {cache:"no-store"});
+      if (!await matchesPage(page.clone())) throw Error("Course updated");
+      const pages = await caches.open(pageCache);
+      await pages.put(root, page);
+      shellSaved = true;
+    }
   }
   async function weekControl(number, list) {
     const box = document.createElement("div");
@@ -277,24 +283,22 @@
     box.innerHTML = '<button type="button" class="smallbtn">保存本周</button><span role="status"></span>';
     const button = box.firstElementChild;
     const label = box.lastElementChild;
-    const db = await cache;
+    const available = await pageAvailable();
     if (!list.isConnected) return;
     list.before(box);
-    if (!db || !("serviceWorker" in navigator)) {
+    if (!available) {
       box.innerHTML = '<a class="smallbtn" href="offline.html" download="拼音邮局.html">下载整套离线版</a>';
       return;
     }
     const keys = new Set(days.slice((number-1)*7,number*7).flat());
-    const stored = new Set(await db.keys().then(rows=>rows.map(row=>row.url)).catch(()=>[]));
-    if (!box.isConnected) return;
-    const missing = [...keys].filter(key=>!stored.has(storageKey(key)));
+    const missing = [...keys].filter(key=>!saved.has(key));
     const size = missing.reduce((sum,key)=>sum+entries[key][2],0);
     function done() {
       button.disabled = true;
       button.textContent = "✓ 本周已存好";
       label.textContent = "用这个浏览器打开原网址，离线也能学。";
     }
-    if (!size && await pageAvailable() && shellSaved) {done(); return;}
+    if (!size && shellSaved) {done(); return;}
     const amount = size<1000000 ? Math.ceil(size/1000)+" KB" : (size/1000000).toFixed(1)+" MB";
     label.textContent = size ? "提前保存本周的图和声音，约 "+amount+"。" : "检查本周是否可离线学习。";
     button.onclick = async ()=>{
@@ -325,20 +329,17 @@
       clearTimeout(timer);
     }
   }
-  if (window.isSecureContext && "serviceWorker" in navigator) {
-    checkPage = navigator.serviceWorker.register("./sw.js").then(registration=>{
-      // The previous worker ignored version links. A direct visit to a new
-      // release should refresh that worker even in a recently opened browser.
-      if (registration.active && !registration.installing && new URLSearchParams(location.search).has("v")) {
-        registration.update().catch(()=>{});
-      }
-      return navigator.serviceWorker.ready;
-    })
+  if (window.isSecureContext && "caches" in window && "serviceWorker" in navigator) {
+    checkPage = navigator.serviceWorker.register("./sw.js", {updateViaCache:"none"})
+      .then(()=>navigator.serviceWorker.ready)
       .then(async ()=>{
-        const pages = await caches.open("pinyin-post-page-1");
-        shellSaved = !!await pages.match(new URL("./", location.href));
+        if (!await caches.has(mediaCache)) return true;
+        const db = await caches.open(mediaCache);
+        const stored = new Set((await db.keys()).map(row=>row.url));
+        for (const key of Object.keys(entries)) if (stored.has(storageKey(key))) saved.add(key);
+        shellSaved = await matchesPage(await caches.match(root, {cacheName:pageCache}));
         if (current) report(current);
-        return shellSaved;
+        return true;
       }).catch(()=>false);
   }
   window.courseMedia = {load, picture, fill, open, weekControl};
